@@ -3,6 +3,7 @@ import { DemoBanner } from "@/components/DemoBanner";
 import { FeedbackWidget } from "@/features/feedback";
 import { useAuth, authEnabled } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase";
+import { IS_EMBED } from "@/demo/viewState";
 
 /**
  * The app layout: the top chrome, the (optional) floating feedback widget, and
@@ -32,6 +33,10 @@ export const GatedLayout = () => {
     const redirectTo = `${location.pathname}${location.search}`;
     return <Navigate to={`/login?next=${encodeURIComponent(redirectTo)}`} replace />;
   }
+
+  // Inside the phone frame the page is bare: the demo bar and the feedback
+  // widget belong to the window around the frame.
+  if (IS_EMBED) return <Outlet />;
 
   return (
     <>

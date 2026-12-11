@@ -55,52 +55,59 @@ const STATUS: Record<typeof mode, { tone: StatusTone; title: string; body: strin
 
 /**
  * The areas the prototype covers, in build order (plan/build-spec.md). Each is
- * shown as "Being built" until its build chat adds the route and sets `to`.
+ * shown as "Being built" until its build chat lands the screens and sets
+ * `built: true`. `to` opens the route (a placeholder until then).
  */
-const AREAS: { icon: LucideIcon; title: string; body: string; chat: string; to?: string }[] = [
+const AREAS: { icon: LucideIcon; title: string; body: string; chat: string; to?: string; built?: boolean }[] = [
   {
     icon: GraduationCap,
     title: "My training",
     body: "What is due, and taking a training: video, in-video questions, end test.",
     chat: "B",
+    to: "/training",
   },
   {
     icon: Video,
     title: "Create a training",
     body: "Upload, transcripts, question points, test, assign and publish on one screen.",
     chat: "C",
+    to: "/training/new",
   },
   {
     icon: Users,
     title: "People and schedule",
     body: "Roster from the weekly import, groups, onboarding, expiration and in-person attendance.",
     chat: "D",
+    to: "/people",
   },
   {
     icon: Wrench,
     title: "Work orders and alerts",
     body: "Active and archived work orders, the notification directory, and alert previews.",
     chat: "E",
+    to: "/work-orders",
   },
   {
     icon: FileCheck2,
     title: "SOPs and sign-off",
     body: "SOP and SDS library with versions; publish an update and track who signed.",
     chat: "F",
+    to: "/sops",
   },
   {
     icon: BarChart3,
     title: "Dashboards and reports",
     body: "Compliance scoped to the viewer, group filters and exports.",
     chat: "G",
+    to: "/dashboards",
   },
 ];
 
 /**
- * Phase 0 Home: the internal launcher. The Demo tab lists the prototype's areas
- * (placeholders until each build chat lands); the Welcome tab is internal
- * reference and only shows on the dev server. Chat A replaces the Demo tab with
- * the role-based Home (My training / My team / Company).
+ * The internal launcher (`/launcher`, linked from the Demo menu on the dev
+ * server only). The Demo tab lists the prototype's areas and opens each one; the
+ * Welcome tab is internal reference. The prototype's own Home is the role-based
+ * screen at `/` (src/screens/home).
  */
 const Home = () => {
   const navigate = useNavigate();
@@ -139,18 +146,19 @@ const Home = () => {
           <TabsContent value="demo" className="mt-6">
             <SectionHeader>What this prototype covers</SectionHeader>
             <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {AREAS.map(({ icon: Icon, title, body, chat, to }, i) => {
+              {AREAS.map(({ icon: Icon, title, body, chat, to, built }, i) => {
                 const inner = (
                   <span className="flex h-full flex-col gap-3">
                     <span className="flex items-start justify-between gap-2">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
                         <Icon className="h-5 w-5" />
                       </span>
-                      {to ? (
-                        <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-                      ) : (
-                        <StatusBadge tone="muted" label="Being built" />
-                      )}
+                      <span className="flex items-center gap-2">
+                        {!built && <StatusBadge tone="muted" label="Being built" />}
+                        {to && (
+                          <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                        )}
+                      </span>
                     </span>
                     <span className="min-w-0">
                       <span className="block font-medium text-foreground">{title}</span>

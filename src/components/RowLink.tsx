@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, type To } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,7 @@ export const RowChevron = () => (
 );
 
 interface RowLinkProps {
-  to: string;
+  to: To;
   /** Right-aligned content shown just before the chevron (amount, status pill…). */
   trailing?: ReactNode;
   className?: string;

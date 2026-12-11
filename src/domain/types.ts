@@ -1,0 +1,324 @@
+/**
+ * Domain types for the BarnVista prototype (plan/build-spec.md, section 3).
+ * Both views (Today and Modernized) read the same records. Everything here is
+ * plain serializable data so the whole state can be saved to localStorage.
+ *
+ * Fiction rule: labels and vocabulary are real; every person, site, record,
+ * date and number is invented (see CLAUDE.md).
+ */
+
+export type Lang = "en" | "es";
+/** Text held in both languages. */
+export type L10n = Record<Lang, string>;
+/** An ISO date-time string. */
+export type IsoDate = string;
+
+// ---------------------------------------------------------------------------
+// Sites
+// ---------------------------------------------------------------------------
+
+/** Today-side detail: the Site Dashboard groups work orders by Location/Area. */
+export interface SiteLocation {
+  name: string;
+  areas: { name: string; auditsDueToday: number; auditsPastDue: number }[];
+}
+
+/** Today-side detail: "Current Site Readings", grouped by asset type. */
+export interface SiteAssetReading {
+  assetType: string;
+  asset: string;
+  reading: string;
+  readAt: IsoDate;
+}
+
+export interface Site {
+  id: string;
+  name: string;
+  division: string;
+  siteType: string;
+  /** Notification directory (new in Modernized; today's Site has neither). */
+  maintenancePrimaryId: string | null;
+  maintenanceBackupId: string | null;
+  locations: SiteLocation[];
+  readings: SiteAssetReading[];
+}
+
+// ---------------------------------------------------------------------------
+// People and groups
+// ---------------------------------------------------------------------------
+
+export type Role = "employee" | "manager" | "admin";
+export type PersonStatus = "active" | "terminated";
+export type PersonSource = "paylocity" | "manual";
+
+export interface Person {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  /** The four grouping fields from the request: Department, Location, Manager, Job Title. */
+  department: string;
+  siteId: string;
+  managerId: string | null;
+  jobTitle: string;
+  language: Lang;
+  role: Role;
+  sopPublisher: boolean;
+  status: PersonStatus;
+  source: PersonSource;
+  hireDate: IsoDate;
+  startDate: IsoDate;
+  terminatedDate?: IsoDate;
+  /** Set when the person was rehired; training history before this is kept and labelled. */
+  rehiredDate?: IsoDate;
+  // --- Today-only fields, kept alongside (User Profile / Users list) ---
+  username: string;
+  userRole: string;
+  activityFunction: string;
+  billingEntity: string;
+}
+
+export type GroupField = "department" | "location" | "manager" | "jobTitle";
+
+/**
+ * A group is not stored: it is a rule over one grouping field. Membership is
+ * computed, so a transfer changes a person's assignments on its own.
+ * `values` are department names, site ids, manager person ids or job titles.
+ */
+export interface GroupRule {
+  field: GroupField;
+  values: string[];
+}
+
+// ---------------------------------------------------------------------------
+// Training
+// ---------------------------------------------------------------------------
+
+export type QuestionType = "multipleChoice" | "trueFalse" | "multiSelect";
+
+export interface Question {
+  id: string;
+  type: QuestionType;
+  prompt: L10n;
+  choices: { id: string; text: L10n }[];
+  correctChoiceIds: string[];
+  /** Shown after a wrong answer, when present. */
+  explanation?: L10n;
+}
+
+export interface TranscriptSegment {
+  /** Seconds from the start of the video. */
+  start: number;
+  end: number;
+  text: string;
+}
+
+export interface Breakpoint {
+  id: string;
+  /** Seconds from the start; the video pauses here for the question. */
+  time: number;
+  question: Question;
+}
+
+export interface EndTest {
+  passingPercent: number;
+  questions: Question[];
+}
+
+export interface Training {
+  id: string;
+  title: L10n;
+  description: L10n;
+  category: string;
+  subCategory: string;
+  video: { durationSeconds: number; sourceLanguage: Lang; fileName: string };
+  transcripts: Record<Lang, TranscriptSegment[]>;
+  breakpoints: Breakpoint[];
+  endTest: EndTest | null;
+  /** Certification expiration period, in days. */
+  expirationDays: number;
+  /** Who it is assigned to: a person matching any rule is assigned. */
+  assignTo: GroupRule[];
+  status: "draft" | "published";
+  createdById: string;
+  publishedAt: IsoDate | null;
+}
+
+export type AssignmentReason = "onboarding" | "expiration" | "autoSpread" | "transfer" | "manual";
+/** What is stored. "Past due" is derived from the due date and the real clock. */
+export type AssignmentProgress = "notStarted" | "inProgress" | "completed";
+/** What screens show: see `assignmentStatus()` in selectors. */
+export type AssignmentStatus = AssignmentProgress | "pastDue";
+
+export interface Attempt {
+  date: IsoDate;
+  /** Percent, 0 to 100. */
+  score: number;
+  passed: boolean;
+}
+
+export interface Assignment {
+  id: string;
+  personId: string;
+  trainingId: string;
+  assignedAt: IsoDate;
+  dueDate: IsoDate;
+  reason: AssignmentReason;
+  progress: AssignmentProgress;
+  /**
+   * True for a history row replaced by a newer assignment of the same training
+   * (a rehire starting over, or a new expiration cycle). Lists of what is
+   * current skip these; history views show them, labelled.
+   */
+  superseded: boolean;
+  /** Furthest second of the video watched; seeking past it is blocked. */
+  furthestSecond: number;
+  /** In-video answers by breakpoint id. Not scored. */
+  inVideoAnswers: Record<string, { choiceIds: string[]; correct: boolean }>;
+  attempts: Attempt[];
+  completedAt: IsoDate | null;
+  certifiedUntil: IsoDate | null;
+}
+
+export interface InPersonSession {
+  id: string;
+  title: string;
+  category: string;
+  date: IsoDate;
+  materials: string[];
+  recordedById: string;
+  attendeeIds: string[];
+}
+
+// ---------------------------------------------------------------------------
+// SOPs
+// ---------------------------------------------------------------------------
+
+export interface SopVersion {
+  number: number;
+  publishedAt: IsoDate;
+  publisherId: string;
+  fileType: "docx" | "pptx" | "pdf";
+  changeSummary: string;
+}
+
+export interface Sop {
+  id: string;
+  title: string;
+  kind: "SOP" | "SDS";
+  category: string;
+  /** Who must sign: a person matching any rule. Empty = reference only. */
+  audience: GroupRule[];
+  versions: SopVersion[];
+}
+
+export interface SignOff {
+  sopId: string;
+  version: number;
+  personId: string;
+  signedAt: IsoDate;
+}
+
+// ---------------------------------------------------------------------------
+// Work orders and alerts
+// ---------------------------------------------------------------------------
+
+export type WorkOrderPriority = "Emergency" | "Deadline";
+
+export interface WorkOrder {
+  id: string;
+  number: string;
+  siteId: string;
+  location: string;
+  area: string;
+  asset: string;
+  issue: string;
+  woType: string;
+  repairType: string;
+  priority: WorkOrderPriority;
+  status: string;
+  createdAt: IsoDate;
+  deadlineDate: IsoDate;
+  estimatedCompletionDate: IsoDate | null;
+  assignedToId: string | null;
+  lastUpdated: IsoDate;
+  statusHistory: { status: string; at: IsoDate; byId: string | null; comments: string }[];
+  /** Set automatically when the status becomes the completed status. */
+  archivedAt: IsoDate | null;
+  /** Today's dashboard counts work orders raised by an audit separately ("Audit WO"). */
+  fromAudit: boolean;
+}
+
+export type AlertKind =
+  | "trainingDue"
+  | "trainingPastDue"
+  | "workOrderNew"
+  | "workOrderUpdated"
+  | "workOrderAging"
+  | "sopSignOff"
+  | "monthlyManagerNotice";
+
+export type AlertChannel = "email" | "text" | "push";
+
+/**
+ * A stored alert. The two wordings (today's and the modernized one) are
+ * rendered from this record by pure functions (Chat E), not stored.
+ */
+export interface Alert {
+  id: string;
+  kind: AlertKind;
+  recipientId: string;
+  channels: AlertChannel[];
+  createdAt: IsoDate;
+  acknowledgedAt: IsoDate | null;
+  workOrderId?: string;
+  trainingId?: string;
+  sopId?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Import, audits
+// ---------------------------------------------------------------------------
+
+export type ImportChangeType = "added" | "changed" | "terminated" | "rehired" | "transferred";
+
+export interface ImportRun {
+  id: string;
+  date: IsoDate;
+  counts: Record<ImportChangeType, number>;
+  /** The people behind the counts worth showing (transfer, rehire, ...). */
+  changes: { personId: string; type: ImportChangeType; detail: L10n }[];
+  warnings: { personId?: string; message: L10n }[];
+}
+
+/** Dashboard tile only; the audit screens are not part of the prototype. */
+export interface AuditSummary {
+  siteId: string;
+  /** "YYYY-MM" */
+  month: string;
+  score: number;
+}
+
+// ---------------------------------------------------------------------------
+// The whole demo state
+// ---------------------------------------------------------------------------
+
+export interface DemoState {
+  version: number;
+  /** When the seed was generated. Every seeded date is relative to this. */
+  resetAt: IsoDate;
+  sites: Site[];
+  people: Person[];
+  trainings: Training[];
+  assignments: Assignment[];
+  inPersonSessions: InPersonSession[];
+  sops: Sop[];
+  signOffs: SignOff[];
+  workOrders: WorkOrder[];
+  alerts: Alert[];
+  importRuns: ImportRun[];
+  auditSummaries: AuditSummary[];
+}
+
+/** The four demo personas (D11). All invented. */
+export type PersonaKey = "employee" | "manager" | "admin" | "sopPublisher";

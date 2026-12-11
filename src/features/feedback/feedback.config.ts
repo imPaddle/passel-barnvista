@@ -1,3 +1,6 @@
+import { getSession } from "@/domain/store";
+import { readViewState } from "@/demo/viewState";
+
 export interface FeedbackConfig {
   /** Slug of the row in feedback.projects this app talks to. */
   projectSlug: string;
@@ -21,11 +24,14 @@ const env = import.meta.env;
 const projectSlug = env.VITE_FEEDBACK_PROJECT_SLUG ?? "passel-barnvista";
 const appName = (env.VITE_APP_NAME as string | undefined) ?? "BarnVista";
 
-// Default persona = the first path segment (e.g. "/admin/users" -> "admin"),
-// or "none" at the root. Swap in your own mapping for meaningful personas.
-const defaultPersona = (pathname: string): string => {
-  const seg = pathname.split("/").filter(Boolean)[0];
-  return seg ?? "none";
+// The persona stored on every issue: who the reviewer was viewing as, and which
+// side and width of the screen they were on, e.g. "manager · modern · phone".
+// Read from the demo session and the two switches, so an issue can be
+// reproduced exactly.
+const demoPersona = (): string => {
+  const session = getSession();
+  const { view, device } = readViewState();
+  return [session.signedIn ? session.persona : "signed-out", view, device].join(" · ");
 };
 
 // Copy is env-first so this file rarely needs editing (only the persona routing,
@@ -36,5 +42,5 @@ export const feedbackConfig: FeedbackConfig = {
   signInTitle: env.VITE_FEEDBACK_SIGNIN_TITLE ?? `${appName} feedback`,
   signInSubtitle:
     env.VITE_FEEDBACK_SIGNIN_SUBTITLE ?? "Sign in with the email your team admin invited.",
-  personaResolver: defaultPersona,
+  personaResolver: demoPersona,
 };

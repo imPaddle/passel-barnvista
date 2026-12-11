@@ -1,0 +1,118 @@
+/**
+ * Option lists used by the seed and by forms.
+ *
+ * Real vocabulary where the request or the current app names it. Lists that
+ * live in Passel's database (and so are not visible in the code) are
+ * placeholders, each marked `// TBC: real option list` and tracked in the
+ * project doc `context/real-options.md`. Swap them when Passel confirms.
+ */
+
+/** Real: the Site Dashboard's own column names. Which one means "completed" is plan Question 19. */
+// TBC: real option list (work order statuses live in the database)
+export const WORK_ORDER_STATUSES = ["Pending", "Open", "Completed"] as const;
+/** The status that archives a work order (D14, plan Question 19). */
+export const COMPLETED_STATUS = "Completed";
+
+/** Real: the Add work order form offers exactly these two priorities. */
+export const WORK_ORDER_PRIORITIES = ["Emergency", "Deadline"] as const;
+
+// TBC: real option list
+export const WO_TYPES = ["Repair", "Preventive Maintenance", "Inspection"] as const;
+
+// TBC: real option list
+export const REPAIR_TYPES = [
+  "Electrical",
+  "Plumbing",
+  "Ventilation",
+  "Feed System",
+  "Structural",
+  "Equipment",
+] as const;
+
+/** IT, Safety and Mill are named in the request; the rest are placeholders. */
+// TBC: real option list (training categories)
+export const TRAINING_CATEGORIES = ["Safety", "IT", "Mill", "Animal Care", "Biosecurity"] as const;
+
+// TBC: real option list (document categories)
+export const SOP_CATEGORIES = ["Biosecurity", "Animal Care", "Feed Mill", "Safety", "Chemical Safety"] as const;
+
+/** The four grouping fields are real (request: Department, Location, Manager, Job Title). The values are invented. */
+// TBC: real option list (departments come from the Paylocity file)
+export const DEPARTMENTS = [
+  "Production",
+  "Feed Mill",
+  "Transportation",
+  "Maintenance",
+  "Administration",
+] as const;
+
+// TBC: real option list
+export const DIVISIONS = ["North", "Central", "South"] as const;
+
+// TBC: real option list
+export const SITE_TYPES = [
+  "Sow Farm",
+  "Nursery",
+  "Finisher",
+  "Gilt Developer",
+  "Feed Mill",
+  "Truck Wash",
+  "Shop",
+  "Office",
+] as const;
+
+/**
+ * Today-side "User Role". Only "Owner Employee" is named in the current code;
+ * the other names are placeholders.
+ */
+// TBC: real option list (role names live in the database)
+export const TODAY_USER_ROLES = {
+  employee: "Owner Employee",
+  manager: "Owner Manager",
+  admin: "Owner Admin",
+} as const;
+
+/** Today-side "Activity Function": the job-function grouping. */
+// TBC: real option list
+export const ACTIVITY_FUNCTIONS = [
+  "Animal Care",
+  "Feed Mill",
+  "Maintenance",
+  "Transportation",
+  "Office",
+] as const;
+
+/** Today-side asset types for "Current Site Readings". */
+// TBC: real option list
+export const ASSET_TYPES = ["Water Meter", "Propane Tank", "Feed Bin", "Generator"] as const;
+
+/**
+ * Spanish labels for job titles, for the Modernized view in Spanish. The data
+ * keeps the English title (it is what the Paylocity file would carry).
+ */
+// TBC: real option list (job titles come from the Paylocity file)
+export const JOB_TITLE_ES: Record<string, string> = {
+  "Director of Operations": "Director(a) de Operaciones",
+  "HR and Training Coordinator": "Coordinador(a) de RR. HH. y Capacitación",
+  "Safety and Compliance Lead": "Líder de seguridad y cumplimiento",
+  "Animal Welfare Coordinator": "Coordinador(a) de bienestar animal",
+  "Production Manager": "Gerente de producción",
+  "Farm Manager": "Encargado(a) de granja",
+  "Feed Mill Manager": "Gerente de la planta de alimento",
+  "Transportation Manager": "Gerente de transporte",
+  "Maintenance Manager": "Gerente de mantenimiento",
+  "Animal Caretaker": "Cuidador(a) de animales",
+  "Farrowing Technician": "Técnico(a) de maternidad",
+  "Herd Technician": "Técnico(a) de hato",
+  "Mill Operator": "Operador(a) de planta",
+  "Feed Truck Driver": "Conductor(a) de camión de alimento",
+  "Wash Technician": "Técnico(a) de lavado",
+  "Livestock Driver": "Conductor(a) de transporte de animales",
+  "Maintenance Technician": "Técnico(a) de mantenimiento",
+  "Accounting Specialist": "Especialista en contabilidad",
+  "Payroll Specialist": "Especialista en nómina",
+  "IT Support Specialist": "Especialista en soporte informático",
+  "Office Assistant": "Asistente de oficina",
+  "Relief Driver": "Conductor(a) suplente",
+  "Contract Bookkeeper": "Contador(a) por contrato",
+};

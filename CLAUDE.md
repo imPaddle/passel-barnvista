@@ -81,6 +81,61 @@ to `h1`-`h4` globally).
 - **Modernized** reuses the component catalog below, is responsive, and is
   designed phone-first for employee screens.
 
+### How the pieces fit (built in Chat A)
+
+- **Routes and roles: `src/demo/screens.ts`.** One `SCREENS` entry per route:
+  the Today screens it replaces, the owning build chat, the roles that reach it,
+  and the "What changed" items (quoted from the project request). `navFor()`
+  gives the role-based Modernized navigation. Add or change a screen here first.
+- **`ViewLayout` + `Screen` (`src/demo/ViewLayout.tsx`).** Every screen route sits
+  under `<Route element={<ViewLayout />}>` in `App.tsx` and renders
+  `<Screen modern={<X />} today={<Y />} />`. `ViewLayout` writes the switches
+  into the URL, shows the phone frame, sends a signed-out visitor to `/sign-in`,
+  wraps the screen in `ModernShell` or `TodayShell`, and stops a role from
+  opening a Modernized screen it does not have. A build chat replaces its
+  routes' "Being built" element with its real pair; it does not add layouts.
+- **Links keep the switches.** Never write `<Link to="/training">` in a screen:
+  use `const to = useScreenTo()` and `to("/training")` (`src/demo/screenTo.ts`),
+  including for `navigate(to(...))`. Read the switches with `useViewState()`.
+- **Phone view (`src/demo/PhoneFrame.tsx`).** The same URL in a 390 px iframe
+  with `embed=1`; the window and the frame keep each other's address in step by
+  message. Inside the frame there is no demo bar, so never assume the `pt-12`
+  offset: the shells handle it. On a real phone-sized window the frame is
+  skipped. Test every screen at Laptop and Phone, on both sides.
+- **Today side: `src/today/`.** `TodayShell` is the current chrome (purple bar,
+  bell with two counts, user menu, side menu, "Current Site:" bar). Build Today
+  screens from `TodayUi.tsx` (`TodayCard`, `todayTable` / `todayTh` / `todayTd`,
+  `todayLink`, `todayButton`), inside the `[data-view="today"]` tokens in
+  `index.css`. Today is English only and always light. Menus there do not use
+  the shadcn dropdown (it renders outside the Today theme). Entries outside the
+  prototype link to `/not-in-prototype?item=<name>`.
+- **Modernized side: `src/modern/ModernShell.tsx`.** Purple sidebar at laptop
+  width; top bar and bottom tab bar at phone width.
+- **Data: `src/domain/`.** Types (`types.ts`), option lists with
+  `// TBC: real option list` markers (`options.ts`), the deterministic seed
+  dated from reset time (`seed.ts`), the store (`store.ts`) and pure selectors
+  (`selectors.ts`, `groups.ts`). Screens import from `@/domain` only:
+  `useDomain()` to read, `updateDomain(state => next)` to change (return a new
+  object; never mutate), `useCurrentPerson()` for the persona. State is saved to
+  localStorage and shared across tabs and the phone frame. **Bump
+  `DEMO_STATE_VERSION` in `seed.ts` whenever the state shape or the seed
+  changes**, or browsers keep the old data. "Past due" is derived from the due
+  date and the real clock (`assignmentStatus()`), never stored. An assignment
+  with `superseded: true` is history (a rehire, an earlier cycle).
+- **Language: `src/i18n/index.ts`.** `const { t, lang } = useT()`; add strings to
+  `STRINGS` in both languages. **Every Modernized screen is translated, for
+  every role: no English text baked into a Modernized component** (labels,
+  helpers, badges, empty states, aria-labels). Names stay as they are (people,
+  sites, SOP document titles); job titles and categories go through
+  `jobTitleLabel()` / `categoryLabel()`; seeded sentences shown on screen are
+  stored in both languages (`L10n`). The demo bar stays English (it is the
+  presenter's tool) and Today is English only. Training titles and descriptions
+  carry both languages in the data (`title[lang]`).
+- **Personas:** Employee (Marisol Vega, Spanish preference), Manager (Curtis
+  Hale), Admin (Dana Whitfield), SOP publisher (Owen Brandt). All invented.
+  Switching persona in the Demo menu also sets the language to that person's
+  preference.
+
 ## Commands
 
 `npm install`, `npm run dev` (http://localhost:8080), `npm run build`,
@@ -221,11 +276,20 @@ a registered reusable component - don't hand-roll a one-off inline.** In order:
 - **`PortalShell`** - the responsive portal layout (collapsible left sidebar / a
   mobile drawer) for a multi-section area; pass `navItems` + `identityBlock`.
 - **`AppLogo`** - the brand slot: `mark="barnvista"` (default; light and dark
-  files swapped by theme) or `mark="passel"`. Never an `<img>` of a logo
+  files swapped by theme) or `mark="passel"`. `tone="onDark"` / `"onLight"` pins
+  the file when the logo sits on a fixed surface (the purple bars). Never an `<img>` of a logo
   elsewhere. **`PaletteToggle`** - the internal palette preview (BarnVista /
   Mono), dev server only.
+- **`SegmentedSwitch`** - a compact either-or switch (a row of buttons, one
+  pressed): the demo bar's Today / Modernized, Laptop / Phone and EN / ES, and
+  Home's tab switch. Controlled via `value` + `onChange`; `size="md"` for page use.
+- **`MeterBar`** (+ `complianceTone`) - a thin meter for one percentage
+  (progress, compliance by team or site), with a tone and an accessible label.
+- **`ModernShell`** / **`TodayShell`** - the two screen shells (see "How the
+  pieces fit"); applied by `ViewLayout`, never by a screen.
 - **`GatedLayout`** - the auth gate; mount app-wide context providers here around
-  `<Outlet />`. **`DemoBanner`** - the demo bar (fixed top chrome). Internal-only
+  `<Outlet />`. **`DemoBanner`** - the demo bar (fixed top chrome): both switches, EN / ES,
+  the Demo menu (personas, Reset demo data) and "What changed". Internal-only
   links are gated by `showInternalNav` from `@/lib/internalNav`. **`FeedbackWidget`** /
   **`FeedbackRoutes`** (from `@/features/feedback`) - the in-context issue tracker.
 - Plus the shadcn kit in `src/components/ui/` (Card, Button, Dialog, Badge,

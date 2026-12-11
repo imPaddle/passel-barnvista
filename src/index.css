@@ -306,6 +306,49 @@ Fonts: Open Sans (body), Raleway (headings), loaded in index.html.
     --chart-5: 0 0% 14.94%;
   }
 
+
+  /* ==========================================================================
+     TODAY THEME: the current BarnVista look, for the "before" side of each
+     screen (CLAUDE.md > Today / Modernized conventions). Scoped to
+     [data-view="today"], so the usual token classes render in today's colors
+     and the raw-color lint rule still holds. Values follow the 2019 stylesheet
+     variables (purple bar, orange links, the literal status colors). Always
+     light, whatever the prototype's theme is: the current app has no dark mode.
+     ========================================================================== */
+  [data-view="today"],
+  .dark [data-view="today"] {
+    color-scheme: light;
+    --background: 0 0% 96%;
+    --foreground: 0 0% 21%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 21%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 21%;
+    --primary: 275 42% 31%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 21%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 42%;
+    --accent: 0 0% 96%;
+    --accent-foreground: 0 0% 21%;
+    --border: 0 0% 86%;
+    --input: 0 0% 86%;
+    --ring: 275 42% 31%;
+    --radius: 0.25rem;
+    --brand: 275 42% 31%;
+    --brand-foreground: 0 0% 100%;
+    --link: 21 68% 50%;
+    /* The literal status colors of the 2019 stylesheet */
+    --destructive: 4 98% 39%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 150 50% 40%;
+    --success-foreground: 0 0% 100%;
+    --warning: 44 98% 62%;
+    --warning-foreground: 0 0% 21%;
+    --info: 211 67% 40%;
+    --info-foreground: 0 0% 100%;
+  }
 }
 
 @layer base {
@@ -346,6 +389,11 @@ Fonts: Open Sans (body), Raleway (headings), loaded in index.html.
   /* Account for demo banner height (h-12 = 3rem) */
   .min-h-screen {
     padding-top: 3rem;
+  }
+
+  /* Inside the phone frame there is no demo banner to clear. */
+  html[data-embed="1"] .min-h-screen {
+    padding-top: 0;
   }
 
   /* Position fixed sidebars below demo banner */

@@ -7,8 +7,8 @@
 --   prefix  BV                 (issue keys BV-001, BV-002, ...)
 --   admin   the first account promoted to admin on sign-in (invite below)
 --
--- BEFORE RUNNING: confirm the admin email's domain ending (.co vs .com). It is
--- recorded as given; see plan/passel-prototype-plan.md > Open decisions.
+-- The admin email's domain ending (.co) was confirmed on 2026-12-11; see
+-- plan/passel-prototype-plan.md > Open decisions.
 
 do $$
 declare

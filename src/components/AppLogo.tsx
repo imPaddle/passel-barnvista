@@ -32,6 +32,12 @@ interface AppLogoProps {
   src?: string;
   /** Alt text. Defaults to the mark's name. */
   alt?: string;
+  /**
+   * Which file to show. `auto` (default) follows the light/dark theme. Use
+   * `onDark` when the logo always sits on a dark surface (the purple bar in the
+   * Today view, the purple sidebar) and `onLight` for an always-light surface.
+   */
+  tone?: "auto" | "onLight" | "onDark";
 }
 
 const envSrc = import.meta.env.VITE_APP_LOGO_SRC as string | undefined;
@@ -40,11 +46,11 @@ const envSrc = import.meta.env.VITE_APP_LOGO_SRC as string | undefined;
  * The brand slot. Renders the light and dark files and lets the theme class pick
  * one, so there is no flash on toggle and no white pill behind the logo.
  */
-export const AppLogo = ({ mark = "barnvista", className, src, alt }: AppLogoProps) => {
+export const AppLogo = ({ mark = "barnvista", className, src, alt, tone = "auto" }: AppLogoProps) => {
   const m = MARKS[mark];
   const override = src ?? (mark === "barnvista" ? envSrc : undefined);
-  const light = override ?? m.light;
-  const dark = override ?? m.dark;
+  const light = override ?? (tone === "onDark" ? m.dark : m.light);
+  const dark = override ?? (tone === "onLight" ? m.light : m.dark);
   const label = alt ?? m.alt;
 
   return (

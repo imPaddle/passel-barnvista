@@ -28,12 +28,13 @@ import {
   WO_TYPES,
 } from "./options";
 import { matchesAnyRule } from "./groups";
+import { contentFor } from "./trainingContent";
 
 /**
  * Bump when the shape of the state or the seed changes: browsers holding an
  * older saved state are reseeded on load (D4).
  */
-export const DEMO_STATE_VERSION = 2;
+export const DEMO_STATE_VERSION = 3;
 
 /** The four demo personas (D11). All invented. */
 export const PERSONA_IDS: Record<PersonaKey, string> = {
@@ -475,25 +476,27 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
   });
 
   // ---- Trainings ----------------------------------------------------------
-  // Transcripts, in-video questions and end-test questions are authored by the
-  // chats that build the player and the builder (B and C); the records here
-  // carry everything the lists, Home and the dashboards need.
-  const trainings: Training[] = TRAINING_DEFS.map((d, i) => ({
+  // Transcripts, in-video questions and end-test questions come from
+  // trainingContent.ts (authored in Chat B for every seeded training).
+  const trainings: Training[] = TRAINING_DEFS.map((d, i) => {
+    const content = contentFor(d.id, d.seconds);
+    return {
     id: d.id,
     title: d.title,
     description: d.description,
     category: d.category,
     subCategory: d.subCategory,
     video: { durationSeconds: d.seconds, sourceLanguage: "en", fileName: `${d.id.slice(2)}.mp4` },
-    transcripts: { en: [], es: [] },
-    breakpoints: [],
-    endTest: d.hasEndTest ? { passingPercent: 80, questions: [] } : null,
+    transcripts: content.transcripts,
+    breakpoints: content.breakpoints,
+    endTest: d.hasEndTest ? { passingPercent: 80, questions: content.testQuestions } : null,
     expirationDays: d.expirationDays,
     assignTo: d.assignTo,
     status: "published",
     createdById: i % 3 === 0 ? PERSONA_IDS.sopPublisher : PERSONA_IDS.admin,
     publishedAt: at(-d.publishedDaysAgo),
-  }));
+    };
+  });
   const trainingById = new Map(trainings.map((t) => [t.id, t]));
 
   // ---- Assignments --------------------------------------------------------
@@ -506,6 +509,7 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
       progress: "notStarted",
       superseded: false,
       furthestSecond: 0,
+      readAt: null,
       inVideoAnswers: {},
       attempts: [],
       completedAt: null,
@@ -519,10 +523,16 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
   /** A completed record: optional failed first attempt, then a pass. */
   const completed = (personId: string, trainingId: string, completedDaysAgo: number, reason: Assignment["reason"] = "autoSpread") => {
     const t = trainingById.get(trainingId)!;
+    // Scores are whole questions out of the test's own question count, so a
+    // score on record always matches a results table (5 questions: 40 / 60,
+    // then 80 / 100; 3 questions: 33 / 67, then 100).
+    const n = t.endTest?.questions.length ?? 0;
+    const failScore = (p: number) => Math.round((Math.max(0, Math.min(n - 1, Math.round((p / 100) * n))) / n) * 100);
+    const passScore = (p: number) => Math.round(((p === 100 ? n : Math.max(Math.ceil(0.8 * n), n - 1)) / n) * 100);
     const attempts = t.endTest
       ? [
-          ...(rand() < 0.15 ? [{ date: at(-completedDaysAgo - 1), score: pick([40, 60, 60]), passed: false }] : []),
-          { date: at(-completedDaysAgo), score: pick([80, 80, 100, 100, 100]), passed: true },
+          ...(rand() < 0.15 ? [{ date: at(-completedDaysAgo - 1), score: failScore(pick([40, 60, 60])), passed: false }] : []),
+          { date: at(-completedDaysAgo), score: passScore(pick([80, 80, 100, 100, 100])), passed: true },
         ]
       : [];
     return addAssignment({
@@ -530,6 +540,7 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
       assignedAt: at(-completedDaysAgo - int(10, 40)),
       dueDate: at(-completedDaysAgo + int(3, 30)),
       furthestSecond: t.video.durationSeconds,
+      readAt: at(-completedDaysAgo),
       attempts,
       completedAt: at(-completedDaysAgo),
       certifiedUntil: at(-completedDaysAgo + t.expirationDays),
@@ -577,7 +588,7 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
 
   // The Employee persona: one failed attempt on record, one past due, one waiting, three completed.
   const emp = PERSONA_IDS.employee;
-  addAssignment({ personId: emp, trainingId: "t-biosecurity", reason: "expiration", assignedAt: at(-24), dueDate: at(6), progress: "inProgress", furthestSecond: trainingById.get("t-biosecurity")!.video.durationSeconds, attempts: [{ date: at(-3), score: 60, passed: false }] });
+  addAssignment({ personId: emp, trainingId: "t-biosecurity", reason: "expiration", assignedAt: at(-24), dueDate: at(6), progress: "inProgress", furthestSecond: trainingById.get("t-biosecurity")!.video.durationSeconds, readAt: at(-3), attempts: [{ date: at(-3), score: 60, passed: false }] });
   addAssignment({ personId: emp, trainingId: "t-fire", reason: "autoSpread", assignedAt: at(-34), dueDate: at(-4), progress: "notStarted" });
   addAssignment({ personId: emp, trainingId: "t-hazcom", reason: "autoSpread", assignedAt: at(-11), dueDate: at(19), progress: "notStarted" });
   addAssignment({ personId: emp, trainingId: "t-slips", reason: "autoSpread", assignedAt: at(-6), dueDate: at(47), progress: "notStarted" });
@@ -620,9 +631,9 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
   // and a certification that expires this week.
   const sowFarm1Staff = staffOf("Sow Farm 1");
   const lateSafety = assignments.find((a) => a.personId === sowFarm1Staff[0].id && a.trainingId === "t-hazcom" && !a.superseded);
-  if (lateSafety) Object.assign(lateSafety, { progress: "notStarted", dueDate: at(-9), assignedAt: at(-50), completedAt: null, certifiedUntil: null, attempts: [], furthestSecond: 0 });
+  if (lateSafety) Object.assign(lateSafety, { progress: "notStarted", dueDate: at(-9), assignedAt: at(-50), completedAt: null, certifiedUntil: null, attempts: [], furthestSecond: 0, readAt: null });
   const expiring = assignments.find((a) => a.personId === sowFarm2Manager.id && a.trainingId === "t-biosecurity" && !a.superseded);
-  if (expiring) Object.assign(expiring, { progress: "completed", completedAt: at(-86), certifiedUntil: at(4), dueDate: at(-80), attempts: [{ date: at(-86), score: 100, passed: true }], furthestSecond: 78 });
+  if (expiring) Object.assign(expiring, { progress: "completed", completedAt: at(-86), certifiedUntil: at(4), dueDate: at(-80), attempts: [{ date: at(-86), score: 100, passed: true }], furthestSecond: 78, readAt: at(-86) });
 
   // ---- In-person sessions -------------------------------------------------
   const inPersonSessions: InPersonSession[] = [

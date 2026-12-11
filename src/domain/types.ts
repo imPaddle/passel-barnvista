@@ -155,6 +155,11 @@ export interface Attempt {
   /** Percent, 0 to 100. */
   score: number;
   passed: boolean;
+  /**
+   * The answers given, by question id. Seeded attempts carry none; screens that
+   * show an attempt's results read them through `attemptAnswers()`.
+   */
+  answers?: Record<string, string[]>;
 }
 
 export interface Assignment {
@@ -173,6 +178,14 @@ export interface Assignment {
   superseded: boolean;
   /** Furthest second of the video watched; seeking past it is blocked. */
   furthestSecond: number;
+  /**
+   * When the training's document / video was acknowledged. Today this is the
+   * "Mark As Read" click (nothing checks that anything was opened); on the
+   * Modernized side it is set when the video has been watched to the end.
+   */
+  readAt: IsoDate | null;
+  /** Today-side detail: the Trainer picked beside "Mark As Read", when one was required. */
+  readTrainerId?: string | null;
   /** In-video answers by breakpoint id. Not scored. */
   inVideoAnswers: Record<string, { choiceIds: string[]; correct: boolean }>;
   attempts: Attempt[];

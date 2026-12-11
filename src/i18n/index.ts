@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { JOB_TITLE_ES, useSession, type Lang } from "@/domain";
+import { JOB_TITLE_ES, daysUntil, useSession, type Lang } from "@/domain";
 import { useViewState } from "@/demo/viewState";
 
 /**
@@ -163,6 +163,107 @@ const STRINGS = {
   "length.minSec": { en: "{m} min {s} s", es: "{m} min {s} s" },
   "length.min": { en: "{m} min", es: "{m} min" },
 
+  // My training (Chat B)
+  "mt.subtitle": { en: "Everything assigned to you, with what is due first.", es: "Todo lo que tiene asignado, empezando por lo que vence primero." },
+  "mt.resume.title": { en: "Pick up where you left off", es: "Continúe donde se quedó" },
+  "mt.resume.watched": { en: "{percent}% of the video watched", es: "{percent} % del video visto" },
+  "mt.group.pastDue": { en: "Past due", es: "Vencidas" },
+  "mt.group.dueSoon": { en: "Due soon", es: "Por vencer" },
+  "mt.group.completed": { en: "Completed", es: "Completadas" },
+  "mt.group.dueSoon.none": { en: "Nothing else is due. New trainings appear here when they are assigned.", es: "No tiene nada más pendiente. Las capacitaciones nuevas aparecerán aquí cuando se le asignen." },
+  "mt.group.completed.none": { en: "Trainings you finish are listed here with their certification dates.", es: "Aquí aparecerán las capacitaciones que termine, con sus fechas de certificación." },
+  "mt.empty.title": { en: "No trainings assigned", es: "No tiene capacitaciones asignadas" },
+  "mt.empty": { en: "Nothing is assigned to you yet. Trainings appear here as soon as your group is given one.", es: "Todavía no tiene nada asignado. Las capacitaciones aparecerán aquí en cuanto se asigne una a su grupo." },
+  "mt.stat.assigned": { en: "Assigned", es: "Asignadas" },
+  "mt.stat.completed": { en: "Completed", es: "Completadas" },
+  "mt.stat.pastDue": { en: "Past due", es: "Vencidas" },
+  "mt.action.start": { en: "Start", es: "Comenzar" },
+  "mt.action.resume": { en: "Resume", es: "Continuar" },
+  "mt.action.takeTest": { en: "Take the test", es: "Hacer el examen" },
+  "mt.action.retake": { en: "Retake the test", es: "Repetir el examen" },
+  "mt.action.review": { en: "Review", es: "Repasar" },
+  "mt.videoOnly": { en: "Video with questions", es: "Video con preguntas" },
+  "mt.videoAndTest": { en: "Video and end test", es: "Video y examen final" },
+  "mt.failedNote": { en: "Last attempt {score}%. Passing is {passing}%. Still due.", es: "Último intento: {score} %. Se aprueba con {passing} %. Sigue pendiente." },
+  "mt.completedOn": { en: "Completed {date}", es: "Completada el {date}" },
+  "mt.certifiedUntil": { en: "Certified until {date}", es: "Certificación vigente hasta el {date}" },
+  "mt.score": { en: "Score {score}%", es: "Puntaje: {score} %" },
+  "mt.open": { en: "Open {title}", es: "Abrir {title}" },
+
+  // Take a training (Chat B)
+  "tt.back": { en: "My training", es: "Mi capacitación" },
+  "tt.notFound.title": { en: "Training not found", es: "No se encontró la capacitación" },
+  "tt.notFound": { en: "This training does not exist, or it is no longer published.", es: "Esta capacitación no existe o ya no está publicada." },
+  "tt.preview": { en: "Preview: this training is not assigned to you, so nothing you do here is recorded.", es: "Vista previa: esta capacitación no está asignada a usted, por lo que nada de lo que haga aquí queda registrado." },
+  "tt.step.video": { en: "Watch the video", es: "Ver el video" },
+  "tt.step.test": { en: "End test", es: "Examen final" },
+  "tt.step.certified": { en: "Certified", es: "Certificación" },
+  "tt.steps": { en: "Progress through this training", es: "Avance en esta capacitación" },
+  "tt.meta.questions.one": { en: "1 question during the video", es: "1 pregunta durante el video" },
+  "tt.meta.questions.many": { en: "{n} questions during the video", es: "{n} preguntas durante el video" },
+  "tt.meta.test": { en: "End test: {n} questions, {passing}% to pass", es: "Examen final: {n} preguntas, se aprueba con {passing} %" },
+  "tt.meta.noTest": { en: "No end test", es: "Sin examen final" },
+  "tt.language": { en: "Video and question language", es: "Idioma del video y de las preguntas" },
+
+  "player.simulated": { en: "Simulated video", es: "Video simulado" },
+  "player.simulatedNote": { en: "No real footage in the prototype: the captions stand in for the video.", es: "El prototipo no tiene video real: los subtítulos representan el video." },
+  "player.play": { en: "Play", es: "Reproducir" },
+  "player.pause": { en: "Pause", es: "Pausar" },
+  "player.replay": { en: "Start over", es: "Volver al inicio" },
+  "player.back10": { en: "Back 10 seconds", es: "Retroceder 10 segundos" },
+  "player.position": { en: "Video position", es: "Posición del video" },
+  "player.positionValue": { en: "{time} of {total}", es: "{time} de {total}" },
+  "player.part": { en: "Part {n} of {total}", es: "Parte {n} de {total}" },
+  "player.speed": { en: "Demo speed", es: "Velocidad de demostración" },
+  "player.speedNote": { en: "A presenter control. Employees would watch at normal speed.", es: "Control del presentador. Los empleados verían el video a velocidad normal." },
+  "player.blocked": { en: "You can replay what you have already watched, but you cannot skip ahead.", es: "Puede volver a ver lo que ya vio, pero no puede adelantar el video." },
+  "player.watchedTo": { en: "Watched up to {time}", es: "Visto hasta {time}" },
+  "player.paused.question": { en: "Paused for a question", es: "En pausa para una pregunta" },
+  "player.ended": { en: "Video complete", es: "Video terminado" },
+  "player.captions": { en: "Captions", es: "Subtítulos" },
+
+  "q.practice": { en: "Practice question · not scored", es: "Pregunta de práctica · no cuenta para la nota" },
+  "q.type.multipleChoice": { en: "Choose one answer", es: "Elija una respuesta" },
+  "q.type.trueFalse": { en: "True or false", es: "Verdadero o falso" },
+  "q.type.multiSelect": { en: "Select all that apply", es: "Seleccione todas las que correspondan" },
+  "q.number": { en: "Question {n} of {total}", es: "Pregunta {n} de {total}" },
+  "q.check": { en: "Check answer", es: "Comprobar respuesta" },
+  "q.wrong": { en: "Not quite.", es: "No es correcto." },
+  "q.wrong.retry": { en: "Choose the correct answer to continue.", es: "Elija la respuesta correcta para continuar." },
+  "q.correct": { en: "Correct.", es: "Correcto." },
+  "q.continue": { en: "Continue the video", es: "Continuar el video" },
+  "q.mark.correct": { en: "Correct answer", es: "Respuesta correcta" },
+  "q.mark.wrong": { en: "Wrong answer", es: "Respuesta incorrecta" },
+
+  "test.ready.title": { en: "You have watched the whole video", es: "Ya vio todo el video" },
+  "test.ready.body": { en: "The end test has {n} questions. You need {passing}% to pass and be certified.", es: "El examen final tiene {n} preguntas. Necesita {passing} % para aprobar y obtener la certificación." },
+  "test.ready.failed": { en: "Your last attempt was {score}%. It is on record, and this training stays due until you pass.", es: "Su último intento fue de {score} %. Quedó registrado, y esta capacitación sigue pendiente hasta que apruebe." },
+  "test.start": { en: "Start the test", es: "Comenzar el examen" },
+  "test.retake": { en: "Retake the test", es: "Repetir el examen" },
+  "test.watchAgain": { en: "Watch the video again", es: "Ver el video otra vez" },
+  "test.title": { en: "End test", es: "Examen final" },
+  "test.intro": { en: "{n} questions · {passing}% to pass", es: "{n} preguntas · se aprueba con {passing} %" },
+  "test.answered": { en: "{done} of {total} answered", es: "{done} de {total} respondidas" },
+  "test.submit": { en: "Submit test", es: "Enviar examen" },
+  "test.cancel": { en: "Not now", es: "Ahora no" },
+  "test.pass.title": { en: "Passed. You are certified.", es: "Aprobó. Ya tiene la certificación." },
+  "test.pass.body": { en: "You scored {score}% ({correct} of {total}). Certified until {date}.", es: "Obtuvo {score} % ({correct} de {total}). Certificación vigente hasta el {date}." },
+  "test.fail.title": { en: "Not passed this time", es: "Esta vez no aprobó" },
+  "test.fail.body": { en: "You scored {score}% ({correct} of {total}); passing is {passing}%. This attempt is recorded and the training stays due. You can retake the test now.", es: "Obtuvo {score} % ({correct} de {total}); se aprueba con {passing} %. Este intento quedó registrado y la capacitación sigue pendiente. Puede repetir el examen ahora." },
+  "test.review": { en: "Your answers", es: "Sus respuestas" },
+  "test.review.right": { en: "Correct", es: "Correcta" },
+  "test.review.wrong": { en: "Incorrect", es: "Incorrecta" },
+  "test.backToList": { en: "Back to My training", es: "Volver a Mi capacitación" },
+  "test.attempts": { en: "Attempts on record", es: "Intentos registrados" },
+  "test.attempt.pass": { en: "Passed", es: "Aprobado" },
+  "test.attempt.fail": { en: "Not passed", es: "No aprobado" },
+  "test.attempt.line": { en: "{date} · {score}%", es: "{date} · {score} %" },
+
+  "done.title": { en: "Completed", es: "Completada" },
+  "done.certified": { en: "You are certified until {date}.", es: "Su certificación está vigente hasta el {date}." },
+  "done.noTest": { en: "You watched the whole video and answered the questions. This training has no end test.", es: "Vio todo el video y respondió las preguntas. Esta capacitación no tiene examen final." },
+  "done.completedOn": { en: "Completed {date}", es: "Completada el {date}" },
+
   // Placeholders and gates
   "placeholder.badge": { en: "Being built", es: "En construcción" },
   "placeholder.body": { en: "This screen is part of the prototype and is being built. The navigation, roles and both switches already work here.", es: "Esta pantalla forma parte del prototipo y está en construcción. La navegación, los roles y los dos selectores ya funcionan aquí." },
@@ -229,3 +330,33 @@ export const formatDateTime = (date: string | number | Date, lang: Lang = "en"):
 /** Today's app writes dates as M/D/YYYY. */
 export const formatDateToday = (date: string | number | Date): string =>
   new Intl.DateTimeFormat("en-US", { month: "numeric", day: "numeric", year: "numeric" }).format(new Date(date));
+
+/** "Due in 6 days" / "4 days past due", in the current language. */
+export const useDueLabel = () => {
+  const { t, lang } = useT();
+  return (dueDate: string) => {
+    const days = daysUntil(dueDate);
+    if (days < -1) return t("due.pastDays", { n: -days });
+    if (days === -1) return t("due.pastOne");
+    if (days === 0) return t("due.today");
+    if (days === 1) return t("due.tomorrow");
+    if (days <= 14) return t("due.inDays", { n: days });
+    return t("due.on", { date: formatDate(dueDate, lang) });
+  };
+};
+
+/** A video length in the current language: "1 min 18 s". */
+export const useLength = () => {
+  const { t } = useT();
+  return (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return s ? t("length.minSec", { m, s }) : t("length.min", { m });
+  };
+};
+
+/** A position in a video: "1:18". */
+export const formatClock = (seconds: number): string => {
+  const whole = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+};

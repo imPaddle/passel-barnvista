@@ -134,7 +134,13 @@ export const TodayShell = ({ children }: { children: ReactNode }) => {
     <nav aria-label="Main menu" className="py-2 text-sm">
       {menu.map((entry) => {
         const Icon = entry.icon;
-        const active = entry.to.split("?")[0] === location.pathname && !entry.to.startsWith("/not-in-prototype");
+        // An entry that names a step of a walk ("/training?step=testing") is active on that step only.
+        const [entryPath, entryQuery] = entry.to.split("?");
+        const entryStep = new URLSearchParams(entryQuery ?? "").get("step");
+        const active =
+          entryPath === location.pathname &&
+          !entry.to.startsWith("/not-in-prototype") &&
+          (entryStep === null || entryStep === new URLSearchParams(location.search).get("step"));
         return (
           <div key={entry.label}>
             <Link

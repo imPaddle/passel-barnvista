@@ -182,9 +182,8 @@ export const siteDashboardRows = (state: DemoState, siteId: string, now: number 
 export const workOrderAlertCount = (state: DemoState, personId: string): number =>
   state.alerts.filter((a) => a.recipientId === personId && !a.acknowledgedAt && a.kind.startsWith("workOrder")).length;
 
-/** Today's "Activity Alerts" count: open trainings plus documents waiting for sign-off. */
-export const activityAlertCount = (state: DemoState, person: Person): number =>
-  assignmentsFor(state, person.id).filter((a) => a.progress !== "completed").length + sopsToSign(state, person).length;
+// Today's "Activity Alerts" count lives in training.ts (`activityAlertCount`),
+// next to the rows of the grid it counts.
 
 // ---- Audits ---------------------------------------------------------------------
 

@@ -94,6 +94,17 @@ to `h1`-`h4` globally).
   wraps the screen in `ModernShell` or `TodayShell`, and stops a role from
   opening a Modernized screen it does not have. A build chat replaces its
   routes' "Being built" element with its real pair; it does not add layouts.
+- **Built screens are listed in `BUILT` in `App.tsx`**, keyed by the route path
+  from `screens.ts`. A build chat adds its `{ modern, today }` pair there; every
+  other screen route still shows "Being built".
+- **Taking a training: `src/domain/training.ts`** (pure functions over one
+  assignment: `watchTo`, `answerInVideo`, `addAttempt`, `markAsRead`, applied with
+  `updateDomain((s) => withAssignment(s, id, fn))`) and
+  `src/domain/trainingContent.ts` (transcripts, in-video questions and test
+  questions for the seeded trainings, in both languages). Both views use the same
+  functions, so an attempt or a "Mark As Read" on one side shows on the other.
+  `todayActivityAlerts()` is the Today reading of the same records and is what
+  the bell counts.
 - **Links keep the switches.** Never write `<Link to="/training">` in a screen:
   use `const to = useScreenTo()` and `to("/training")` (`src/demo/screenTo.ts`),
   including for `navigate(to(...))`. Read the switches with `useViewState()`.
@@ -285,6 +296,20 @@ a registered reusable component - don't hand-roll a one-off inline.** In order:
   Home's tab switch. Controlled via `value` + `onChange`; `size="md"` for page use.
 - **`MeterBar`** (+ `complianceTone`) - a thin meter for one percentage
   (progress, compliance by team or site), with a tone and an accessible label.
+- **`TrainingPlayer`** (`components/training/`) - the simulated training video
+  (D8): captions from the transcript over a poster panel, play / pause / back /
+  start over, a scrubber that allows replay but blocks seeking past the furthest
+  point watched, in-video questions at break points (wrong answer marked,
+  explanation shown, correct answer required to continue; never scored) and the
+  presenter's Demo speed. It keeps its own clock; the parent records through
+  `onProgress` / `onAnswer` / `onEnded`. Reuse it for any preview of a training.
+- **`QuestionCard`** (`components/training/`) - one training question (multiple
+  choice, true / false, multi-select) as large choice buttons; controlled via
+  `value` + `onChange`, with per-choice `marks` for right / wrong.
+- **`TodayPopup`** / **`TodayStepStrip`** (`today/TodayUi.tsx`) - Today side only:
+  a pop-up drawn inside the Today theme, and the D12 step strip ("Step 2 of 3: ...",
+  Back / Next) for a walk through several of today's screens. Steps are driven by
+  `?step=` on the screen's own route.
 - **`ModernShell`** / **`TodayShell`** - the two screen shells (see "How the
   pieces fit"); applied by `ViewLayout`, never by a screen.
 - **`GatedLayout`** - the auth gate; mount app-wide context providers here around

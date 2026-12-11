@@ -22,6 +22,10 @@ import {
   NotInPrototypeModern,
   NotInPrototypeToday,
 } from "./screens/placeholder/BeingBuilt";
+import { MyTrainingModern } from "./screens/training/MyTraining.modern";
+import { MyTrainingToday } from "./screens/training/MyTraining.today";
+import { TakeTrainingModern } from "./screens/training/TakeTraining.modern";
+import { TakeTrainingToday } from "./screens/training/TakeTraining.today";
 import Catalog from "./pages/Catalog";
 import NotFound from "./pages/NotFound";
 import Profile from "./pages/Profile";
@@ -31,6 +35,15 @@ import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 
 const queryClient = new QueryClient();
+
+/**
+ * Screens that are built, by route path (src/demo/screens.ts). A build chat
+ * adds its pair here; every other screen route shows "Being built".
+ */
+const BUILT: Record<string, { modern: JSX.Element; today: JSX.Element }> = {
+  "/training": { modern: <MyTrainingModern />, today: <MyTrainingToday /> },
+  "/training/:id": { modern: <TakeTrainingModern />, today: <TakeTrainingToday /> },
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -70,14 +83,19 @@ const App = () => (
                     path="/not-in-prototype"
                     element={<Screen modern={<NotInPrototypeModern />} today={<NotInPrototypeToday />} />}
                   />
-                  {/* Routes owned by later build chats: "Being built" in both
-                      views until the chat replaces the element with its screen
-                      pair. Paths and owners come from src/demo/screens.ts. */}
+                  {/* Every other screen route, from src/demo/screens.ts: the
+                      built pair from BUILT above, or "Being built" in both
+                      views until its build chat adds it there. */}
                   {SCREENS.filter((s) => s.path !== "/").map((s) => (
                     <Route
                       key={s.path}
                       path={s.path}
-                      element={<Screen modern={<BeingBuiltModern />} today={<BeingBuiltToday />} />}
+                      element={
+                        <Screen
+                          modern={BUILT[s.path]?.modern ?? <BeingBuiltModern />}
+                          today={BUILT[s.path]?.today ?? <BeingBuiltToday />}
+                        />
+                      }
                     />
                   ))}
                 </Route>

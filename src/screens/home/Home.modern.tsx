@@ -49,7 +49,7 @@ import {
   type Person,
 } from "@/domain";
 import { useScreenTo } from "@/demo/screenTo";
-import { categoryLabel, formatDate, jobTitleLabel, useT, type StringKey } from "@/i18n";
+import { categoryLabel, formatDate, jobTitleLabel, useDueLabel, useLength, useT, type StringKey } from "@/i18n";
 
 type HomeTab = "mine" | "team" | "company";
 
@@ -58,29 +58,6 @@ const STATUS_TONE: Record<AssignmentStatus, StatusTone> = {
   inProgress: "info",
   completed: "success",
   pastDue: "destructive",
-};
-
-/** "Due in 6 days" / "4 days past due", in the current language. */
-const useDueLabel = () => {
-  const { t, lang } = useT();
-  return (dueDate: string) => {
-    const days = daysUntil(dueDate);
-    if (days < -1) return t("due.pastDays", { n: -days });
-    if (days === -1) return t("due.pastOne");
-    if (days === 0) return t("due.today");
-    if (days === 1) return t("due.tomorrow");
-    if (days <= 14) return t("due.inDays", { n: days });
-    return t("due.on", { date: formatDate(dueDate, lang) });
-  };
-};
-
-const useLength = () => {
-  const { t } = useT();
-  return (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return s ? t("length.minSec", { m, s }) : t("length.min", { m });
-  };
 };
 
 // ---------------------------------------------------------------------------

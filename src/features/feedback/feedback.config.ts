@@ -18,8 +18,8 @@ export interface FeedbackConfig {
 }
 
 const env = import.meta.env;
-const projectSlug = env.VITE_FEEDBACK_PROJECT_SLUG ?? "prototype";
-const appName = (env.VITE_APP_NAME as string | undefined) ?? "Prototype";
+const projectSlug = env.VITE_FEEDBACK_PROJECT_SLUG ?? "passel-barnvista";
+const appName = (env.VITE_APP_NAME as string | undefined) ?? "BarnVista";
 
 // Default persona = the first path segment (e.g. "/admin/users" -> "admin"),
 // or "none" at the root. Swap in your own mapping for meaningful personas.

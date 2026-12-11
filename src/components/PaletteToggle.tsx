@@ -26,23 +26,14 @@ import {
  */
 type Palette = { name: string; label: string; swatch: string };
 
-// Green-leaning lineup (Peter's ask): greens/teals, then warm-earth companions.
-// Each name maps to a [data-theme] block in index.css; "default" = the app base.
+// BarnVista is the brand palette (the default, no data-theme). Mono is kept as a
+// neutral preview. Each non-default name maps to a [data-theme] block in index.css.
 const PALETTES: Palette[] = [
-  { name: "default", label: "Default", swatch: "hsl(99 42% 45%)" },
-  { name: "nature", label: "Nature", swatch: "hsl(123 46% 34%)" },
-  { name: "national-park", label: "National Park", swatch: "hsl(142 70% 22%)" },
-  { name: "northern-lights", label: "Northern Lights", swatch: "hsl(140 53% 43%)" },
-  { name: "ocean-breeze", label: "Ocean Breeze", swatch: "hsl(142 71% 45%)" },
-  { name: "supabase", label: "Supabase", swatch: "hsl(151 67% 67%)" },
-  { name: "amber", label: "Amber", swatch: "hsl(38 92% 50%)" },
-  { name: "solar-dusk", label: "Solar Dusk", swatch: "hsl(26 90% 37%)" },
-  { name: "stillwater", label: "Stillwater", swatch: "hsl(201 68% 32%)" },
-  { name: "hi-contrast", label: "Hi Contrast", swatch: "hsl(142 100% 10%)" },
+  { name: "default", label: "BarnVista", swatch: "hsl(275 42% 31%)" },
   { name: "mono", label: "Mono", swatch: "hsl(0 0% 9%)" },
 ];
 
-const STORAGE_KEY = "fp-palette";
+const STORAGE_KEY = "bv-palette";
 const NAMES = PALETTES.map((p) => p.name);
 
 const applyPalette = (name: string) => {

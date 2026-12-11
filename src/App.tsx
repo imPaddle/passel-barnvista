@@ -14,12 +14,6 @@ import Catalog from "./pages/Catalog";
 import NotFound from "./pages/NotFound";
 import Profile from "./pages/Profile";
 
-import PortalLayout from "./pages/app/PortalLayout";
-import Overview from "./pages/app/Overview";
-import Items from "./pages/app/Items";
-import ItemDetail from "./pages/app/ItemDetail";
-import Settings from "./pages/app/Settings";
-
 import Login from "./pages/auth/Login";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
@@ -53,16 +47,11 @@ const App = () => (
                 <Route path="/catalog" element={<Catalog />} />
                 <Route path="/profile" element={<Profile />} />
 
-                {/* Example portal — the starting point to build your prototype on.
-                    Swap these out for your real screens. */}
-                <Route path="/app" element={<PortalLayout />}>
-                  <Route index element={<Overview />} />
-                  <Route path="items" element={<Items />} />
-                  <Route path="items/:id" element={<ItemDetail />} />
-                  <Route path="settings" element={<Settings />} />
-                </Route>
+                {/* BarnVista screens are added here by the build chats (see
+                    plan/build-spec.md). One route per screen; the Today /
+                    Modernized switch picks which component renders. */}
 
-                {/* ADD YOUR PROTOTYPE ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                {/* ADD PROTOTYPE ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

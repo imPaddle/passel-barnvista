@@ -4,7 +4,15 @@
 
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here.
 All colors MUST be HSL.
-Inspired by Midday.ai's clean, modern aesthetic
+
+Passel Farms / BarnVista prototype. PROVISIONAL palette (plan doc > Branding):
+  BarnVista purple  #542d6f  275 42% 31%   primary / brand
+  Burnt orange      #c45130   13 61% 48%   brand-accent (logo), links #d6672b 21 68% 50%
+  Lilac             #987ba5  281 19% 56%   brand-lilac (secondary)
+  Passel gold       #b68600   44 100% 36%  gold: ACCENT ONLY (badges, progress,
+                                            highlights). Too light for body text on white.
+  Status            blue #2264aa, green #339966, yellow #fdc93f, red #c40f02
+Fonts: Open Sans (body), Raleway (headings), loaded in index.html.
 */
 
 @layer base {
@@ -13,55 +21,56 @@ Inspired by Midday.ai's clean, modern aesthetic
        BASE THEME — standard shadcn tokens. tweakcn-managed: a tweakcn HSL export
        REPLACES this zone. Keep values as raw HSL channels (see token-audit.md).
        ========================================================================== */
-    --background: 0 0% 98%;
-    --foreground: 0 0% 8%;
+    --background: 270 20% 98%;
+    --foreground: 275 25% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 8%;
+    --card-foreground: 275 25% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 8%;
+    --popover-foreground: 275 25% 12%;
 
-    /* Refined black with slight warmth */
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
+    /* BarnVista purple */
+    --primary: 275 42% 31%;
+    --primary-foreground: 0 0% 100%;
 
-    /* Softer backgrounds for secondary elements */
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 9%;
+    --secondary: 275 20% 95%;
+    --secondary-foreground: 275 42% 24%;
 
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 270 14% 95%;
+    --muted-foreground: 275 8% 40%;
 
-    --accent: 0 0% 96%;
-    --accent-foreground: 0 0% 9%;
+    --accent: 275 24% 94%;
+    --accent-foreground: 275 42% 24%;
 
-    --destructive: 0 84% 60%;
+    /* Status red from the 2019 stylesheet */
+    --destructive: 4 98% 39%;
     --destructive-foreground: 0 0% 100%;
 
     /* UI Elements - Softer, more refined */
-    --border: 0 0% 92%;
-    --input: 0 0% 92%;
-    --ring: 0 0% 9%;
+    --border: 275 14% 89%;
+    --input: 275 14% 89%;
+    --ring: 275 42% 31%;
 
     /* Increased border radius for modern feel */
-    --radius: 0.75rem;
+    --radius: 0.625rem;
 
-    /* Refined sidebar with better contrast */
-    --sidebar-background: 0 0% 7%;
+    /* Sidebar: deep BarnVista purple */
+    --sidebar-background: 275 42% 18%;
     --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 0 0% 98%;
-    --sidebar-primary-foreground: 0 0% 7%;
-    --sidebar-accent: 0 0% 14%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 0 0% 14%;
-    --sidebar-ring: 0 0% 98%;
+    --sidebar-primary: 0 0% 100%;
+    --sidebar-primary-foreground: 275 42% 24%;
+    --sidebar-accent: 275 36% 27%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 275 36% 27%;
+    --sidebar-ring: 281 19% 70%;
 
     /* Typography, elevation, charts — theme-driven BASE. the app defaults:
        system font stack + Tailwind's stock shadow scale (so nothing changes here),
        and a brand-forward categorical chart palette. Fonts/shadows are mode-
        independent, so .dark inherits them from here. */
-    --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-sans: "Open Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-heading: "Raleway", "Open Sans", ui-sans-serif, system-ui, sans-serif;
     --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -74,35 +83,47 @@ Inspired by Midday.ai's clean, modern aesthetic
     --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
     --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 
-    --chart-1: 99 42% 45%;
-    --chart-2: 220 55% 28%;
-    --chart-3: 142 76% 36%;
-    --chart-4: 38 92% 50%;
-    --chart-5: 221 83% 53%;
+    --chart-1: 275 42% 31%;
+    --chart-2: 13 61% 48%;
+    --chart-3: 281 19% 56%;
+    --chart-4: 44 100% 36%;
+    --chart-5: 211 67% 40%;
 
     /* ==========================================================================
        BRAND THEME VARS — the app custom tokens (the "set brand theme vars"
        layer). NOT emitted by tweakcn; this zone owns them plus any base-token
        overrides that tie an imported theme to the brand. Cascade-last so it wins.
        ========================================================================== */
-    /* the app Brand — sampled from logo */
-    --brand: 99 42% 45%;
+    /* BarnVista purple, from the wordmark (provisional) */
+    --brand: 275 42% 31%;
     --brand-foreground: 0 0% 100%;
-    --brand-dark: 99 48% 34%;
-    --brand-light: 99 35% 94%;
+    --brand-dark: 275 45% 22%;
+    --brand-light: 275 30% 95%;
 
-    /* Secondary brand — navy from the "Field" wordmark */
-    --brand-navy: 220 55% 28%;
-    --brand-navy-foreground: 0 0% 100%;
+    /* Burnt orange from the wordmark; link is the 2019 stylesheet link color */
+    --brand-accent: 13 61% 48%;
+    --brand-accent-foreground: 0 0% 100%;
+    --link: 21 68% 42%;
 
-    /* Semantic colors — less saturated, more sophisticated */
-    --success: 142 76% 36%;
+    /* Lilac from the wordmark */
+    --brand-lilac: 281 19% 56%;
+    --brand-lilac-foreground: 0 0% 100%;
+
+    /* Passel Farms gold, sampled from the PF mark. Accent only. */
+    --gold: 44 100% 36%;
+    --gold-foreground: 0 0% 100%;
+    --gold-light: 44 80% 93%;
+
+    /* Status colors from the 2019 stylesheet variables */
+    --success: 150 50% 34%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 38 92% 50%;
+    /* Status yellow #fdc93f (44 98% 62%) darkened so it reads as text on a
+       light tint; the literal yellow is used in dark mode and by the Today theme. */
+    --warning: 40 96% 32%;
     --warning-foreground: 0 0% 100%;
 
-    --info: 221 83% 53%;
+    --info: 211 67% 40%;
     --info-foreground: 0 0% 100%;
 
     --ai: 250 95% 63%;
@@ -114,63 +135,77 @@ Inspired by Midday.ai's clean, modern aesthetic
 
   .dark {
     /* ===== BASE THEME (dark) — tweakcn-managed ===== */
-    --background: 0 0% 8%;
-    --foreground: 0 0% 98%;
+    --background: 275 22% 8%;
+    --foreground: 270 15% 96%;
 
-    --card: 0 0% 10%;
-    --card-foreground: 0 0% 98%;
+    --card: 275 20% 11%;
+    --card-foreground: 270 15% 96%;
 
-    --popover: 0 0% 10%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 275 20% 11%;
+    --popover-foreground: 270 15% 96%;
 
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 8%;
+    --primary: 277 45% 74%;
+    --primary-foreground: 275 45% 12%;
 
-    --secondary: 0 0% 14%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 275 18% 17%;
+    --secondary-foreground: 270 15% 96%;
 
-    --muted: 0 0% 14%;
-    --muted-foreground: 0 0% 60%;
+    --muted: 275 16% 16%;
+    --muted-foreground: 275 10% 66%;
 
-    --accent: 0 0% 14%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 275 20% 19%;
+    --accent-foreground: 270 15% 96%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 4 80% 58%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 14%;
-    --input: 0 0% 14%;
-    --ring: 0 0% 83%;
+    --border: 275 16% 20%;
+    --input: 275 16% 20%;
+    --ring: 277 45% 74%;
 
-    --sidebar-background: 0 0% 4%;
-    --sidebar-foreground: 0 0% 96%;
-    --sidebar-primary: 0 0% 96%;
-    --sidebar-primary-foreground: 0 0% 4%;
-    --sidebar-accent: 0 0% 12%;
-    --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 0 0% 12%;
-    --sidebar-ring: 0 0% 83%;
+    --sidebar-background: 275 30% 6%;
+    --sidebar-foreground: 270 15% 96%;
+    --sidebar-primary: 277 45% 74%;
+    --sidebar-primary-foreground: 275 45% 12%;
+    --sidebar-accent: 275 24% 15%;
+    --sidebar-accent-foreground: 270 15% 96%;
+    --sidebar-border: 275 24% 15%;
+    --sidebar-ring: 277 45% 74%;
+
+    --chart-1: 277 45% 74%;
+    --chart-2: 13 70% 60%;
+    --chart-3: 281 25% 62%;
+    --chart-4: 44 90% 52%;
+    --chart-5: 211 70% 62%;
 
     /* ===== BRAND THEME VARS (dark) — dark variants for the custom tokens.
        Previously undefined, so they fell back to their light values in dark mode
        (brand-light rendered near-white). Values tuned for legibility on the dark
        background; the tweakcn theme pass can refine them. ===== */
-    --brand: 99 42% 45%;
-    --brand-foreground: 0 0% 100%;
-    --brand-dark: 99 40% 60%;
-    --brand-light: 99 28% 15%;
+    --brand: 277 45% 74%;
+    --brand-foreground: 275 45% 12%;
+    --brand-dark: 277 50% 82%;
+    --brand-light: 275 28% 17%;
 
-    --brand-navy: 220 45% 62%;
-    --brand-navy-foreground: 0 0% 100%;
+    --brand-accent: 13 70% 60%;
+    --brand-accent-foreground: 275 45% 10%;
+    --link: 21 80% 64%;
 
-    --success: 142 55% 45%;
-    --success-foreground: 0 0% 100%;
+    --brand-lilac: 281 25% 66%;
+    --brand-lilac-foreground: 275 45% 10%;
 
-    --warning: 38 92% 52%;
-    --warning-foreground: 0 0% 100%;
+    --gold: 44 90% 52%;
+    --gold-foreground: 40 60% 10%;
+    --gold-light: 44 45% 16%;
 
-    --info: 221 83% 60%;
-    --info-foreground: 0 0% 100%;
+    --success: 150 45% 48%;
+    --success-foreground: 150 60% 8%;
+
+    --warning: 44 98% 62%;
+    --warning-foreground: 30 60% 14%;
+
+    --info: 211 75% 64%;
+    --info-foreground: 215 60% 10%;
 
     --ai: 250 90% 70%;
     --ai-foreground: 0 0% 100%;
@@ -183,778 +218,10 @@ Inspired by Midday.ai's clean, modern aesthetic
      from :root/.dark ride on top. Default (no data-theme) = the app base.
      Each theme is a tweakcn preset converted to "Tailwind v3 + hsl": we map its
      --sidebar to our --sidebar-background, wire fonts + charts, and derive the
-     BRAND vars (brand = the theme's primary; brand-dark/light/navy are in-family
+     BRAND vars (brand = the theme's primary; brand-dark/light are in-family
      shades). Shadows inherit the app default scale unless a theme sets
      its own (amber/forest do). Generated by scripts in the theming scratchpad.
      ========================================================================== */
-
-  /* Amber — tweakcn export (amber/gold primary). Rename freely. */
-  [data-theme="amber"] {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 14.9020%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 14.9020%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 14.9020%;
-    --primary: 37.6923 92.1260% 50.1961%;
-    --primary-foreground: 0 0% 0%;
-    --secondary: 220.0000 14.2857% 95.8824%;
-    --secondary-foreground: 215 13.7931% 34.1176%;
-    --muted: 210 20.0000% 98.0392%;
-    --muted-foreground: 220 8.9362% 46.0784%;
-    --accent: 48.0000 100.0000% 96.0784%;
-    --accent-foreground: 22.7273 82.5000% 31.3725%;
-    --destructive: 0 84.2365% 60.1961%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 220 13.0435% 90.9804%;
-    --input: 220 13.0435% 90.9804%;
-    --ring: 37.6923 92.1260% 50.1961%;
-    --radius: 0.375rem;
-    --sidebar-background: 210 20.0000% 98.0392%;
-    --sidebar-foreground: 0 0% 14.9020%;
-    --sidebar-primary: 37.6923 92.1260% 50.1961%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 48.0000 100.0000% 96.0784%;
-    --sidebar-accent-foreground: 22.7273 82.5000% 31.3725%;
-    --sidebar-border: 220 13.0435% 90.9804%;
-    --sidebar-ring: 37.6923 92.1260% 50.1961%;
-    /* Accent (brand) follows this theme — nav-active, links, brand tints turn amber.
-       Semantics (success/warning/info/ai) stay fixed from :root. */
-    --brand: 37.6923 92.1260% 50.1961%;
-    --brand-foreground: 0 0% 0%;
-    --brand-dark: 25.9649 90.4762% 37.0588%;
-    --brand-light: 48.0000 100.0000% 96.0784%;
-    /* Secondary accent (the internal/platform surface uses this) — a deeper amber
-       so internal stays distinct from the retailer's brighter primary accent. */
-    --brand-navy: 22.7273 82.5000% 31.3725%;
-    --brand-navy-foreground: 0 0% 100%;
-    --font-sans: Inter, sans-serif;
-    --font-serif: Source Serif 4, serif;
-    --font-mono: JetBrains Mono, monospace;
-    --shadow-2xs: 0px 4px 8px -1px hsl(0 0% 0% / 0.05);
-    --shadow-xs: 0px 4px 8px -1px hsl(0 0% 0% / 0.05);
-    --shadow-sm: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 1px 2px -2px hsl(0 0% 0% / 0.10);
-    --shadow: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 1px 2px -2px hsl(0 0% 0% / 0.10);
-    --shadow-md: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 2px 4px -2px hsl(0 0% 0% / 0.10);
-    --shadow-lg: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 4px 6px -2px hsl(0 0% 0% / 0.10);
-    --shadow-xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 8px 10px -2px hsl(0 0% 0% / 0.10);
-    --shadow-2xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.25);
-    --chart-1: 37.6923 92.1260% 50.1961%;
-    --chart-2: 32.1327 94.6188% 43.7255%;
-    --chart-3: 25.9649 90.4762% 37.0588%;
-    --chart-4: 22.7273 82.5000% 31.3725%;
-    --chart-5: 21.7143 77.7778% 26.4706%;
-  }
-  [data-theme="amber"].dark {
-    --background: 0 0% 9.0196%;
-    --foreground: 0 0% 89.8039%;
-    --card: 0 0% 14.9020%;
-    --card-foreground: 0 0% 89.8039%;
-    --popover: 0 0% 14.9020%;
-    --popover-foreground: 0 0% 89.8039%;
-    --primary: 37.6923 92.1260% 50.1961%;
-    --primary-foreground: 0 0% 0%;
-    --secondary: 0 0% 14.9020%;
-    --secondary-foreground: 0 0% 89.8039%;
-    --muted: 0 0% 12.1569%;
-    --muted-foreground: 0 0% 63.9216%;
-    --accent: 22.7273 82.5000% 31.3725%;
-    --accent-foreground: 48 96.6387% 76.6667%;
-    --destructive: 0 84.2365% 60.1961%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 25.0980%;
-    --input: 0 0% 25.0980%;
-    --ring: 37.6923 92.1260% 50.1961%;
-    --sidebar-background: 0 0% 5.8824%;
-    --sidebar-foreground: 0 0% 89.8039%;
-    --sidebar-primary: 37.6923 92.1260% 50.1961%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 22.7273 82.5000% 31.3725%;
-    --sidebar-accent-foreground: 48 96.6387% 76.6667%;
-    --sidebar-border: 0 0% 25.0980%;
-    --sidebar-ring: 37.6923 92.1260% 50.1961%;
-    /* Accent (brand) follows this theme (dark). */
-    --brand: 37.6923 92.1260% 50.1961%;
-    --brand-foreground: 0 0% 0%;
-    --brand-dark: 43.2558 96.4126% 56.2745%;
-    --brand-light: 22.7273 82.5000% 16%;
-    --brand-navy: 32.1327 94.6188% 43.7255%;
-    --brand-navy-foreground: 0 0% 100%;
-    --chart-1: 43.2558 96.4126% 56.2745%;
-    --chart-2: 32.1327 94.6188% 43.7255%;
-    --chart-3: 22.7273 82.5000% 31.3725%;
-    --chart-4: 25.9649 90.4762% 37.0588%;
-    --chart-5: 22.7273 82.5000% 31.3725%;
-  }
-
-  /* Nature — tweakcn "Nature" preset (forest-green primary on a warm cream base). */
-  [data-theme="nature"] {
-    --background: 37.5000 36.3636% 95.6863%;
-    --foreground: 8.8889 27.8351% 19.0196%;
-    --card: 37.5000 36.3636% 95.6863%;
-    --card-foreground: 8.8889 27.8351% 19.0196%;
-    --popover: 37.5000 36.3636% 95.6863%;
-    --popover-foreground: 8.8889 27.8351% 19.0196%;
-    --primary: 123.0380 46.1988% 33.5294%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 124.6154 39.3939% 93.5294%;
-    --secondary-foreground: 124.4776 55.3719% 23.7255%;
-    --muted: 33.7500 34.7826% 90.9804%;
-    --muted-foreground: 15.0000 25.2874% 34.1176%;
-    --accent: 122 37.5000% 84.3137%;
-    --accent-foreground: 124.4776 55.3719% 23.7255%;
-    --destructive: 0 66.3866% 46.6667%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 33.9130 27.0588% 83.3333%;
-    --input: 33.9130 27.0588% 83.3333%;
-    --ring: 123.0380 46.1988% 33.5294%;
-    --radius: 0.5rem;
-    --sidebar-background: 33.7500 34.7826% 90.9804%;
-    --sidebar-foreground: 8.8889 27.8351% 19.0196%;
-    --sidebar-primary: 123.0380 46.1988% 33.5294%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 122 37.5000% 84.3137%;
-    --sidebar-accent-foreground: 124.4776 55.3719% 23.7255%;
-    --sidebar-border: 33.9130 27.0588% 83.3333%;
-    --sidebar-ring: 123.0380 46.1988% 33.5294%;
-    /* Accent (brand) follows this theme; secondary (brand-navy) a deeper green. */
-    --brand: 123.0380 46.1988% 33.5294%;
-    --brand-foreground: 0 0% 100%;
-    --brand-dark: 124.4776 55.3719% 23.7255%;
-    --brand-light: 124.6154 39.3939% 93.5294%;
-    --brand-navy: 124.4776 55.3719% 23.7255%;
-    --brand-navy-foreground: 0 0% 100%;
-    --font-sans: Montserrat, sans-serif;
-    --font-serif: Merriweather, serif;
-    --font-mono: Source Code Pro, monospace;
-    --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-    --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-    --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-    --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-    --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
-    --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
-    --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
-    --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
-    --chart-1: 122.4242 39.4422% 49.2157%;
-    --chart-2: 122.7907 43.4343% 38.8235%;
-    --chart-3: 123.0380 46.1988% 33.5294%;
-    --chart-4: 124.4776 55.3719% 23.7255%;
-    --chart-5: 125.7143 51.2195% 8.0392%;
-  }
-  [data-theme="nature"].dark {
-    --background: 132.8571 20% 13.7255%;
-    --foreground: 32.7273 26.8293% 91.9608%;
-    --card: 124.6154 12.6214% 20.1961%;
-    --card-foreground: 32.7273 26.8293% 91.9608%;
-    --popover: 124.6154 12.6214% 20.1961%;
-    --popover-foreground: 32.7273 26.8293% 91.9608%;
-    --primary: 122.4242 39.4422% 49.2157%;
-    --primary-foreground: 125.7143 51.2195% 8.0392%;
-    --secondary: 115.3846 9.6296% 26.4706%;
-    --secondary-foreground: 114.0000 13.8889% 85.8824%;
-    --muted: 126.0000 11.9048% 16.4706%;
-    --muted-foreground: 34.7368 19.1919% 80.5882%;
-    --accent: 122.7907 43.4343% 38.8235%;
-    --accent-foreground: 32.7273 26.8293% 91.9608%;
-    --destructive: 0 66.3866% 46.6667%;
-    --destructive-foreground: 32.7273 26.8293% 91.9608%;
-    --border: 115.3846 9.6296% 26.4706%;
-    --input: 115.3846 9.6296% 26.4706%;
-    --ring: 122.4242 39.4422% 49.2157%;
-    --sidebar-background: 132.8571 20% 13.7255%;
-    --sidebar-foreground: 32.7273 26.8293% 91.9608%;
-    --sidebar-primary: 122.4242 39.4422% 49.2157%;
-    --sidebar-primary-foreground: 125.7143 51.2195% 8.0392%;
-    --sidebar-accent: 122.7907 43.4343% 38.8235%;
-    --sidebar-accent-foreground: 32.7273 26.8293% 91.9608%;
-    --sidebar-border: 115.3846 9.6296% 26.4706%;
-    --sidebar-ring: 122.4242 39.4422% 49.2157%;
-    /* Accent (brand) follows this theme (dark). */
-    --brand: 122.4242 39.4422% 49.2157%;
-    --brand-foreground: 125.7143 51.2195% 8.0392%;
-    --brand-dark: 122.5714 38.4615% 64.3137%;
-    --brand-light: 126.0000 11.9048% 16.4706%;
-    --brand-navy: 122.8235 38.4615% 56.6667%;
-    --brand-navy-foreground: 125.7143 51.2195% 8.0392%;
-    --chart-1: 122.5714 38.4615% 64.3137%;
-    --chart-2: 122.8235 38.4615% 56.6667%;
-    --chart-3: 122.4242 39.4422% 49.2157%;
-    --chart-4: 122.5806 40.9692% 44.5098%;
-    --chart-5: 122.7907 43.4343% 38.8235%;
-  }
-
-  /* Northern Lights — muted medium green. */
-  [data-theme="northern-lights"] {
-    --background: 240 9.0909% 97.8431%;
-    --foreground: 0 0% 20%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 20%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 20%;
-    --primary: 139.6552 52.7273% 43.1373%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 218.5401 79.1908% 66.0784%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 50.4 26.8817% 81.7647%;
-    --muted-foreground: 0 0% 43.1373%;
-    --accent: 189.635 81.0651% 66.8627%;
-    --accent-foreground: 0 0% 20%;
-    --destructive: 0 84.2365% 60.1961%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 83.1373%;
-    --input: 0 0% 83.1373%;
-    --ring: 139.6552 52.7273% 43.1373%;
-    --radius: 0.5rem;
-    --sidebar-background: 240 9.0909% 97.8431%;
-    --sidebar-foreground: 0 0% 20%;
-    --sidebar-primary: 139.6552 52.7273% 43.1373%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 189.635 81.0651% 66.8627%;
-    --sidebar-accent-foreground: 0 0% 20%;
-    --sidebar-border: 0 0% 83.1373%;
-    --sidebar-ring: 139.6552 52.7273% 43.1373%;
-    /* Accent (brand) follows this theme; brand-navy is a deeper in-family shade for internal/platform surfaces. Semantics stay fixed from :root. */
-    --brand: 139.6552 52.7273% 43.1373%;
-    --brand-foreground: 0 0% 100%;
-    --brand-dark: 139.6552 58.7273% 28.0392%;
-    --brand-light: 139.6552 26.3636% 94%;
-    --brand-navy: 139.6552 64.7273% 25.0196%;
-    --brand-navy-foreground: 0 0% 100%;
-    --font-sans: Plus Jakarta Sans, sans-serif;
-    --font-serif: Source Serif 4, serif;
-    --font-mono: JetBrains Mono, monospace;
-    --chart-1: 139.6552 52.7273% 43.1373%;
-    --chart-2: 218.5401 79.1908% 66.0784%;
-    --chart-3: 189.635 81.0651% 66.8627%;
-    --chart-4: 207.2727 44% 49.0196%;
-    --chart-5: 138.871 70.4545% 34.5098%;
-  }
-
-  /* Northern Lights — muted medium green (dark). */
-  [data-theme="northern-lights"].dark {
-    --background: 220 14.7541% 11.9608%;
-    --foreground: 0 0% 89.8039%;
-    --card: 197.1429 6.9307% 19.8039%;
-    --card-foreground: 0 0% 89.8039%;
-    --popover: 197.1429 6.9307% 19.8039%;
-    --popover-foreground: 0 0% 89.8039%;
-    --primary: 139.6552 52.7273% 43.1373%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 207.2727 44% 49.0196%;
-    --secondary-foreground: 0 0% 89.8039%;
-    --muted: 0 0% 26.6667%;
-    --muted-foreground: 0 0% 63.9216%;
-    --accent: 218.5401 79.1908% 66.0784%;
-    --accent-foreground: 0 0% 89.8039%;
-    --destructive: 0 84.2365% 60.1961%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 26.6667%;
-    --input: 0 0% 26.6667%;
-    --ring: 139.6552 52.7273% 43.1373%;
-    --sidebar-background: 220 14.7541% 11.9608%;
-    --sidebar-foreground: 0 0% 89.8039%;
-    --sidebar-primary: 139.6552 52.7273% 43.1373%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 218.5401 79.1908% 66.0784%;
-    --sidebar-accent-foreground: 0 0% 89.8039%;
-    --sidebar-border: 0 0% 26.6667%;
-    --sidebar-ring: 139.6552 52.7273% 43.1373%;
-    /* Accent (brand) follows this theme (dark). Semantics stay fixed from :root. */
-    --brand: 139.6552 52.7273% 43.1373%;
-    --brand-foreground: 0 0% 100%;
-    --brand-dark: 139.6552 52.7273% 57.1373%;
-    --brand-light: 139.6552 21.0909% 16%;
-    --brand-navy: 139.6552 52.7273% 49.1373%;
-    --brand-navy-foreground: 0 0% 100%;
-    --chart-1: 139.6552 52.7273% 43.1373%;
-    --chart-2: 207.2727 44% 49.0196%;
-    --chart-3: 218.5401 79.1908% 66.0784%;
-    --chart-4: 189.635 81.0651% 66.8627%;
-    --chart-5: 138.871 70.4545% 34.5098%;
-  }
-
-  /* Ocean Breeze — crisp vivid emerald. */
-  [data-theme="ocean-breeze"] {
-    --background: 208 100% 97.0588%;
-    --foreground: 216.9231 19.1176% 26.6667%;
-    --card: 0 0% 100%;
-    --card-foreground: 216.9231 19.1176% 26.6667%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 216.9231 19.1176% 26.6667%;
-    --primary: 142.0859 70.5628% 45.2941%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 204 93.75% 93.7255%;
-    --secondary-foreground: 215 13.7931% 34.1176%;
-    --muted: 220 14.2857% 95.8824%;
-    --muted-foreground: 220 8.9362% 46.0784%;
-    --accent: 149.2683 80.3922% 90%;
-    --accent-foreground: 216.9231 19.1176% 26.6667%;
-    --destructive: 0 84.2365% 60.1961%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 220 13.0435% 90.9804%;
-    --input: 220 13.0435% 90.9804%;
-    --ring: 142.0859 70.5628% 45.2941%;
-    --radius: 0.5rem;
-    --sidebar-background: 204 93.75% 93.7255%;
-    --sidebar-foreground: 216.9231 19.1176% 26.6667%;
-    --sidebar-primary: 142.0859 70.5628% 45.2941%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 149.2683 80.3922% 90%;
-    --sidebar-accent-foreground: 216.9231 19.1176% 26.6667%;
-    --sidebar-border: 220 13.0435% 90.9804%;
-    --sidebar-ring: 142.0859 70.5628% 45.2941%;
-    /* Accent (brand) follows this theme; brand-navy is a deeper in-family shade for internal/platform surfaces. Semantics stay fixed from :root. */
-    --brand: 142.0859 70.5628% 45.2941%;
-    --brand-foreground: 0 0% 100%;
-    --brand-dark: 142.0859 76.5628% 29.4412%;
-    --brand-light: 142.0859 35.2814% 94%;
-    --brand-navy: 142.0859 82.5628% 26.2706%;
-    --brand-navy-foreground: 0 0% 100%;
-    --font-sans: DM Sans, sans-serif;
-    --font-serif: Lora, serif;
-    --font-mono: IBM Plex Mono, monospace;
-    --chart-1: 142.0859 70.5628% 45.2941%;
-    --chart-2: 160.1183 84.0796% 39.4118%;
-    --chart-3: 161.3793 93.5484% 30.3922%;
-    --chart-4: 162.931 93.5484% 24.3137%;
-    --chart-5: 163.1461 88.1188% 19.8039%;
-  }
-
-  /* Ocean Breeze — crisp vivid emerald (dark). */
-  [data-theme="ocean-breeze"].dark {
-    --background: 222.2222 47.3684% 11.1765%;
-    --foreground: 216 12.1951% 83.9216%;
-    --card: 217.2414 32.5843% 17.451%;
-    --card-foreground: 216 12.1951% 83.9216%;
-    --popover: 217.2414 32.5843% 17.451%;
-    --popover-foreground: 216 12.1951% 83.9216%;
-    --primary: 158.1132 64.3725% 51.5686%;
-    --primary-foreground: 222.2222 47.3684% 11.1765%;
-    --secondary: 217.7778 23.0769% 22.9412%;
-    --secondary-foreground: 240 5.0279% 64.902%;
-    --muted: 217.1429 29.5775% 13.9216%;
-    --muted-foreground: 220 8.9362% 46.0784%;
-    --accent: 216.9231 19.1176% 26.6667%;
-    --accent-foreground: 240 5.0279% 64.902%;
-    --destructive: 0 84.2365% 60.1961%;
-    --destructive-foreground: 222.2222 47.3684% 11.1765%;
-    --border: 215 13.7931% 34.1176%;
-    --input: 215 13.7931% 34.1176%;
-    --ring: 158.1132 64.3725% 51.5686%;
-    --sidebar-background: 217.2414 32.5843% 17.451%;
-    --sidebar-foreground: 216 12.1951% 83.9216%;
-    --sidebar-primary: 158.1132 64.3725% 51.5686%;
-    --sidebar-primary-foreground: 222.2222 47.3684% 11.1765%;
-    --sidebar-accent: 216.9231 19.1176% 26.6667%;
-    --sidebar-accent-foreground: 240 5.0279% 64.902%;
-    --sidebar-border: 215 13.7931% 34.1176%;
-    --sidebar-ring: 158.1132 64.3725% 51.5686%;
-    /* Accent (brand) follows this theme (dark). Semantics stay fixed from :root. */
-    --brand: 158.1132 64.3725% 51.5686%;
-    --brand-foreground: 222.2222 47.3684% 11.1765%;
-    --brand-dark: 158.1132 64.3725% 65.5686%;
-    --brand-light: 158.1132 25.749% 16%;
-    --brand-navy: 158.1132 64.3725% 57.5686%;
-    --brand-navy-foreground: 222.2222 47.3684% 11.1765%;
-    --chart-1: 158.1132 64.3725% 51.5686%;
-    --chart-2: 172.4551 66.0079% 50.3922%;
-    --chart-3: 142.0859 70.5628% 45.2941%;
-    --chart-4: 160.1183 84.0796% 39.4118%;
-    --chart-5: 161.3793 93.5484% 30.3922%;
-  }
-
-  /* Supabase — bright mint/modern green. */
-  [data-theme="supabase"] {
-    --background: 0 0% 98.8235%;
-    --foreground: 0 0% 9.0196%;
-    --card: 0 0% 98.8235%;
-    --card-foreground: 0 0% 9.0196%;
-    --popover: 0 0% 98.8235%;
-    --popover-foreground: 0 0% 32.1569%;
-    --primary: 151.3274 66.8639% 66.8627%;
-    --primary-foreground: 153.3333 13.0435% 13.5294%;
-    --secondary: 0 0% 99.2157%;
-    --secondary-foreground: 0 0% 9.0196%;
-    --muted: 0 0% 92.9412%;
-    --muted-foreground: 0 0% 12.549%;
-    --accent: 0 0% 92.9412%;
-    --accent-foreground: 0 0% 12.549%;
-    --destructive: 9.8901 81.982% 43.5294%;
-    --destructive-foreground: 0 100% 99.4118%;
-    --border: 0 0% 87.451%;
-    --input: 0 0% 96.4706%;
-    --ring: 151.3274 66.8639% 66.8627%;
-    --radius: 0.5rem;
-    --sidebar-background: 0 0% 98.8235%;
-    --sidebar-foreground: 0 0% 43.9216%;
-    --sidebar-primary: 151.3274 66.8639% 66.8627%;
-    --sidebar-primary-foreground: 153.3333 13.0435% 13.5294%;
-    --sidebar-accent: 0 0% 92.9412%;
-    --sidebar-accent-foreground: 0 0% 12.549%;
-    --sidebar-border: 0 0% 87.451%;
-    --sidebar-ring: 151.3274 66.8639% 66.8627%;
-    /* Accent (brand) follows this theme; brand-navy is a deeper in-family shade for internal/platform surfaces. Semantics stay fixed from :root. */
-    --brand: 151.3274 66.8639% 66.8627%;
-    --brand-foreground: 153.3333 13.0435% 13.5294%;
-    --brand-dark: 151.3274 72.8639% 42%;
-    --brand-light: 151.3274 33.432% 94%;
-    --brand-navy: 151.3274 78.8639% 32%;
-    --brand-navy-foreground: 0 0% 100%;
-    --font-sans: Outfit, sans-serif;
-    --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-    --font-mono: monospace;
-    --chart-1: 151.3274 66.8639% 66.8627%;
-    --chart-2: 217.2193 91.2195% 59.8039%;
-    --chart-3: 258.3117 89.5349% 66.2745%;
-    --chart-4: 37.6923 92.126% 50.1961%;
-    --chart-5: 160.1183 84.0796% 39.4118%;
-  }
-
-  /* Supabase — bright mint/modern green (dark). */
-  [data-theme="supabase"].dark {
-    --background: 0 0% 7.0588%;
-    --foreground: 214.2857 31.8182% 91.3725%;
-    --card: 0 0% 9.0196%;
-    --card-foreground: 214.2857 31.8182% 91.3725%;
-    --popover: 0 0% 14.1176%;
-    --popover-foreground: 0 0% 66.2745%;
-    --primary: 154.898 100% 19.2157%;
-    --primary-foreground: 152.7273 19.2982% 88.8235%;
-    --secondary: 0 0% 14.1176%;
-    --secondary-foreground: 0 0% 98.0392%;
-    --muted: 0 0% 12.1569%;
-    --muted-foreground: 0 0% 63.5294%;
-    --accent: 0 0% 19.2157%;
-    --accent-foreground: 0 0% 98.0392%;
-    --destructive: 6.6667 60% 20.5882%;
-    --destructive-foreground: 12 12.1951% 91.9608%;
-    --border: 0 0% 16.0784%;
-    --input: 0 0% 14.1176%;
-    --ring: 141.8919 69.1589% 58.0392%;
-    --sidebar-background: 0 0% 7.0588%;
-    --sidebar-foreground: 0 0% 53.7255%;
-    --sidebar-primary: 154.898 100% 19.2157%;
-    --sidebar-primary-foreground: 152.7273 19.2982% 88.8235%;
-    --sidebar-accent: 0 0% 19.2157%;
-    --sidebar-accent-foreground: 0 0% 98.0392%;
-    --sidebar-border: 0 0% 16.0784%;
-    --sidebar-ring: 141.8919 69.1589% 58.0392%;
-    /* Accent (brand) follows this theme (dark). Semantics stay fixed from :root. */
-    --brand: 154.898 100% 19.2157%;
-    --brand-foreground: 152.7273 19.2982% 88.8235%;
-    --brand-dark: 154.898 100% 55%;
-    --brand-light: 154.898 40% 16%;
-    --brand-navy: 154.898 100% 46%;
-    --brand-navy-foreground: 152.7273 19.2982% 88.8235%;
-    --chart-1: 141.8919 69.1589% 58.0392%;
-    --chart-2: 213.1169 93.9024% 67.8431%;
-    --chart-3: 255.1351 91.7355% 76.2745%;
-    --chart-4: 43.2558 96.4126% 56.2745%;
-    --chart-5: 172.4551 66.0079% 50.3922%;
-  }
-
-  /* Solar Dusk — burnt-sienna earth (warm companion). */
-  [data-theme="solar-dusk"] {
-    --background: 40 60% 98.0392%;
-    --foreground: 20.8696 18.4% 24.5098%;
-    --card: 36 41.6667% 95.2941%;
-    --card-foreground: 20.8696 18.4% 24.5098%;
-    --popover: 36 41.6667% 95.2941%;
-    --popover-foreground: 20.8696 18.4% 24.5098%;
-    --primary: 25.9649 90.4762% 37.0588%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 34.2857 60.8696% 72.9412%;
-    --secondary-foreground: 33.3333 5.4545% 32.3529%;
-    --muted: 39.1304 45.098% 90%;
-    --muted-foreground: 25 5.2632% 44.7059%;
-    --accent: 34.2857 68.2927% 83.9216%;
-    --accent-foreground: 33.3333 5.4545% 32.3529%;
-    --destructive: 0 70% 35.2941%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 43.5 42.5532% 81.5686%;
-    --input: 43.5 42.5532% 81.5686%;
-    --ring: 25.9649 90.4762% 37.0588%;
-    --radius: 0.3rem;
-    --sidebar-background: 39.1304 45.098% 90%;
-    --sidebar-foreground: 20.8696 18.4% 24.5098%;
-    --sidebar-primary: 25.9649 90.4762% 37.0588%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 35.4545 91.6667% 32.9412%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 43.5 42.5532% 81.5686%;
-    --sidebar-ring: 25.9649 90.4762% 37.0588%;
-    /* Accent (brand) follows this theme; brand-navy is a deeper in-family shade for internal/platform surfaces. Semantics stay fixed from :root. */
-    --brand: 25.9649 90.4762% 37.0588%;
-    --brand-foreground: 0 0% 100%;
-    --brand-dark: 25.9649 96.4762% 24.0882%;
-    --brand-light: 25.9649 45.2381% 94%;
-    --brand-navy: 25.9649 90% 22%;
-    --brand-navy-foreground: 0 0% 100%;
-    --font-sans: Oxanium, sans-serif;
-    --font-serif: Merriweather, serif;
-    --font-mono: Fira Code, monospace;
-    --chart-1: 25.9649 90.4762% 37.0588%;
-    --chart-2: 25 5.2632% 44.7059%;
-    --chart-3: 35.4545 91.6667% 32.9412%;
-    --chart-4: 25 5.2632% 44.7059%;
-    --chart-5: 40.6061 96.1165% 40.3922%;
-  }
-
-  /* Solar Dusk — burnt-sienna earth (warm companion) (dark). */
-  [data-theme="solar-dusk"].dark {
-    --background: 24 9.8039% 10%;
-    --foreground: 60 4.7619% 95.8824%;
-    --card: 12 6.4935% 15.098%;
-    --card-foreground: 60 4.7619% 95.8824%;
-    --popover: 12 6.4935% 15.098%;
-    --popover-foreground: 60 4.7619% 95.8824%;
-    --primary: 24.5815 94.9791% 53.1373%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 33.3333 5.4545% 32.3529%;
-    --secondary-foreground: 20 5.8824% 90%;
-    --muted: 30 10.3448% 11.3725%;
-    --muted-foreground: 24 5.4348% 63.9216%;
-    --accent: 198.4615 46.4286% 21.9608%;
-    --accent-foreground: 20 5.8824% 90%;
-    --destructive: 0 72.2222% 50.5882%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 30 6.25% 25.098%;
-    --input: 30 6.25% 25.098%;
-    --ring: 24.5815 94.9791% 53.1373%;
-    --sidebar-background: 12 6.4935% 15.098%;
-    --sidebar-foreground: 60 4.7619% 95.8824%;
-    --sidebar-primary: 24.5815 94.9791% 53.1373%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 198.6301 88.664% 48.4314%;
-    --sidebar-accent-foreground: 212.3077 73.0337% 17.451%;
-    --sidebar-border: 30 6.25% 25.098%;
-    --sidebar-ring: 24.5815 94.9791% 53.1373%;
-    /* Accent (brand) follows this theme (dark). Semantics stay fixed from :root. */
-    --brand: 24.5815 94.9791% 53.1373%;
-    --brand-foreground: 0 0% 100%;
-    --brand-dark: 24.5815 94.9791% 67.1373%;
-    --brand-light: 24.5815 37.9916% 16%;
-    --brand-navy: 24.5815 94.9791% 59.1373%;
-    --brand-navy-foreground: 0 0% 100%;
-    --chart-1: 24.5815 94.9791% 53.1373%;
-    --chart-2: 198.6301 88.664% 48.4314%;
-    --chart-3: 45.3982 93.3884% 47.451%;
-    --chart-4: 24 5.4348% 63.9216%;
-    --chart-5: 25 5.2632% 44.7059%;
-  }
-
-  /* National Park — deep forest green on a bright naturalist off-white; dark mode
-     shifts the accent to a soft sage. Ships its own shadows (green-tinted light,
-     strong dark) and the National Park + Charter type pairing. */
-  [data-theme="national-park"] {
-    --background: 100 20% 99%;
-    --foreground: 140 50% 12%;
-    --card: 100 10% 98%;
-    --card-foreground: 140 50% 10%;
-    --popover: 100 20% 99%;
-    --popover-foreground: 140 50% 12%;
-    --primary: 142 70% 22%;
-    --primary-foreground: 100 20% 99%;
-    --secondary: 70 50% 88%;
-    --secondary-foreground: 142 60% 18%;
-    --muted: 110 15% 94%;
-    --muted-foreground: 140 10% 45%;
-    --accent: 150 55% 94%;
-    --accent-foreground: 142 70% 18%;
-    --destructive: 0 75% 45%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 120 15% 90%;
-    --input: 120 15% 94%;
-    --ring: 142 70% 22%;
-    --radius: 0.6rem;
-    --sidebar-background: 110 20% 97%;
-    --sidebar-foreground: 140 50% 15%;
-    --sidebar-primary: 142 70% 22%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 110 30% 92%;
-    --sidebar-accent-foreground: 142 70% 22%;
-    --sidebar-border: 110 15% 90%;
-    --sidebar-ring: 142 70% 22%;
-    /* Accent (brand) follows this theme; brand-navy is a deeper in-family green for
-       internal/platform surfaces. Semantics stay fixed from :root. */
-    --brand: 142 70% 22%;
-    --brand-foreground: 100 20% 99%;
-    --brand-dark: 142 76% 18%;
-    --brand-light: 142 35% 94%;
-    --brand-navy: 142 84% 13%;
-    --brand-navy-foreground: 0 0% 100%;
-    --font-sans: National Park, ui-sans-serif, sans-serif, system-ui;
-    --font-serif: Charter, Georgia, serif;
-    --font-mono: JetBrains Mono, monospace;
-    --shadow-2xs: 0px 2px 10px 0px hsl(140 30% 10% / 0.03);
-    --shadow-xs: 0px 2px 10px 0px hsl(140 30% 10% / 0.03);
-    --shadow-sm: 0px 2px 10px 0px hsl(140 30% 10% / 0.05), 0px 1px 2px -1px hsl(140 30% 10% / 0.05);
-    --shadow: 0px 2px 10px 0px hsl(140 30% 10% / 0.05), 0px 1px 2px -1px hsl(140 30% 10% / 0.05);
-    --shadow-md: 0px 2px 10px 0px hsl(140 30% 10% / 0.05), 0px 2px 4px -1px hsl(140 30% 10% / 0.05);
-    --shadow-lg: 0px 2px 10px 0px hsl(140 30% 10% / 0.05), 0px 4px 6px -1px hsl(140 30% 10% / 0.05);
-    --shadow-xl: 0px 2px 10px 0px hsl(140 30% 10% / 0.05), 0px 8px 10px -1px hsl(140 30% 10% / 0.05);
-    --shadow-2xl: 0px 2px 10px 0px hsl(140 30% 10% / 0.13);
-    --chart-1: 142 65% 35%;
-    --chart-2: 165 55% 40%;
-    --chart-3: 75 55% 40%;
-    --chart-4: 35 65% 45%;
-    --chart-5: 15 55% 50%;
-  }
-  [data-theme="national-park"].dark {
-    --background: 165 12% 12%;
-    --foreground: 100 15% 90%;
-    --card: 165 10% 15%;
-    --card-foreground: 100 15% 90%;
-    --popover: 165 12% 10%;
-    --popover-foreground: 100 15% 90%;
-    --primary: 88 40% 65%;
-    --primary-foreground: 165 25% 8%;
-    --secondary: 165 8% 22%;
-    --secondary-foreground: 100 15% 85%;
-    --muted: 165 8% 18%;
-    --muted-foreground: 165 5% 60%;
-    --accent: 165 8% 25%;
-    --accent-foreground: 88 40% 80%;
-    --destructive: 0 65% 45%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 165 8% 22%;
-    --input: 165 8% 18%;
-    --ring: 88 40% 65%;
-    --sidebar-background: 165 15% 11%;
-    --sidebar-foreground: 100 10% 82%;
-    --sidebar-primary: 88 40% 65%;
-    --sidebar-primary-foreground: 165 25% 8%;
-    --sidebar-accent: 165 8% 18%;
-    --sidebar-accent-foreground: 100 15% 90%;
-    --sidebar-border: 165 8% 18%;
-    --sidebar-ring: 88 40% 65%;
-    /* Accent (brand) follows this theme (dark) — a soft sage. Semantics fixed from :root. */
-    --brand: 88 40% 65%;
-    --brand-foreground: 165 25% 8%;
-    --brand-dark: 88 40% 72%;
-    --brand-light: 88 16% 16%;
-    --brand-navy: 88 42% 52%;
-    --brand-navy-foreground: 165 25% 8%;
-    --shadow-2xs: 0px 4px 15px 0px hsl(0 0% 0% / 0.25);
-    --shadow-xs: 0px 4px 15px 0px hsl(0 0% 0% / 0.25);
-    --shadow-sm: 0px 4px 15px 0px hsl(0 0% 0% / 0.50), 0px 1px 2px -1px hsl(0 0% 0% / 0.50);
-    --shadow: 0px 4px 15px 0px hsl(0 0% 0% / 0.50), 0px 1px 2px -1px hsl(0 0% 0% / 0.50);
-    --shadow-md: 0px 4px 15px 0px hsl(0 0% 0% / 0.50), 0px 2px 4px -1px hsl(0 0% 0% / 0.50);
-    --shadow-lg: 0px 4px 15px 0px hsl(0 0% 0% / 0.50), 0px 4px 6px -1px hsl(0 0% 0% / 0.50);
-    --shadow-xl: 0px 4px 15px 0px hsl(0 0% 0% / 0.50), 0px 8px 10px -1px hsl(0 0% 0% / 0.50);
-    --shadow-2xl: 0px 4px 15px 0px hsl(0 0% 0% / 1.25);
-    --chart-1: 88 40% 65%;
-    --chart-2: 155 35% 50%;
-    --chart-3: 50 35% 55%;
-    --chart-4: 30 35% 50%;
-    --chart-5: 190 20% 55%;
-  }
-
-  /* Hi Contrast — an accessibility theme for "Grandpa Marvin": pure black-on-white
-     (white-on-black in dark), near-black borders, a very dark green primary, and a
-     bright lime accent in dark mode. Maximum legibility over nuance. */
-  [data-theme="hi-contrast"] {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 0%;
-    --card: 0 0% 98%;
-    --card-foreground: 0 0% 0%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 0%;
-    --primary: 142 100% 10%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 142 20% 92%;
-    --secondary-foreground: 142 100% 10%;
-    --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 25%;
-    --accent: 142 30% 90%;
-    --accent-foreground: 142 100% 5%;
-    --destructive: 0 100% 30%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 10%;
-    --input: 0 0% 20%;
-    --ring: 142 100% 10%;
-    --radius: 0.75rem;
-    --sidebar-background: 0 0% 96%;
-    --sidebar-foreground: 0 0% 0%;
-    --sidebar-primary: 142 100% 10%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 85%;
-    --sidebar-accent-foreground: 0 0% 0%;
-    --sidebar-border: 0 0% 0%;
-    --sidebar-ring: 142 100% 10%;
-    /* Accent (brand) follows this theme. Semantics stay fixed from :root. */
-    --brand: 142 100% 10%;
-    --brand-foreground: 0 0% 100%;
-    --brand-dark: 142 100% 6%;
-    --brand-light: 142 50% 94%;
-    --brand-navy: 142 100% 8%;
-    --brand-navy-foreground: 0 0% 100%;
-    --font-sans: Inter, system-ui, sans-serif;
-    --font-serif: Georgia, serif;
-    --font-mono: monospace;
-    --shadow-2xs: 0px 4px 12px 0px hsl(0 0% 0% / 0.05);
-    --shadow-xs: 0px 4px 12px 0px hsl(0 0% 0% / 0.05);
-    --shadow-sm: 0px 4px 12px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
-    --shadow: 0px 4px 12px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
-    --shadow-md: 0px 4px 12px 0px hsl(0 0% 0% / 0.10), 0px 2px 4px -1px hsl(0 0% 0% / 0.10);
-    --shadow-lg: 0px 4px 12px 0px hsl(0 0% 0% / 0.10), 0px 4px 6px -1px hsl(0 0% 0% / 0.10);
-    --shadow-xl: 0px 4px 12px 0px hsl(0 0% 0% / 0.10), 0px 8px 10px -1px hsl(0 0% 0% / 0.10);
-    --shadow-2xl: 0px 4px 12px 0px hsl(0 0% 0% / 0.25);
-    --chart-1: 142 100% 15%;
-    --chart-2: 160 100% 20%;
-    --chart-3: 40 100% 20%;
-    --chart-4: 0 100% 20%;
-    --chart-5: 200 100% 20%;
-  }
-  [data-theme="hi-contrast"].dark {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 100%;
-    --card: 0 0% 8%;
-    --card-foreground: 0 0% 100%;
-    --popover: 0 0% 0%;
-    --popover-foreground: 0 0% 100%;
-    --primary: 85 100% 65%;
-    --primary-foreground: 0 0% 0%;
-    --secondary: 0 0% 20%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 80%;
-    --accent: 0 0% 25%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 100% 60%;
-    --destructive-foreground: 0 0% 0%;
-    --border: 0 0% 100%;
-    --input: 0 0% 80%;
-    --ring: 85 100% 65%;
-    --sidebar-background: 0 0% 5%;
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 85 100% 65%;
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 0 0% 20%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 0 0% 100%;
-    --sidebar-ring: 85 100% 65%;
-    /* Accent (brand) follows this theme (dark) — a bright lime. Semantics fixed from :root. */
-    --brand: 85 100% 65%;
-    --brand-foreground: 0 0% 0%;
-    --brand-dark: 85 100% 72%;
-    --brand-light: 85 40% 16%;
-    --brand-navy: 85 90% 58%;
-    --brand-navy-foreground: 0 0% 0%;
-    --shadow-2xs: 0px 4px 20px 0px hsl(0 0% 0% / 0.30);
-    --shadow-xs: 0px 4px 20px 0px hsl(0 0% 0% / 0.30);
-    --shadow-sm: 0px 4px 20px 0px hsl(0 0% 0% / 0.60), 0px 1px 2px -1px hsl(0 0% 0% / 0.60);
-    --shadow: 0px 4px 20px 0px hsl(0 0% 0% / 0.60), 0px 1px 2px -1px hsl(0 0% 0% / 0.60);
-    --shadow-md: 0px 4px 20px 0px hsl(0 0% 0% / 0.60), 0px 2px 4px -1px hsl(0 0% 0% / 0.60);
-    --shadow-lg: 0px 4px 20px 0px hsl(0 0% 0% / 0.60), 0px 4px 6px -1px hsl(0 0% 0% / 0.60);
-    --shadow-xl: 0px 4px 20px 0px hsl(0 0% 0% / 0.60), 0px 8px 10px -1px hsl(0 0% 0% / 0.60);
-    --shadow-2xl: 0px 4px 20px 0px hsl(0 0% 0% / 1.50);
-    --chart-1: 85 100% 65%;
-    --chart-2: 150 100% 60%;
-    --chart-3: 50 100% 60%;
-    --chart-4: 30 100% 60%;
-    --chart-5: 190 100% 60%;
-  }
 
   /* Mono — shadcn neutral/grayscale (oklch export, converted). Achromatic:
      brand/accent go gray; the logo is the only color. Fonts + shadows inherit the
@@ -993,8 +260,6 @@ Inspired by Midday.ai's clean, modern aesthetic
     --brand-foreground: 0 0% 98.03%;
     --brand-dark: 0 0% 6%;
     --brand-light: 0 0% 94%;
-    --brand-navy: 0 0% 19%;
-    --brand-navy-foreground: 0 0% 98.03%;
     --chart-1: 0 0% 83.14%;
     --chart-2: 0 0% 45.15%;
     --chart-3: 0 0% 32.2%;
@@ -1034,8 +299,6 @@ Inspired by Midday.ai's clean, modern aesthetic
     --brand-foreground: 0 0% 9.05%;
     --brand-dark: 0 0% 96%;
     --brand-light: 0 0% 18%;
-    --brand-navy: 0 0% 80%;
-    --brand-navy-foreground: 0 0% 9.05%;
     --chart-1: 0 0% 83.14%;
     --chart-2: 0 0% 45.15%;
     --chart-3: 0 0% 32.2%;
@@ -1043,109 +306,6 @@ Inspired by Midday.ai's clean, modern aesthetic
     --chart-5: 0 0% 14.94%;
   }
 
-  /* Stillwater — deep slate-blue on a cool off-white (Geist + Instrument Serif). */
-  [data-theme="stillwater"] {
-    --background: 240 6.6667% 97.0588%;
-    --foreground: 210 29.7297% 14.5098%;
-    --card: 0 0% 100%;
-    --card-foreground: 210 29.7297% 14.5098%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 210 29.7297% 14.5098%;
-    --primary: 201.0811 68.0982% 31.9608%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 214.2857 21.2121% 93.5294%;
-    --secondary-foreground: 210 29.7297% 14.5098%;
-    --muted: 214.2857 21.2121% 93.5294%;
-    --muted-foreground: 213.6000 12.1951% 40.1961%;
-    --accent: 202.8571 38.1818% 89.2157%;
-    --accent-foreground: 200.6897 74.3590% 22.9412%;
-    --destructive: 2.4194 50.8197% 47.8431%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 212.7273 18.0328% 88.0392%;
-    --input: 212.7273 18.0328% 88.0392%;
-    --ring: 200.8264 67.5978% 35.0980%;
-    --radius: 0.625rem;
-    --sidebar-background: 216.0000 21.7391% 95.4902%;
-    --sidebar-foreground: 210 29.7297% 14.5098%;
-    --sidebar-primary: 201.0811 68.0982% 31.9608%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 202.8571 38.1818% 89.2157%;
-    --sidebar-accent-foreground: 200.6897 74.3590% 22.9412%;
-    --sidebar-border: 212.7273 18.0328% 88.0392%;
-    --sidebar-ring: 200.8264 67.5978% 35.0980%;
-    /* Accent (brand) follows this theme; brand-navy a deeper in-family shade for internal surfaces. Semantics stay fixed from :root. */
-    --brand: 201.0811 68.0982% 31.9608%;
-    --brand-foreground: 0 0% 100%;
-    --brand-dark: 201.08 74.1% 20.77%;
-    --brand-light: 201.08 34.05% 94%;
-    --brand-navy: 201.08 80.1% 22%;
-    --brand-navy-foreground: 0 0% 100%;
-    --font-sans: Geist, ui-sans-serif, system-ui, sans-serif;
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-    --shadow-2xs: 0px 1px 4px -1px hsl(210 29.7297% 14.5098% / 0.03);
-    --shadow-xs: 0px 1px 4px -1px hsl(210 29.7297% 14.5098% / 0.03);
-    --shadow-sm: 0px 1px 4px -1px hsl(210 29.7297% 14.5098% / 0.05), 0px 1px 2px -2px hsl(210 29.7297% 14.5098% / 0.05);
-    --shadow: 0px 1px 4px -1px hsl(210 29.7297% 14.5098% / 0.05), 0px 1px 2px -2px hsl(210 29.7297% 14.5098% / 0.05);
-    --shadow-md: 0px 1px 4px -1px hsl(210 29.7297% 14.5098% / 0.05), 0px 2px 4px -2px hsl(210 29.7297% 14.5098% / 0.05);
-    --shadow-lg: 0px 1px 4px -1px hsl(210 29.7297% 14.5098% / 0.05), 0px 4px 6px -2px hsl(210 29.7297% 14.5098% / 0.05);
-    --shadow-xl: 0px 1px 4px -1px hsl(210 29.7297% 14.5098% / 0.05), 0px 8px 10px -2px hsl(210 29.7297% 14.5098% / 0.05);
-    --shadow-2xl: 0px 1px 4px -1px hsl(210 29.7297% 14.5098% / 0.13);
-    --chart-1: 200.8264 67.5978% 35.0980%;
-    --chart-2: 201.0000 67.5676% 70.9804%;
-    --chart-3: 200.9639 67.4797% 24.1176%;
-    --chart-4: 156 44.3787% 33.1373%;
-    --chart-5: 36.5957 64.9770% 57.4510%;
-  }
-  [data-theme="stillwater"].dark {
-    --background: 210 25% 7.8431%;
-    --foreground: 213.3333 20.9302% 91.5686%;
-    --card: 214.2857 24.1379% 11.3725%;
-    --card-foreground: 213.3333 20.9302% 91.5686%;
-    --popover: 215.2941 23.2877% 14.3137%;
-    --popover-foreground: 213.3333 20.9302% 91.5686%;
-    --primary: 202.3256 47.7778% 64.7059%;
-    --primary-foreground: 210 25% 7.8431%;
-    --secondary: 213.3333 23.0769% 15.2941%;
-    --secondary-foreground: 213.3333 20.9302% 91.5686%;
-    --muted: 213.3333 23.0769% 15.2941%;
-    --muted-foreground: 215.5556 12.4424% 57.4510%;
-    --accent: 213.3333 23.0769% 15.2941%;
-    --accent-foreground: 200.3390 51.3043% 77.4510%;
-    --destructive: 2.6087 62.1622% 63.7255%;
-    --destructive-foreground: 4 51.7241% 5.6863%;
-    --border: 214.2857 20.7921% 19.8039%;
-    --input: 214.2857 20.7921% 19.8039%;
-    --ring: 202.3256 47.7778% 64.7059%;
-    --sidebar-background: 213.3333 29.0323% 6.0784%;
-    --sidebar-foreground: 213.3333 20.9302% 91.5686%;
-    --sidebar-primary: 202.3256 47.7778% 64.7059%;
-    --sidebar-primary-foreground: 210 25% 7.8431%;
-    --sidebar-accent: 213.3333 23.0769% 15.2941%;
-    --sidebar-accent-foreground: 200.3390 51.3043% 77.4510%;
-    --sidebar-border: 213.3333 23.0769% 15.2941%;
-    --sidebar-ring: 202.3256 47.7778% 64.7059%;
-    /* Accent (brand) follows this theme (dark). Semantics stay fixed from :root. */
-    --brand: 202.3256 47.7778% 64.7059%;
-    --brand-foreground: 210 25% 7.8431%;
-    --brand-dark: 202.33 47.78% 72%;
-    --brand-light: 202.33 19.11% 16%;
-    --brand-navy: 202.33 47.78% 60%;
-    --brand-navy-foreground: 210 25% 7.8431%;
-    --shadow-2xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.15);
-    --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.15);
-    --shadow-sm: 0px 1px 3px 0px hsl(0 0% 0% / 0.30), 0px 1px 2px -1px hsl(0 0% 0% / 0.30);
-    --shadow: 0px 1px 3px 0px hsl(0 0% 0% / 0.30), 0px 1px 2px -1px hsl(0 0% 0% / 0.30);
-    --shadow-md: 0px 1px 3px 0px hsl(0 0% 0% / 0.30), 0px 2px 4px -1px hsl(0 0% 0% / 0.30);
-    --shadow-lg: 0px 1px 3px 0px hsl(0 0% 0% / 0.30), 0px 4px 6px -1px hsl(0 0% 0% / 0.30);
-    --shadow-xl: 0px 1px 3px 0px hsl(0 0% 0% / 0.30), 0px 8px 10px -1px hsl(0 0% 0% / 0.30);
-    --shadow-2xl: 0px 1px 3px 0px hsl(0 0% 0% / 0.75);
-    --chart-1: 202.3256 47.7778% 64.7059%;
-    --chart-2: 200.3390 51.3043% 77.4510%;
-    --chart-3: 201.7699 52.5581% 57.8431%;
-    --chart-4: 151.7241 34.6614% 50.7843%;
-    --chart-5: 36.8571 75.2688% 63.5294%;
-  }
 }
 
 @layer base {
@@ -1156,6 +316,14 @@ Inspired by Midday.ai's clean, modern aesthetic
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Raleway on headings (BarnVista's heading face); body stays Open Sans. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
   }
 
   /* Smoother scrolling */

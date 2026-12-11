@@ -62,7 +62,7 @@ const ResetPassword = () => {
       <Card className="w-full max-w-md">
         <CardContent className="p-8">
           <div className="flex flex-col items-center text-center space-y-6">
-            <AppLogo className="h-12" />
+            <AppLogo className="h-7 max-w-full" />
             {hasRecoverySession === null ? (
               <p className="text-sm text-muted-foreground">Loading...</p>
             ) : !hasRecoverySession ? (

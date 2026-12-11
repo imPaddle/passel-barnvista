@@ -1,32 +1,33 @@
 import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
+  BarChart3,
   BookOpen,
-  Boxes,
-  CircleDashed,
-  LayoutDashboard,
+  ClipboardCheck,
+  FileCheck2,
+  GraduationCap,
   LayoutGrid,
   MessageSquare,
   PlugZap,
-  Settings as SettingsIcon,
-  Sparkles,
+  Users,
+  Video,
+  Wrench,
+  type LucideIcon,
 } from "lucide-react";
-import { PageHeader } from "@/components/PageHeader";
+import { AppLogo } from "@/components/AppLogo";
 import { SectionHeader } from "@/components/SectionHeader";
 import { ReadOnlyField } from "@/components/Field";
 import { SelectTile } from "@/components/SelectTile";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { authEnabled } from "@/lib/auth";
+import { showInternalNav } from "@/lib/internalNav";
 import type { StatusTone } from "@/lib/status";
 
 const env = import.meta.env;
-const appName = (env.VITE_APP_NAME as string | undefined) ?? "Prototype";
-const feedbackSlug = (env.VITE_FEEDBACK_PROJECT_SLUG as string | undefined) ?? "prototype";
-const logoSrc = env.VITE_APP_LOGO_SRC as string | undefined;
+const feedbackSlug = (env.VITE_FEEDBACK_PROJECT_SLUG as string | undefined) ?? "passel-barnvista";
 
 const mode: "demo" | "connected" | "auth" = !isSupabaseConfigured
   ? "demo"
@@ -38,12 +39,12 @@ const STATUS: Record<typeof mode, { tone: StatusTone; title: string; body: strin
   demo: {
     tone: "info",
     title: "Running in demo mode",
-    body: "No Supabase configured, so auth and the feedback tracker are off. Everything else works. See docs/SETUP.md to connect a backend.",
+    body: "No Supabase configured, so the feedback tracker shows a static preview. Everything else works. See docs/SETUP.md to connect it.",
   },
   connected: {
     tone: "success",
-    title: "Supabase connected",
-    body: "The backend and feedback tracker are live. Auth is optional and currently off — set VITE_REQUIRE_AUTH=true to require sign-in.",
+    title: "Feedback tracker connected",
+    body: "Supabase is live and the in-context feedback tracker is on. Sign-in is not required to view the prototype.",
   },
   auth: {
     tone: "success",
@@ -53,182 +54,224 @@ const STATUS: Record<typeof mode, { tone: StatusTone; title: string; body: strin
 };
 
 /**
- * The starter's landing page. Two tabs: a Welcome tour of what ships, and a
- * Prototype placeholder that launches the example portal. Replace it with your
- * prototype's real home once you begin — routes live in `src/App.tsx`.
+ * The areas the prototype covers, in build order (plan/build-spec.md). Each is
+ * shown as "Being built" until its build chat adds the route and sets `to`.
+ */
+const AREAS: { icon: LucideIcon; title: string; body: string; chat: string; to?: string }[] = [
+  {
+    icon: GraduationCap,
+    title: "My training",
+    body: "What is due, and taking a training: video, in-video questions, end test.",
+    chat: "B",
+  },
+  {
+    icon: Video,
+    title: "Create a training",
+    body: "Upload, transcripts, question points, test, assign and publish on one screen.",
+    chat: "C",
+  },
+  {
+    icon: Users,
+    title: "People and schedule",
+    body: "Roster from the weekly import, groups, onboarding, expiration and in-person attendance.",
+    chat: "D",
+  },
+  {
+    icon: Wrench,
+    title: "Work orders and alerts",
+    body: "Active and archived work orders, the notification directory, and alert previews.",
+    chat: "E",
+  },
+  {
+    icon: FileCheck2,
+    title: "SOPs and sign-off",
+    body: "SOP and SDS library with versions; publish an update and track who signed.",
+    chat: "F",
+  },
+  {
+    icon: BarChart3,
+    title: "Dashboards and reports",
+    body: "Compliance scoped to the viewer, group filters and exports.",
+    chat: "G",
+  },
+];
+
+/**
+ * Phase 0 Home: the internal launcher. The Demo tab lists the prototype's areas
+ * (placeholders until each build chat lands); the Welcome tab is internal
+ * reference and only shows on the dev server. Chat A replaces the Demo tab with
+ * the role-based Home (My training / My team / Company).
  */
 const Home = () => {
   const navigate = useNavigate();
   const status = STATUS[mode];
 
-  const startTiles = [
-    {
-      to: "/catalog",
-      icon: LayoutGrid,
-      title: "Browse the component catalog",
-      body: "A live tour of every shared anchor, with the path each imports from.",
-    },
-    {
-      to: "/feedback",
-      icon: MessageSquare,
-      title: isSupabaseConfigured ? "Open the feedback tracker" : "Preview the feedback tracker",
-      body: isSupabaseConfigured
-        ? "File and browse issues from inside the app; route and context captured for you."
-        : "A static tour of the in-context issue tracker. Connect Supabase to make it live.",
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-background pt-12">
       <div className="mx-auto max-w-5xl px-4 py-8 md:px-8 md:py-10">
-        <PageHeader
-          eyebrow="Prototype starter"
-          title={
-            <span className="inline-flex items-center gap-2 text-balance">
-              <Sparkles className="h-6 w-6 text-brand" />
-              {appName}
-            </span>
-          }
-          subtitle="A ready-to-build shell with an optional backend, a component catalog, and in-context feedback. Start on the Welcome tab, then launch the example portal."
-        />
+        <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex items-center gap-3">
+              <AppLogo mark="barnvista" className="h-5 sm:h-7" />
+              <span aria-hidden className="h-7 w-px shrink-0 bg-border" />
+              <AppLogo mark="passel" className="h-8 sm:h-10" />
+            </div>
+            <h1 className="mt-4 text-2xl font-medium tracking-tight text-foreground text-balance">
+              BarnVista for Passel Farms
+            </h1>
+            <p className="mt-1 max-w-2xl text-balance text-sm text-muted-foreground">
+              A clickable prototype of a modernized BarnVista: training, SOP sign-off, work order
+              alerts and dashboards. All people, sites, records and numbers shown are invented.
+            </p>
+          </div>
+          <StatusBadge tone="warning" label="Prototype" className="self-start sm:self-center" />
+        </header>
 
-        <Tabs defaultValue="welcome" className="mt-6">
-          <TabsList>
-            <TabsTrigger value="welcome">Welcome</TabsTrigger>
-            <TabsTrigger value="prototype">Prototype</TabsTrigger>
-          </TabsList>
+        <Tabs defaultValue="demo">
+          {showInternalNav && (
+            <TabsList>
+              <TabsTrigger value="demo">Demo</TabsTrigger>
+              <TabsTrigger value="welcome">Welcome</TabsTrigger>
+            </TabsList>
+          )}
 
-          {/* ---- Welcome ---- */}
-          <TabsContent value="welcome" className="mt-6">
-            <Card className="flex items-start gap-3 p-4">
-              <PlugZap className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
-              <div className="flex-1 text-sm">
-                <div className="flex items-center gap-2">
-                  <p className="font-medium text-foreground">{status.title}</p>
-                  <StatusBadge tone={status.tone} label={mode === "demo" ? "Demo" : "Live"} />
-                </div>
-                <p className="text-muted-foreground">{status.body}</p>
-              </div>
-            </Card>
-
-            <section className="mt-8">
-              <SectionHeader>Start here</SectionHeader>
-              <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-                {startTiles.map(({ to, icon: Icon, title, body }) => (
-                  <SelectTile key={to} onClick={() => navigate(to)} className="h-full">
-                    <span className="flex items-start gap-3">
+          {/* ---- Demo ---- */}
+          <TabsContent value="demo" className="mt-6">
+            <SectionHeader>What this prototype covers</SectionHeader>
+            <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {AREAS.map(({ icon: Icon, title, body, chat, to }, i) => {
+                const inner = (
+                  <span className="flex h-full flex-col gap-3">
+                    <span className="flex items-start justify-between gap-2">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
                         <Icon className="h-5 w-5" />
                       </span>
-                      <span className="min-w-0">
-                        <span className="flex items-center gap-1.5 font-medium text-foreground">
-                          {title}
-                          <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-                        </span>
-                        <span className="mt-0.5 block text-sm text-muted-foreground">{body}</span>
-                      </span>
+                      {to ? (
+                        <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                      ) : (
+                        <StatusBadge tone="muted" label="Being built" />
+                      )}
                     </span>
-                  </SelectTile>
-                ))}
-              </div>
-            </section>
+                    <span className="min-w-0">
+                      <span className="block font-medium text-foreground">{title}</span>
+                      <span className="mt-0.5 block text-sm text-muted-foreground">{body}</span>
+                    </span>
+                    {showInternalNav && (
+                      <span className="mt-auto text-xs text-muted-foreground">Build chat {chat}</span>
+                    )}
+                  </span>
+                );
+                return (
+                  <li
+                    key={title}
+                    className="animate-fade-in motion-reduce:animate-none"
+                    style={{ animationDelay: `${i * 50}ms`, animationFillMode: "backwards" }}
+                  >
+                    {to ? (
+                      <SelectTile onClick={() => navigate(to)} className="h-full w-full bg-card">
+                        {inner}
+                      </SelectTile>
+                    ) : (
+                      <div className="h-full rounded-xl border border-border bg-card p-4">{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
 
-            <section className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div>
-                <SectionHeader>Current configuration</SectionHeader>
-                <Card className="mt-3 p-5">
-                  <div className="grid grid-cols-2 gap-4">
-                    <ReadOnlyField label="App name" value={appName} />
-                    <ReadOnlyField
-                      label="Backend"
-                      value={
-                        <StatusBadge
-                          tone={isSupabaseConfigured ? "success" : "muted"}
-                          label={isSupabaseConfigured ? "Supabase" : "Demo (none)"}
-                        />
-                      }
-                    />
-                    <ReadOnlyField label="Feedback project" value={feedbackSlug} mono />
-                    <ReadOnlyField
-                      label="Logo"
-                      value={
-                        logoSrc ? (
-                          <span className="font-mono text-sm">{logoSrc}</span>
-                        ) : (
-                          <StatusBadge tone="muted" label="Text wordmark" />
-                        )
-                      }
-                    />
-                  </div>
-                  <p className="mt-4 text-xs text-muted-foreground">
-                    Set via <code className="text-foreground">VITE_*</code> vars in{" "}
-                    <code className="text-foreground">.env</code>. See{" "}
-                    <code className="text-foreground">.env.example</code> for all options.
-                  </p>
-                </Card>
-              </div>
-
-              <div>
-                <SectionHeader>Docs</SectionHeader>
-                <Card className="mt-3 divide-y divide-border p-0">
-                  {[
-                    ["README.md", "What the starter is and how it's laid out."],
-                    ["docs/SETUP.md", "Connect Supabase for auth and the feedback tracker."],
-                    ["CLAUDE.md", "The component reuse contract, tokens, and quality bar."],
-                    ["docs/PROCESS.md", "The weekly sprint-plan / status-report delivery loop."],
-                  ].map(([file, note]) => (
-                    <div key={file} className="flex items-start gap-3 p-4">
-                      <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                      <div className="text-sm">
-                        <div className="font-medium text-foreground">{file}</div>
-                        <div className="text-muted-foreground">{note}</div>
-                      </div>
-                    </div>
-                  ))}
-                </Card>
-              </div>
-            </section>
-          </TabsContent>
-
-          {/* ---- Prototype ---- */}
-          <TabsContent value="prototype" className="mt-6">
-            <Card className="p-8 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand/10 text-brand">
-                <CircleDashed className="h-6 w-6" />
-              </div>
-              <h2 className="mt-4 text-xl font-medium tracking-tight text-foreground text-balance">
-                Your prototype launches here
-              </h2>
-              <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
-                This is a placeholder for your prototype's entry point. The starter ships an example
-                portal — a sidebar layout with an overview, a searchable list, an item detail, and a
-                settings form — as a starting point you can edit or replace.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <Button size="lg" onClick={() => navigate("/app")}>
-                  <LayoutDashboard className="mr-2 h-4 w-4" />
-                  Launch the example portal
-                </Button>
-              </div>
-              <div className="mx-auto mt-8 grid max-w-lg grid-cols-1 gap-3 text-left sm:grid-cols-3">
-                {[
-                  { icon: LayoutDashboard, label: "Overview", note: "KPI tiles + recent items" },
-                  { icon: Boxes, label: "Items", note: "Search, filter, sort, detail" },
-                  { icon: SettingsIcon, label: "Settings", note: "A form with save + toast" },
-                ].map(({ icon: Icon, label, note }) => (
-                  <div key={label} className="rounded-lg border border-border p-3">
-                    <Icon className="h-4 w-4 text-brand" />
-                    <div className="mt-2 text-sm font-medium text-foreground">{label}</div>
-                    <div className="text-xs text-muted-foreground">{note}</div>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-8 text-xs text-muted-foreground">
-                Wire your own screens in <code className="text-foreground">src/App.tsx</code>; the example
-                portal lives in <code className="text-foreground">src/pages/app/</code>.
+            <Card className="mt-6 flex items-start gap-3 border-gold/40 bg-gold-light p-4">
+              <ClipboardCheck className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+              <p className="text-sm text-foreground">
+                Each screen will be shown two ways: <span className="font-medium">Today</span>, the
+                current BarnVista screen as it works now, and{" "}
+                <span className="font-medium">Modernized</span>, the redesigned version, at laptop
+                and phone width.
               </p>
             </Card>
+
+            <div className="mt-6">
+              <SelectTile onClick={() => navigate("/feedback")} className="w-full bg-card sm:w-auto">
+                <span className="flex items-center gap-3">
+                  <MessageSquare className="h-5 w-5 text-brand" />
+                  <span className="font-medium text-foreground">
+                    {isSupabaseConfigured ? "Open the feedback tracker" : "Preview the feedback tracker"}
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                </span>
+              </SelectTile>
+            </div>
           </TabsContent>
+
+          {/* ---- Welcome (internal; dev server only) ---- */}
+          {showInternalNav && (
+            <TabsContent value="welcome" className="mt-6">
+              <Card className="flex items-start gap-3 p-4">
+                <PlugZap className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+                <div className="flex-1 text-sm">
+                  <div className="flex items-center gap-2">
+                    <p className="font-medium text-foreground">{status.title}</p>
+                    <StatusBadge tone={status.tone} label={mode === "demo" ? "Demo" : "Live"} />
+                  </div>
+                  <p className="text-muted-foreground">{status.body}</p>
+                </div>
+              </Card>
+
+              <section className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div>
+                  <SectionHeader>Current configuration</SectionHeader>
+                  <Card className="mt-3 p-5">
+                    <div className="grid grid-cols-2 gap-4">
+                      <ReadOnlyField label="Product" value="BarnVista" />
+                      <ReadOnlyField label="Client" value="Passel Farms" />
+                      <ReadOnlyField
+                        label="Backend"
+                        value={
+                          <StatusBadge
+                            tone={isSupabaseConfigured ? "success" : "muted"}
+                            label={isSupabaseConfigured ? "Supabase" : "Demo (none)"}
+                          />
+                        }
+                      />
+                      <ReadOnlyField label="Feedback project" value={feedbackSlug} mono />
+                    </div>
+                    <p className="mt-4 text-xs text-muted-foreground">
+                      Set via <code className="text-foreground">VITE_*</code> vars in{" "}
+                      <code className="text-foreground">.env</code>. See{" "}
+                      <code className="text-foreground">.env.example</code>.
+                    </p>
+                  </Card>
+
+                  <SelectTile onClick={() => navigate("/catalog")} className="mt-3 w-full bg-card">
+                    <span className="flex items-center gap-3">
+                      <LayoutGrid className="h-5 w-5 text-brand" />
+                      <span className="font-medium text-foreground">Browse the component catalog</span>
+                      <ArrowRight className="ml-auto h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                    </span>
+                  </SelectTile>
+                </div>
+
+                <div>
+                  <SectionHeader>Docs</SectionHeader>
+                  <Card className="mt-3 divide-y divide-border p-0">
+                    {[
+                      ["CLAUDE.md", "Source-handling and fiction rules, branding, the component reuse contract."],
+                      ["README.md", "What this repo is and how to run it."],
+                      ["docs/SETUP.md", "Connect Supabase for the feedback tracker."],
+                      ["docs/PROCESS.md", "The weekly sprint-plan / status-report loop after the demo."],
+                    ].map(([file, note]) => (
+                      <div key={file} className="flex items-start gap-3 p-4">
+                        <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                        <div className="text-sm">
+                          <div className="font-medium text-foreground">{file}</div>
+                          <div className="text-muted-foreground">{note}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </Card>
+                </div>
+              </section>
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </div>

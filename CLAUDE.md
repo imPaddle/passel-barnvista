@@ -1,8 +1,92 @@
 # Project instructions
 
-This is a **clickable prototype** built on the prototype-starter shell. These
-instructions set the quality bar and the reuse contract; keep them current as the
-prototype grows.
+This is a **clickable prototype of a modernized BarnVista for Passel Farms**,
+built on the prototype-starter shell. It is a scoping prototype for a client
+demo (2026-12-16), not the product: no real backend, sign-in, integrations or
+data. These instructions set the handling rules, the quality bar and the reuse
+contract; keep them current as the prototype grows.
+
+The master brief (`plan/passel-prototype-plan.md`), the build spec
+(`plan/build-spec.md`) and the discovery review (`context/discovery-review.md`)
+live in the Claude project docs, not in this repo. Read the plan and the spec
+before building; build only the section you were asked to build.
+
+## Source handling (hard rules)
+
+| Source | Where | Rule |
+|---|---|---|
+| Current BarnVista production source | `C:\dev\passel-barnvista-current` | **Read-only.** Never write, rename or delete anything there. Read it to learn screens, labels, flows and vocabulary. **Never copy code into this repo:** no markup, stylesheets, scripts, VB or SQL. The Today screens are rebuilt from scratch in this stack. |
+| Secrets and configuration | `Web.config` and any other config in the source | Never copy secrets, connection strings, keys, config values or hostnames into this repo, a project doc or a chat. |
+| Real data | The database backup (kept outside every connected folder) and anything in the source that names real people | Never open, stage or read the backup. No real employee, vendor or customer data enters this repo. |
+| BarnVista and Passel Farms logos | `public/brand/` | The only assets taken from the client. Official files, used as supplied. Never redraw, recolor, crop or trace them. Other companies' logos in the source `images/` folder are never used. |
+| The client's live system | Not connected | If access is ever given: signed in, read-only, one page at a time. Never bulk-fetch; never click Save, Submit or Delete. |
+| Other Captios clients | Anywhere | Nothing confidential from another client enters this repo: no names, data, screenshots or copied configuration. |
+
+If a task seems to need an exception to any row, stop and ask.
+
+## Fiction rule
+
+**Real words, invented everything else.**
+
+- **Real** (from the scope document and the current app): screen names, field
+  labels, column headers, option lists, statuses, report names and vocabulary
+  (Site, Work Order, WO Type, Repair Type, Protocol/Training, Test, Passing %,
+  Category / Sub-Category, Reports To, Activity Alerts, ...).
+- **Invented:** every person, site, location, address, phone number, email,
+  record, work order number, date, score, count and dollar amount.
+- **Never in demo data:** the Passel staff named in the scope document, and the
+  vendor staff, email addresses and phone numbers that appear in the source.
+- Invented names must not be real Passel sites or employees by accident: use
+  plainly generic site names and a varied, obviously made-up roster.
+- Where a real option list is not known yet (it lives in the client's
+  database), use a plausible placeholder and mark it in the code with
+  `// TBC: real option list` so it can be swapped after the client confirms.
+- Anything simulated is labelled on screen as simulated: transcript generation,
+  suggested question points, the Paylocity import, and email / text / push
+  previews.
+
+## Branding
+
+Two marks, both in `public/brand/`, rendered only through `AppLogo`:
+
+- **BarnVista wordmark** (the product): `barnvista-wordmark.svg` on light,
+  `barnvista-wordmark-white.png` on dark. `<AppLogo />`.
+- **Passel Farms mark** (the client): `passel-farms-mark.webp`, the round gold
+  "PF". 300 px, so top-bar and avatar sizes only. `<AppLogo mark="passel" />`.
+
+Where each goes:
+
+- **Today** view: BarnVista wordmark only, as the live app shows it.
+- **Modernized** view: BarnVista wordmark with the Passel Farms mark beside it in
+  the top bar and on sign-in ("BarnVista for Passel Farms").
+- **Demo bar** (the prototype's own strip): Passel Farms mark.
+
+Colors and fonts are **provisional** until Passel confirms (plan doc >
+Branding). BarnVista purple is `primary` / `brand`; burnt orange is
+`brand-accent`; lilac is `brand-lilac`; Passel gold is `gold` and is an
+**accent only** (badges, progress, highlights), never body text on white.
+Body text is Open Sans (`font-sans`), headings Raleway (`font-heading`, applied
+to `h1`-`h4` globally).
+
+## Today / Modernized conventions
+
+- One route per screen. The Today / Modernized switch picks which component
+  renders; the Laptop / Phone switch renders the same route in a 390 px frame.
+  Both are kept in the URL (`?view=today|modern&device=laptop|phone`).
+- Screens live as pairs: `src/screens/<area>/<Screen>.today.tsx` and
+  `<Screen>.modern.tsx`. Both read the same records from `src/domain/`.
+- **Today** is faithful, warts included: same labels, same order, same wide
+  tables at every width. It has its own scoped theme (`data-view="today"`) with
+  its own tokens, so the raw-color lint rule still holds. Do not improve it.
+- **Modernized** reuses the component catalog below, is responsive, and is
+  designed phone-first for employee screens.
+
+## Commands
+
+`npm install`, `npm run dev` (http://localhost:8080), `npm run build`,
+`npm run lint`. npm only. Files in this repo use CRLF line endings; keep them.
+Inherited lint errors in `src/components/ui/` and `tailwind.config.ts` are not
+fixed during the prototype; never run `npm audit fix --force`.
 
 ## Specs and definition of done
 
@@ -136,17 +220,21 @@ a registered reusable component - don't hand-roll a one-off inline.** In order:
   top-aligned).
 - **`PortalShell`** - the responsive portal layout (collapsible left sidebar / a
   mobile drawer) for a multi-section area; pass `navItems` + `identityBlock`.
-- **`AppLogo`** - the brand slot (image via `src` / `VITE_APP_LOGO_SRC`, or a text
-  wordmark fallback). **`PaletteToggle`** - the light/dark + theme control.
+- **`AppLogo`** - the brand slot: `mark="barnvista"` (default; light and dark
+  files swapped by theme) or `mark="passel"`. Never an `<img>` of a logo
+  elsewhere. **`PaletteToggle`** - the internal palette preview (BarnVista /
+  Mono), dev server only.
 - **`GatedLayout`** - the auth gate; mount app-wide context providers here around
-  `<Outlet />`. **`DemoBanner`** - the fixed top chrome. **`FeedbackWidget`** /
+  `<Outlet />`. **`DemoBanner`** - the demo bar (fixed top chrome). Internal-only
+  links are gated by `showInternalNav` from `@/lib/internalNav`. **`FeedbackWidget`** /
   **`FeedbackRoutes`** (from `@/features/feedback`) - the in-context issue tracker.
 - Plus the shadcn kit in `src/components/ui/` (Card, Button, Dialog, Badge,
   Select, Checkbox, Input, ...).
 
 **Theme via semantic tokens, never raw palette.** Use the CSS-variable tokens
-(`brand`, `success`, `warning`, `destructive`, `info`, `ai`, `muted`,
-`muted-foreground`, `border`, `foreground`, ...) with `cn()`. **Never use a raw
+(`brand`, `brand-accent`, `brand-lilac`, `gold`, `link`, `success`, `warning`,
+`destructive`, `info`, `ai`, `muted`, `muted-foreground`, `border`,
+`foreground`, ...) with `cn()`. **Never use a raw
 Tailwind palette class** (`bg-red-500`, `text-blue-700`, `border-gray-200`, ...)
 or a hardcoded hex in a component. An ESLint rule (`no-restricted-syntax` in
 `eslint.config.js`) blocks palette classes at lint/CI - the backstop that keeps

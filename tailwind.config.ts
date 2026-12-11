@@ -69,10 +69,21 @@ export default {
           dark: "hsl(var(--brand-dark))",
           light: "hsl(var(--brand-light))",
         },
-        "brand-navy": {
-          DEFAULT: "hsl(var(--brand-navy))",
-          foreground: "hsl(var(--brand-navy-foreground))",
+        // BarnVista burnt orange + lilac (wordmark), Passel gold (accent only).
+        "brand-accent": {
+          DEFAULT: "hsl(var(--brand-accent))",
+          foreground: "hsl(var(--brand-accent-foreground))",
         },
+        "brand-lilac": {
+          DEFAULT: "hsl(var(--brand-lilac))",
+          foreground: "hsl(var(--brand-lilac-foreground))",
+        },
+        gold: {
+          DEFAULT: "hsl(var(--gold))",
+          foreground: "hsl(var(--gold-foreground))",
+          light: "hsl(var(--gold-light))",
+        },
+        link: "hsl(var(--link))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
@@ -95,6 +106,7 @@ export default {
       // Theme-driven type families; each token carries the theme's font + a stack.
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        heading: ["var(--font-heading)", "var(--font-sans)", "ui-sans-serif", "sans-serif"],
         serif: ["var(--font-serif)", "ui-serif", "Georgia", "serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },

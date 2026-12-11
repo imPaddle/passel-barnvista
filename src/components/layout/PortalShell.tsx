@@ -35,7 +35,7 @@ interface PortalShellProps {
 
 /**
  * Portal shell with responsive nav:
- *  - lg+: fixed left sidebar, collapsible to an icon rail (FP-229). When
+ *  - lg+: fixed left sidebar, collapsible to an icon rail. When
  *    collapsed the labels hide (tooltips take over) and the full logo relocates
  *    to a desktop header so it stays in full view.
  *  - < lg: top bar with hamburger → Sheet drawer (always full labels).
@@ -114,7 +114,7 @@ export const PortalShell = ({
             collapsed ? "justify-center px-2" : "px-5"
           )}
         >
-          {!collapsed && <AppLogo className="h-7" />}
+          {!collapsed && <AppLogo className="h-5" />}
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           {!collapsed && (
@@ -123,7 +123,7 @@ export const PortalShell = ({
           <NavList collapsed={collapsed} />
         </div>
         {/* Footer. The collapse control is a circular handle sitting on the
-            divider line, vertically level with Sign out (FP-229). Being absolute
+            divider line, vertically level with Sign out. Being absolute
             it doesn't crowd the row, so Sign out keeps its place in both states. */}
         <div
           className={cn(
@@ -169,7 +169,7 @@ export const PortalShell = ({
           <SheetContent side="left" className="w-72 p-0 flex flex-col">
             <SheetHeader className="flex-shrink-0 px-5 py-4 border-b border-border">
               <SheetTitle className="flex items-center gap-2">
-                <AppLogo className="h-6" />
+                <AppLogo className="h-4" />
               </SheetTitle>
             </SheetHeader>
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -199,10 +199,10 @@ export const PortalShell = ({
         )}
       >
         {/* Collapsed: the rail has no room for the wordmark, so the full logo
-            relocates to a desktop header and stays in full view (FP-229). */}
+            relocates to a desktop header and stays in full view. */}
         {collapsed && (
           <div className="hidden lg:flex h-14 items-center border-b border-border bg-card px-6">
-            <AppLogo className="h-7" />
+            <AppLogo className="h-5" />
           </div>
         )}
         {systemBanner}

@@ -5,11 +5,13 @@ module. Budget ~15 minutes for a fresh Supabase project.
 
 ## 1. Install and run
 
-```bash
-bun install          # or: npm install
-cp .env.example .env
-bun dev              # or: npm run dev
+```powershell
+npm install
+Copy-Item .env.example .env
+npm run dev
 ```
+
+Opens at http://localhost:8080. Use npm only.
 
 The app boots but auth and feedback will not work until Supabase is wired up
 (below).
@@ -25,10 +27,13 @@ The app boots but auth and feedback will not work until Supabase is wired up
 ## 3. Run the migrations
 
 The `supabase/migrations/` folder ships the entire `feedback` schema (tables,
-roles, RLS, invite flow, notification triggers) plus one example project seed
-(`00000000000001_seed_example.sql`).
+roles, RLS, invite flow, notification triggers) plus this project's seed
+(`20261211000000_seed_passel_barnvista.sql`, which must run last).
 
-Using the Supabase CLI ([install](https://supabase.com/docs/guides/local-development)):
+There is no Supabase CLI on the laptop. Instead, the migrations are combined in
+filename order into one script, `supabase/passel_feedback_setup.sql`, which is
+pasted into the Supabase **SQL Editor** and run once (see the plan doc >
+Supabase). With the CLI, the equivalent is:
 
 ```bash
 supabase link --project-ref <your-project-ref>
@@ -37,14 +42,13 @@ supabase db push
 
 ## 4. Seed your project
 
-Edit `supabase/migrations/00000000000001_seed_example.sql` before (or re-run
-after) the push. Set three things:
+`supabase/migrations/20261211000000_seed_passel_barnvista.sql` is already set
+for this project:
 
-- the **project slug** (must equal `VITE_FEEDBACK_PROJECT_SLUG` in `.env`),
-- the **display name** and **issue prefix** (e.g. `AC` gives `AC-001` keys),
-- the **bootstrap admin email** (the first account promoted to admin on sign-in).
-
-Then set `VITE_FEEDBACK_PROJECT_SLUG` in `.env` to match the slug.
+- **project slug** `passel-barnvista` (must equal `VITE_FEEDBACK_PROJECT_SLUG`),
+- **issue prefix** `BV` (keys `BV-001`, `BV-002`, ...),
+- the **admin invite email** (the first account promoted to admin on sign-in).
+  Confirm the email's domain ending before running the script.
 
 ## 5. Expose the `feedback` schema
 
@@ -69,9 +73,9 @@ Team page, admins invite everyone else.
 
 ## Branding + copy (optional)
 
-All optional, with defaults (see `.env.example`): `VITE_APP_NAME`,
-`VITE_APP_LOGO_SRC` (drop an image in `public/` and point here; a text wordmark
-is used if unset), and the `VITE_FEEDBACK_*` copy overrides.
+The logos are files in `public/brand/` rendered by `AppLogo` (see CLAUDE.md >
+Branding). Optional overrides, with defaults (see `.env.example`):
+`VITE_APP_NAME`, `VITE_APP_LOGO_SRC`, and the `VITE_FEEDBACK_*` copy overrides.
 
 ## Theming (optional)
 

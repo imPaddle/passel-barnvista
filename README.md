@@ -1,71 +1,66 @@
-# prototype-starter
+# passel-barnvista
 
-A batteries-included starter for building **clickable product prototypes** that
-you put in front of real users, gather feedback on, and iterate on weekly.
+A **clickable prototype** of a modernized BarnVista for Passel Farms: training
+(video, in-video questions, tests), SOP sign-off, work order alerts and
+dashboards. It is a scoping prototype shown to the client on 2026-12-16. It is
+not the product: no real backend, sign-in, integrations or data. Every person,
+site, record, date and number on screen is invented.
 
-Built with Vite + React + TypeScript + Tailwind + shadcn/ui, it ships two things
-most prototypes end up needing and rebuilding badly:
+Every screen is shown two ways from a switch in the demo bar: **Today** (the
+current BarnVista screen rebuilt faithfully from reading the production source;
+no code ported) and **Modernized** (the redesign), each at **Laptop** or
+**Phone** width.
 
-- **In-context feedback / issue tracker.** File an issue from any page with the
-  route, persona, viewport, and build auto-captured; browse issues without
-  leaving the page; per-project tags and `PR-001`-style keys; roles + RLS. Backed
-  by Supabase.
-- **A weekly delivery loop.** Two Claude Code skills (`sprint-plan` and
-  `status-report`) turn feedback into an implementation plan and reconcile what
-  actually shipped, plus a dated `docs/sprints/` convention. See
-  [docs/PROCESS.md](docs/PROCESS.md).
+Built on the prototype-starter shell: Vite + React + TypeScript + Tailwind +
+shadcn/ui, with an optional in-context feedback tracker backed by Supabase.
 
-- **Full theming.** A semantic-token color system with light/dark and a runtime
-  palette switcher, built to accept [tweakcn](https://tweakcn.com) exports (`npm
-  run theme:import`), with an ESLint rule that keeps colors on the tokens. See
-  [docs/theming/README.md](docs/theming/README.md).
+## Run it
 
-Plus a polished, domain-neutral component catalog.
-
-## Quickstart
-
-```bash
-bun install          # or: npm install
-bun dev              # or: npm run dev
+```powershell
+npm install
+npm run dev
 ```
 
-That's it — it runs with **no configuration**. Out of the box the app is in
-demo mode: no sign-in, and it opens on a Welcome landing that launches an
-example portal (overview, list, detail, settings) you build your prototype on.
+Open http://localhost:8080. With no `.env` it runs in **demo mode**: no sign-in,
+and the feedback tracker shows a static preview. Use **npm** only (no bun).
 
-**Turn on the backend when you want auth and feedback.** Copy `.env.example` to
-`.env` and add a Supabase project, which enables the in-context feedback
-tracker; set `VITE_REQUIRE_AUTH=true` to also require sign-in. Full walkthrough
-(create the project, run the migrations, seed, first admin) is in
-[docs/SETUP.md](docs/SETUP.md). The feedback module documents its own internals
-in [src/features/feedback/README.md](src/features/feedback/README.md).
+To turn the feedback tracker on, copy `.env.example` to `.env`, add the Supabase
+project URL and anon key, and follow [docs/SETUP.md](docs/SETUP.md).
+
+## Read before changing anything
+
+- [CLAUDE.md](CLAUDE.md): source-handling rules, the fiction rule, branding,
+  the Today / Modernized conventions, and the component reuse contract.
+- The plan and build spec live in the Claude project docs
+  (`plan/passel-prototype-plan.md`, `plan/build-spec.md`).
 
 ## What's inside
 
 ```
+public/brand/        BarnVista wordmark (light + white) and the Passel Farms mark,
+                     official files used as supplied
 src/
-  components/        domain-neutral catalog (PageHeader, DataTable, StatusBadge,
-                     Field, EmptyState, ...) + the shadcn ui/ kit
-  features/feedback/ the in-context issue tracker (portable module)
-  pages/             Home (Welcome + Prototype tabs), Catalog, Profile, auth, 404
-  pages/app/         the example portal (overview, items, detail, settings)
-  lib/               auth, supabase client, utils, status tones
-supabase/migrations/ feedback schema + an example project seed
-docs/                PROCESS.md, SETUP.md, theming/
+  components/        shared catalog (PageHeader, DataTable, StatusBadge, Field,
+                     EmptyState, ...) + the shadcn ui/ kit
+  features/feedback/ the in-context issue tracker (BV-001 keys)
+  pages/             Home (launcher), Catalog (internal), Profile, auth, 404
+  lib/               auth, supabase client, utils, status tones, internal-nav flag
+  domain/            (Chat A) demo data model, seed and store
+  screens/           (build chats) <area>/<Screen>.today.tsx + .modern.tsx pairs
+supabase/migrations/ feedback schema + the passel-barnvista project seed
+docs/                SETUP.md, PROCESS.md, theming/, sprints/
 .claude/skills/      sprint-plan, status-report
 ```
 
-Start building by adding routes to `src/App.tsx` and pages under `src/pages/`.
-Reach for the catalog in `src/components/` before hand-rolling UI; the
-conventions are in [CLAUDE.md](CLAUDE.md).
-
 ## Deploying
 
-The repo includes a `netlify.toml` for Netlify (an SPA redirect + build command).
-Any static host works: `bun run build` outputs to `dist/`. Set the same
-`VITE_*` env vars in your host.
+`netlify.toml` builds with `npm run build` and publishes `dist/` with an SPA
+redirect. Set the same `VITE_*` variables in Netlify (not marked secret) and
+trigger a deploy after changing them. The Catalog link, palette switcher and the
+launcher's Welcome tab are hidden on deployed builds unless
+`VITE_SHOW_INTERNAL_NAV=true`.
 
-## License
+## Confidentiality
 
-Not yet chosen. Add a `LICENSE` file (MIT or Apache-2.0 are the usual picks for a
-permissive starter) before publishing this repo publicly.
+Private repository. Client logos are in `public/brand/`; keep the deployed link
+private while they are on it.

@@ -1,4 +1,4 @@
-# Prototype Feedback Module
+# BarnVista Prototype Feedback Module
 
 In-context issue tracking + tagging for prototype project portals.
 Designed to be lifted from this repo into any future Vite/React +
@@ -16,7 +16,7 @@ Supabase prototype with minimal rework.
   the page being reviewed, plus a full `/feedback` portal with list +
   detail.
 - Inline mention + assignment notifications surfaced as an unread badge.
-- Per-project tag set, per-project `FP-001`-style issue display keys.
+- Per-project tag set, per-project `BV-001`-style issue display keys.
 
 ## Extraction checklist
 
@@ -46,7 +46,7 @@ For a new prototyping project (call it `Acme`, slug `acme`):
 
 5. **Install the client SDK** if it isn't already there:
    ```sh
-   bun add @supabase/supabase-js
+   npm install @supabase/supabase-js
    ```
 
 6. **Wire env vars.** Add to `.env.local` and your hosting provider:

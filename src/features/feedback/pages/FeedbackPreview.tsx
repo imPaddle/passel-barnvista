@@ -37,11 +37,11 @@ interface MockIssue {
 }
 
 const MOCK_ISSUES: MockIssue[] = [
-  { key: "PR-014", title: "Save button overlaps the total on mobile", status: "open", severity: "high", persona: "buyer", route: "/app/items/PR-002" },
-  { key: "PR-013", title: "Export is missing the status column", status: "in_review", severity: "medium", persona: "admin", route: "/app/items" },
-  { key: "PR-011", title: "Onboarding copy has a typo in step 2", status: "for_approval", severity: "low", persona: "buyer", route: "/app" },
-  { key: "PR-009", title: "Add an empty state to search results", status: "resolved", severity: "low", persona: "buyer", route: "/app/items" },
-  { key: "PR-008", title: "Date picker rejects valid 2026 dates", status: "open", severity: "medium", persona: "admin", route: "/app/settings" },
+  { key: "BV-014", title: "Save button overlaps the total on mobile", status: "open", severity: "high", persona: "employee", route: "/work-orders" },
+  { key: "BV-013", title: "Export is missing the status column", status: "in_review", severity: "medium", persona: "admin", route: "/training" },
+  { key: "BV-011", title: "Onboarding copy has a typo in step 2", status: "for_approval", severity: "low", persona: "employee", route: "/" },
+  { key: "BV-009", title: "Add an empty state to search results", status: "resolved", severity: "low", persona: "employee", route: "/training" },
+  { key: "BV-008", title: "Date picker rejects valid 2026 dates", status: "open", severity: "medium", persona: "admin", route: "/people" },
 ];
 
 const STEPS = [
@@ -194,14 +194,14 @@ const FeedbackPreview = () => (
         <SectionHeader>Every issue carries its context</SectionHeader>
         <Card className="mt-3 p-6">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs text-muted-foreground">PR-014</span>
+            <span className="font-mono text-xs text-muted-foreground">BV-014</span>
             <h3 className="text-base font-medium text-foreground">Save button overlaps the total on mobile</h3>
             <StatusPill status="open" />
             <SeverityPill severity="high" />
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[
-              { icon: RouteIcon, label: "Route", value: "/app/items/PR-002" },
+              { icon: RouteIcon, label: "Route", value: "/work-orders" },
               { icon: UserRound, label: "Persona", value: "buyer" },
               { icon: Monitor, label: "Viewport", value: "390 × 844" },
               { icon: Sparkles, label: "Build", value: "dev" },

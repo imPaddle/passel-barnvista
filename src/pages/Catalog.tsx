@@ -344,7 +344,7 @@ const Catalog = () => {
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <ReadOnlyField label="Owner" value="Avery Chen" />
               <ReadOnlyField label="Amount" value="$1,240" numeric />
-              <ReadOnlyField label="Reference" value="PR-001" mono />
+              <ReadOnlyField label="Reference" value="BV-001" mono />
               <ReadOnlyField label="Total" value="$48,900" emphasis numeric />
             </div>
           </Specimen>
@@ -563,7 +563,7 @@ const Catalog = () => {
                 ["PortalShell", "A responsive portal layout with a collapsible sidebar / mobile drawer."],
                 ["FullScreenPage", "Wrapper for a standalone, non-shell full-screen page (auth, apply flows)."],
                 ["PaletteToggle", "The light/dark + theme control (in the top bar)."],
-                ["AppLogo", "The brand slot — an image via VITE_APP_LOGO_SRC, or a text wordmark fallback."],
+                ["AppLogo", "The brand slot — the BarnVista wordmark (light/dark files) or the Passel Farms mark via the mark prop."],
                 ["ScrollToTop", "Resets scroll on route change; mounted once in App."],
               ].map(([name, note]) => (
                 <li key={name} className={cn("flex flex-col")}>

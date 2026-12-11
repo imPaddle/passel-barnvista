@@ -126,7 +126,7 @@ create table feedback.tags (
 );
 
 -- =============================================================================
--- Issues (with per-project sequential number + display key like FP-001)
+-- Issues (with per-project sequential number + display key like BV-001)
 -- =============================================================================
 
 create table feedback.project_counters (

@@ -7,8 +7,7 @@ import { cn } from "@/lib/utils";
  * over a large tabular figure, with optional helper text. Anchored on the
  * RetailerDashboard shape, always tabular-nums, with the buyer dashboard's
  * staggered fade-in entrance built in: pass an increasing `delay` across a row
- * of tiles to cascade them in. The compact loan-detail figure is a separate
- * primitive, `LoanStat` in components/loans/primitives.
+ * of tiles to cascade them in.
  */
 export const StatCard = ({
   label,

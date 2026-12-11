@@ -46,9 +46,9 @@ const Login = () => {
       <Card className="w-full max-w-md">
         <CardContent className="p-8">
           <div className="flex flex-col items-center text-center space-y-6">
-            <AppLogo className="h-12" />
+            <AppLogo className="h-7 max-w-full" />
             <p className="text-sm text-muted-foreground">
-              Sign in to access the prototypes
+              Sign in to the BarnVista prototype
             </p>
             <form onSubmit={handleSubmit} className="w-full space-y-4 text-left">
               <div className="space-y-2">

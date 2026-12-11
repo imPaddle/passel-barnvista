@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * The one clickable-row treatment for the app (FP-234). Two contexts share it:
+ * The one clickable-row treatment for the app. Two contexts share it:
  * list rows use `<RowLink>`; table rows (DataTable's `onRowClick`) reuse
  * `clickableRowInteraction` so a list row and a table row read identically.
  * Reach for this instead of hand-rolling a hover-highlight + focus-ring +

@@ -34,7 +34,7 @@ const ForgotPassword = () => {
       <Card className="w-full max-w-md">
         <CardContent className="p-8">
           <div className="flex flex-col items-center text-center space-y-6">
-            <AppLogo className="h-12" />
+            <AppLogo className="h-7 max-w-full" />
             {sent ? (
               <>
                 <h1 className="text-lg font-semibold">Check your email</h1>

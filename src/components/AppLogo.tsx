@@ -1,45 +1,62 @@
 import { cn } from "@/lib/utils";
 
+/**
+ * The two marks in this prototype. Both are the official files, used as
+ * supplied and never redrawn (see CLAUDE.md > Branding):
+ *  - `barnvista`: the BarnVista wordmark (the product). Purple/orange SVG on
+ *    light, the white PNG on dark.
+ *  - `passel`: the round gold Passel Farms "PF" mark (the client). One file for
+ *    both themes; 300 px, so keep it at top-bar / avatar sizes.
+ */
+const MARKS = {
+  barnvista: {
+    light: "/brand/barnvista-wordmark.svg",
+    dark: "/brand/barnvista-wordmark-white.png",
+    alt: "BarnVista",
+  },
+  passel: {
+    light: "/brand/passel-farms-mark.webp",
+    dark: "/brand/passel-farms-mark.webp",
+    alt: "Passel Farms",
+  },
+} as const;
+
+export type AppLogoMark = keyof typeof MARKS;
+
 interface AppLogoProps {
+  /** Which mark to show. Defaults to the BarnVista wordmark. */
+  mark?: AppLogoMark;
+  /** Sizing/positioning; pass a height utility (e.g. "h-7") and the image fills it. */
   className?: string;
-  /** Image source. Defaults to `VITE_APP_LOGO_SRC`, if set. */
+  /** Override the image (both themes). Defaults to `VITE_APP_LOGO_SRC` for the BarnVista mark, if set. */
   src?: string;
-  /** Alt text / wordmark. Defaults to `VITE_APP_NAME`, then "Prototype". */
+  /** Alt text. Defaults to the mark's name. */
   alt?: string;
 }
 
 const envSrc = import.meta.env.VITE_APP_LOGO_SRC as string | undefined;
-const envName = (import.meta.env.VITE_APP_NAME as string | undefined) ?? "Prototype";
 
 /**
- * The app's brand slot, domain-neutral so the shell carries no product identity.
- * Point it at a logo image via the `src` prop or `VITE_APP_LOGO_SRC`; with no
- * image it falls back to a text wordmark (`alt` / `VITE_APP_NAME`), so a fresh
- * template renders without shipping any asset. In dark mode an image is wrapped
- * in a white pill so a dark-on-transparent logo stays legible; the parent passes
- * a height utility (e.g. "h-10 mx-auto") and the image fills it.
+ * The brand slot. Renders the light and dark files and lets the theme class pick
+ * one, so there is no flash on toggle and no white pill behind the logo.
  */
-export const AppLogo = ({ className, src = envSrc, alt = envName }: AppLogoProps) => {
-  if (!src) {
-    return (
-      <span
-        className={cn(
-          "inline-flex items-center justify-center font-semibold tracking-tight text-foreground",
-          className
-        )}
-      >
-        {alt}
-      </span>
-    );
-  }
+export const AppLogo = ({ mark = "barnvista", className, src, alt }: AppLogoProps) => {
+  const m = MARKS[mark];
+  const override = src ?? (mark === "barnvista" ? envSrc : undefined);
+  const light = override ?? m.light;
+  const dark = override ?? m.dark;
+  const label = alt ?? m.alt;
+
   return (
-    <span
-      className={cn(
-        "inline-flex items-center justify-center dark:bg-white dark:rounded dark:px-1.5 dark:py-1",
-        className
+    <span className={cn("inline-flex shrink-0 items-center justify-center", className)}>
+      {light === dark ? (
+        <img src={light} alt={label} className="h-full w-auto max-w-full object-contain" />
+      ) : (
+        <>
+          <img src={light} alt={label} className="h-full w-auto max-w-full object-contain dark:hidden" />
+          <img src={dark} alt={label} className="hidden h-full w-auto max-w-full object-contain dark:block" />
+        </>
       )}
-    >
-      <img src={src} alt={alt} className="h-full w-auto object-contain" />
     </span>
   );
 };

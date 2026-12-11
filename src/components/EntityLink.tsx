@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 import type { NavSource } from "@/lib/navSource";
 
 /**
- * The one inline cross-reference treatment (FP-242). Where an object's subtext
- * names *another* navigable object (a loan header names its borrower, a sub-loan
- * names its parent loan), wrap that name in `EntityLink` so every cross-reference
+ * The one inline cross-reference treatment. Where an object's subtext
+ * names *another* navigable object (a work order names its site, a training
+ * names its category), wrap that name in `EntityLink` so every cross-reference
  * reads identically: it inherits the surrounding text color at rest — calm, not a
  * sea of blue underlines — and warms to the brand with an underline on hover and
  * on keyboard focus. Reuses the shared `ring-brand/40` focus ring.
@@ -18,7 +18,7 @@ import type { NavSource } from "@/lib/navSource";
  *
  * Pass `source` to describe the page the link sits on: the destination reads it
  * (via `useNavSource`) to point its "back" affordance at where you came from,
- * instead of its default parent (FP-242).
+ * instead of its default parent.
  */
 export const EntityLink = ({
   to,

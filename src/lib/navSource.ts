@@ -1,11 +1,11 @@
 import { useLocation } from "react-router-dom";
 
 /**
- * Where an entity link was clicked from (FP-242). An `EntityLink` can carry a
+ * Where an entity link was clicked from. An `EntityLink` can carry a
  * `NavSource` in the router's location state so the destination page can offer a
  * "back" affordance to the exact page you came from, instead of its default
  * parent. `href` is the route to return to; `label` is the back-link text
- * ("Back to loan ML-R112").
+ * ("Back to Work Orders").
  */
 export interface NavSource {
   href: string;

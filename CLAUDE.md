@@ -176,6 +176,23 @@ to `h1`-`h4` globally).
   training has an end test:** read attempts defensively. `trainerApprovals()` is
   the Today reading (Mark As Read with a Trainer, then one Approve / Deny per
   attendee).
+- **SOPs and sign-off: `src/domain/sops.ts`** (pure functions behind `/sops`
+  and `/sops/:id`, built in Chat F). A document keeps every version
+  (`Sop.versions`; the last is current) and a `SignOff` names the version it
+  was given for, so publishing a new version asks everyone again while earlier
+  sign-offs stay on record. **Sign-off tasks are not stored:** a person has one
+  when they are in the document's audience and have not signed its current
+  version (`sopsToSign()` in `selectors.ts`, which Today's Activity Alerts also
+  reads; keep the two in step). `publishSop()` adds the version and one
+  `sopSignOff` alert per person; **only `canPublishSops()` (the designated SOP
+  publisher flag) may publish, a role is not enough.** `versionSignOffs()` is
+  "who signed which version", scoped to the viewer (publisher and admin:
+  everyone; manager: their reports; employee: nobody). `SopVersion.changeSummary`
+  is in both languages (a summary typed by a publisher is the same text in
+  both). Screens: `src/screens/sops/` (`Sops.modern.tsx` library and publish
+  form on `?action=publish`, `SopPage.tsx` sign-off page, history and report,
+  `Sops.today.tsx` the three-step walk). The document itself is a labelled
+  stand-in (`DocumentPreview`): no file is stored.
 - **Links keep the switches.** Never write `<Link to="/training">` in a screen:
   use `const to = useScreenTo()` and `to("/training")` (`src/demo/screenTo.ts`),
   including for `navigate(to(...))`. Read the switches with `useViewState()`.
@@ -206,7 +223,8 @@ to `h1`-`h4` globally).
   with `superseded: true` is history (a rehire, an earlier cycle).
 - **Language: `src/i18n/index.ts`.** `const { t, lang } = useT()`; add strings to
   `STRINGS` in both languages (the Schedule, People and In-person strings live
-  in `src/i18n/peopleStrings.ts` and are spread into it; `groupValueLabel()`
+  in `src/i18n/peopleStrings.ts`, the SOP strings in `src/i18n/sopStrings.ts`,
+  and both are spread into it; `groupValueLabel()`
   names a group value in the current language). **Every Modernized screen is translated, for
   every role: no English text baked into a Modernized component** (labels,
   helpers, badges, empty states, aria-labels). Names stay as they are (people,

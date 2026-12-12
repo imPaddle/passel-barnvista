@@ -37,7 +37,7 @@ import { applySpread } from "./schedule";
  * Bump when the shape of the state or the seed changes: browsers holding an
  * older saved state are reseeded on load (D4).
  */
-export const DEMO_STATE_VERSION = 6;
+export const DEMO_STATE_VERSION = 7;
 
 /** The four demo personas (D11). All invented. */
 export const PERSONA_IDS: Record<PersonaKey, string> = {
@@ -657,47 +657,47 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
     {
       id: "sop-barn-entry", title: "Barn Entry and Exit Procedure", kind: "SOP", category: "Biosecurity", audience: [loc("Sow Farm 1", "Sow Farm 2")],
       versions: [
-        { number: 1, publishedAt: at(-410), publisherId: sop, fileType: "docx", changeSummary: "First published version." },
-        { number: 2, publishedAt: at(-150), publisherId: sop, fileType: "docx", changeSummary: "Added the boot wash step at the supply room door." },
-        { number: 3, publishedAt: at(-2), publisherId: sop, fileType: "docx", changeSummary: "Phones and personal items now go through the pass-through box before the shower." },
+        { number: 1, publishedAt: at(-410), publisherId: sop, fileType: "docx", changeSummary: { en: "First published version.", es: "Primera versión publicada." } },
+        { number: 2, publishedAt: at(-150), publisherId: sop, fileType: "docx", changeSummary: { en: "Added the boot wash step at the supply room door.", es: "Se agregó el lavado de botas en la puerta del cuarto de suministros." } },
+        { number: 3, publishedAt: at(-2), publisherId: sop, fileType: "docx", changeSummary: { en: "Phones and personal items now go through the pass-through box before the shower.", es: "Los teléfonos y artículos personales ahora pasan por la caja de transferencia antes de la ducha." } },
       ],
     },
     {
       id: "sop-mortality", title: "Mortality Handling and Disposal", kind: "SOP", category: "Animal Care", audience: [dept("Production")],
       versions: [
-        { number: 1, publishedAt: at(-520), publisherId: sop, fileType: "docx", changeSummary: "First published version." },
-        { number: 2, publishedAt: at(-190), publisherId: sop, fileType: "docx", changeSummary: "Updated the daily record sheet." },
+        { number: 1, publishedAt: at(-520), publisherId: sop, fileType: "docx", changeSummary: { en: "First published version.", es: "Primera versión publicada." } },
+        { number: 2, publishedAt: at(-190), publisherId: sop, fileType: "docx", changeSummary: { en: "Updated the daily record sheet.", es: "Se actualizó la hoja de registro diario." } },
       ],
     },
     {
       id: "sop-feed-receiving", title: "Feed Delivery Receiving", kind: "SOP", category: "Feed Mill", audience: [dept("Feed Mill")],
-      versions: [{ number: 1, publishedAt: at(-300), publisherId: sop, fileType: "pptx", changeSummary: "First published version." }],
+      versions: [{ number: 1, publishedAt: at(-300), publisherId: sop, fileType: "pptx", changeSummary: { en: "First published version.", es: "Primera versión publicada." } }],
     },
     {
       id: "sop-ventilation", title: "Emergency Ventilation Failure Response", kind: "SOP", category: "Safety", audience: [dept("Production", "Maintenance")],
       versions: [
-        { number: 1, publishedAt: at(-460), publisherId: sop, fileType: "docx", changeSummary: "First published version." },
-        { number: 2, publishedAt: at(-75), publisherId: sop, fileType: "pdf", changeSummary: "New call order: farm manager first, then the maintenance primary for the site." },
+        { number: 1, publishedAt: at(-460), publisherId: sop, fileType: "docx", changeSummary: { en: "First published version.", es: "Primera versión publicada." } },
+        { number: 2, publishedAt: at(-75), publisherId: sop, fileType: "pdf", changeSummary: { en: "New call order: farm manager first, then the maintenance primary for the site.", es: "Nuevo orden de llamadas: primero el gerente de la granja, luego el responsable de mantenimiento del sitio." } },
       ],
     },
     {
       id: "sop-sharps", title: "Needle and Sharps Handling", kind: "SOP", category: "Safety", audience: [dept("Production")],
-      versions: [{ number: 1, publishedAt: at(-240), publisherId: sop, fileType: "docx", changeSummary: "First published version." }],
+      versions: [{ number: 1, publishedAt: at(-240), publisherId: sop, fileType: "docx", changeSummary: { en: "First published version.", es: "Primera versión publicada." } }],
     },
     {
       id: "sds-disinfectant", title: "Disinfectant Concentrate", kind: "SDS", category: "Chemical Safety", audience: [],
       versions: [
-        { number: 1, publishedAt: at(-600), publisherId: sop, fileType: "pdf", changeSummary: "Supplier sheet." },
-        { number: 2, publishedAt: at(-90), publisherId: sop, fileType: "pdf", changeSummary: "Supplier revision." },
+        { number: 1, publishedAt: at(-600), publisherId: sop, fileType: "pdf", changeSummary: { en: "Supplier sheet.", es: "Hoja del proveedor." } },
+        { number: 2, publishedAt: at(-90), publisherId: sop, fileType: "pdf", changeSummary: { en: "Supplier revision.", es: "Revisión del proveedor." } },
       ],
     },
     {
       id: "sds-rodenticide", title: "Rodenticide Bait Blocks", kind: "SDS", category: "Chemical Safety", audience: [],
-      versions: [{ number: 1, publishedAt: at(-330), publisherId: sop, fileType: "pdf", changeSummary: "Supplier sheet." }],
+      versions: [{ number: 1, publishedAt: at(-330), publisherId: sop, fileType: "pdf", changeSummary: { en: "Supplier sheet.", es: "Hoja del proveedor." } }],
     },
     {
       id: "sds-diesel", title: "Diesel Fuel", kind: "SDS", category: "Chemical Safety", audience: [],
-      versions: [{ number: 1, publishedAt: at(-700), publisherId: sop, fileType: "pdf", changeSummary: "Supplier sheet." }],
+      versions: [{ number: 1, publishedAt: at(-700), publisherId: sop, fileType: "pdf", changeSummary: { en: "Supplier sheet.", es: "Hoja del proveedor." } }],
     },
   ];
 

@@ -67,7 +67,7 @@ const SIDE_MENU: MenuEntry[] = [
     label: "Documents", icon: FileText, to: "/sops",
     children: [
       { label: "View All", to: "/sops" },
-      { label: "Add New Document", to: outside("Add New Document") },
+      { label: "Add New Document", to: "/sops?add=1" },
     ],
   },
   { label: "Testing", icon: GraduationCap, to: "/training?step=testing" },

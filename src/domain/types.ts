@@ -263,7 +263,13 @@ export interface SopVersion {
   publishedAt: IsoDate;
   publisherId: string;
   fileType: "docx" | "pptx" | "pdf";
-  changeSummary: string;
+  /**
+   * What changed in this version; the sign-off page shows it. Seeded in both
+   * languages; a summary typed by a publisher is the same text in both, as typed.
+   */
+  changeSummary: L10n;
+  /** The file as uploaded (nothing is stored in the prototype). */
+  fileName?: string;
 }
 
 export interface Sop {

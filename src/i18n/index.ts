@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { JOB_TITLE_ES, daysUntil, fullName, personById, siteById, useSession, type DemoState, type GroupField, type Lang } from "@/domain";
 import { useViewState } from "@/demo/viewState";
 import { PEOPLE_STRINGS } from "./peopleStrings";
+import { SOP_STRINGS } from "./sopStrings";
 
 /**
  * English / Spanish copy for the Modernized view (D10, widened 2026-12-11):
@@ -832,6 +833,8 @@ const STRINGS = {
   "al.dir.aging.unit": { en: "days", es: "días" },
   // Schedule, People and In-person training (Chat D) live in their own file.
   ...PEOPLE_STRINGS,
+  // SOPs and sign-off (Chat F) live in their own file.
+  ...SOP_STRINGS,
 } satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof STRINGS;

@@ -30,6 +30,10 @@ import { CreateTrainingModern } from "./screens/training/CreateTraining.modern";
 import { CreateTrainingToday } from "./screens/training/CreateTraining.today";
 import { DashboardsModern } from "./screens/dashboards/Dashboards.modern";
 import { DashboardsToday } from "./screens/dashboards/Dashboards.today";
+import { WorkOrdersModern } from "./screens/workorders/WorkOrders.modern";
+import { WorkOrdersToday } from "./screens/workorders/WorkOrders.today";
+import { AlertsModern } from "./screens/alerts/Alerts.modern";
+import { AlertsToday } from "./screens/alerts/Alerts.today";
 import Catalog from "./pages/Catalog";
 import NotFound from "./pages/NotFound";
 import Profile from "./pages/Profile";
@@ -50,6 +54,8 @@ const BUILT: Record<string, { modern: JSX.Element; today: JSX.Element }> = {
   "/training/new": { modern: <CreateTrainingModern />, today: <CreateTrainingToday /> },
   "/training/:id/edit": { modern: <CreateTrainingModern />, today: <CreateTrainingToday /> },
   "/dashboards": { modern: <DashboardsModern />, today: <DashboardsToday /> },
+  "/work-orders": { modern: <WorkOrdersModern />, today: <WorkOrdersToday /> },
+  "/alerts": { modern: <AlertsModern />, today: <AlertsToday /> },
 };
 
 const App = () => (

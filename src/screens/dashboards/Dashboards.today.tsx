@@ -203,7 +203,7 @@ const MyReports = () => {
             {REPORT_GROUPS.map((g) => (
               <ReportGroup key={g.group} group={g.group}>
                 {g.reports.map((report) => {
-                  const view = report === "Open Tests Report" ? to("/dashboards?step=opentests") : to(outside(report));
+                  const view = report === "Open Tests Report" ? to("/dashboards?step=opentests") : report === "Work Order Grid Edit" ? to("/work-orders?step=grid") : to(outside(report));
                   return (
                     <tr key={report}>
                       <td className={todayTd}>{report}</td>

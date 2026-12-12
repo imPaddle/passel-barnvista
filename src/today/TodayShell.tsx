@@ -53,13 +53,13 @@ interface MenuEntry {
 const SIDE_MENU: MenuEntry[] = [
   { label: "Site Dashboard", icon: Monitor, to: "/" },
   { label: "All Assets", icon: Monitor, to: outside("All Assets") },
-  { label: "Add New WO", icon: Plus, to: "/work-orders?add=1" },
+  { label: "Add New WO", icon: Plus, to: "/work-orders?step=add" },
   {
     label: "Work Orders", icon: ClipboardList, to: "/work-orders",
     children: [
       { label: "View All", to: "/work-orders" },
-      { label: "Add New WO", to: "/work-orders?add=1" },
-      { label: "Work Orders Grid", to: outside("Work Orders Grid") },
+      { label: "Add New WO", to: "/work-orders?step=add" },
+      { label: "Work Orders Grid", to: "/work-orders?step=grid" },
     ],
   },
   { label: "Protocol & Training", icon: PenSquare, to: "/training?step=protocol" },
@@ -245,7 +245,7 @@ export const TodayShell = ({ children }: { children: ReactNode }) => {
           >
             <li role="none"><Link role="menuitem" to={to(outside("Favorites"))} className={menuItem}>Favorites</Link></li>
             {isAdmin && <li role="none"><Link role="menuitem" to={to("/dashboards")} className={menuItem}>Admin Dashboard</Link></li>}
-            <li role="none"><Link role="menuitem" to={to(outside("Work Orders Grid"))} className={menuItem}>Work Orders Grid</Link></li>
+            <li role="none"><Link role="menuitem" to={to("/work-orders?step=grid")} className={menuItem}>Work Orders Grid</Link></li>
             <li role="none" className="my-1 border-t border-border" />
             <li role="none"><Link role="menuitem" to={to(outside("Edit Profile"))} className={menuItem}>Edit Profile</Link></li>
             <li role="none"><Link role="menuitem" to={to(outside("Change Password"))} className={menuItem}>Change Password</Link></li>
@@ -300,7 +300,7 @@ export const TodayShell = ({ children }: { children: ReactNode }) => {
                 <li role="none"><Link role="menuitem" to={to(outside("Site map"))} className={menuItem}>view site map</Link></li>
                 <li role="none"><Link role="menuitem" to={to(outside("Manage site info"))} className={menuItem}>manage site info</Link></li>
                 <li role="none"><Link role="menuitem" to={to(outside("Print site info"))} className={menuItem}>print site info</Link></li>
-                <li role="none"><Link role="menuitem" to={to("/work-orders?add=1")} className={menuItem}>add work order</Link></li>
+                <li role="none"><Link role="menuitem" to={to("/work-orders?step=add")} className={menuItem}>add work order</Link></li>
                 <li role="none"><Link role="menuitem" to={to("/work-orders")} className={menuItem}>view work orders</Link></li>
                 <li role="none"><Link role="menuitem" to={to(outside("All site assets"))} className={menuItem}>view all site assets</Link></li>
                 <li role="none"><Link role="menuitem" to={to("/alerts")} className={menuItem}>view site alerts</Link></li>

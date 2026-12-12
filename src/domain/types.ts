@@ -254,6 +254,22 @@ export interface SignOff {
 
 export type WorkOrderPriority = "Emergency" | "Deadline";
 
+/**
+ * The review / approval step (new in Modernized; Passel described it on the
+ * 2026-12-11 call, the current application has none). Who approves, and whether
+ * every work order needs it, is plan Question 28: the prototype has the site's
+ * maintenance primary or an admin approve.
+ */
+export type WorkOrderApprovalState = "awaiting" | "approved" | "sentBack";
+
+export interface WorkOrderApproval {
+  state: WorkOrderApprovalState;
+  byId: string | null;
+  at: IsoDate | null;
+  /** The reviewer's note when a request is sent back. */
+  note?: string;
+}
+
 export interface WorkOrder {
   id: string;
   number: string;
@@ -276,12 +292,18 @@ export interface WorkOrder {
   archivedAt: IsoDate | null;
   /** Today's dashboard counts work orders raised by an audit separately ("Audit WO"). */
   fromAudit: boolean;
+  /** Who raised it (the farm manager, on a site Passel owns). Null on older seeded records. */
+  requestedById: string | null;
+  /** Review / approval. `status` stays Pending until the request is approved. */
+  approval: WorkOrderApproval;
+  specialInstructions?: string;
 }
 
 export type AlertKind =
   | "trainingDue"
   | "trainingPastDue"
   | "workOrderNew"
+  | "workOrderApproval"
   | "workOrderUpdated"
   | "workOrderAging"
   | "sopSignOff"
@@ -347,6 +369,15 @@ export interface DemoState {
   alerts: Alert[];
   importRuns: ImportRun[];
   auditSummaries: AuditSummary[];
+  settings: DemoSettings;
+}
+
+/** Settings shown on the Alerts screen. Both values are placeholders (plan Questions 19 and 27). */
+export interface DemoSettings {
+  /** A work order still not completed this many days after it was created is "aging". */
+  agingDays: number;
+  /** Nights of downtime before entering a higher-health site (the invented biosecurity rule). */
+  downtimeNights: number;
 }
 
 /** The four demo personas (D11). All invented. */

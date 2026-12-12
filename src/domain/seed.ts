@@ -34,7 +34,7 @@ import { contentFor } from "./trainingContent";
  * Bump when the shape of the state or the seed changes: browsers holding an
  * older saved state are reseeded on load (D4).
  */
-export const DEMO_STATE_VERSION = 4;
+export const DEMO_STATE_VERSION = 5;
 
 /** The four demo personas (D11). All invented. */
 export const PERSONA_IDS: Record<PersonaKey, string> = {
@@ -762,6 +762,9 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
       statusHistory: history,
       archivedAt: done ? at(completedAt!) : null,
       fromAudit: rand() < 0.08,
+      // Filled in below, without drawing from `rand`, so the counts above stay as they were.
+      requestedById: null,
+      approval: { state: "approved", byId: null, at: null },
     });
   });
   // Seeded trouble: an aging open work order at the site with no maintenance backup.
@@ -780,6 +783,29 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
     });
   }
 
+  // Review / approval (Chat E). Every work order was requested by its site's
+  // manager and approved by the site's maintenance primary shortly after; the
+  // three newest Pending ones are still awaiting approval, and one was sent back.
+  const HOUR = DAY / 24;
+  for (const wo of workOrders) {
+    const site = sites.find((s) => s.id === wo.siteId)!;
+    const siteManager = people.find((p) => p.siteId === site.id && p.role === "manager" && p.status === "active");
+    wo.requestedById = siteManager?.id ?? director.id;
+    wo.approval = { state: "approved", byId: site.maintenancePrimaryId, at: new Date(new Date(wo.createdAt).getTime() + 3 * HOUR).toISOString() };
+  }
+  const pendingNewestFirst = workOrders.filter((w) => w.status === "Pending").reverse();
+  pendingNewestFirst.slice(0, 3).forEach((wo) => {
+    wo.approval = { state: "awaiting", byId: null, at: null };
+  });
+  if (pendingNewestFirst[3]) {
+    const wo = pendingNewestFirst[3];
+    const site = sites.find((s) => s.id === wo.siteId)!;
+    wo.approval = {
+      state: "sentBack", byId: site.maintenancePrimaryId, at: new Date(new Date(wo.createdAt).getTime() + 5 * HOUR).toISOString(),
+      note: "Which room and which unit? Please add the asset number before I schedule this.",
+    };
+  }
+
   // ---- Alerts -------------------------------------------------------------
   const alerts: Alert[] = [];
   const addAlert = (a: Omit<Alert, "id">) => alerts.push({ id: `al${String(alerts.length + 1).padStart(3, "0")}`, ...a });
@@ -787,11 +813,18 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
     const age = (now - new Date(wo.createdAt).getTime()) / DAY;
     const site = sites.find((s) => s.id === wo.siteId)!;
     if (wo.archivedAt || age > 21) continue;
+    const awaiting = wo.approval.state === "awaiting";
+    if (awaiting && site.maintenancePrimaryId) {
+      addAlert({ kind: "workOrderApproval", recipientId: site.maintenancePrimaryId, channels: ["email", "text", "push"], createdAt: wo.createdAt, acknowledgedAt: null, workOrderId: wo.id });
+    }
     for (const recipientId of [site.maintenancePrimaryId, site.maintenanceBackupId]) {
-      if (recipientId) addAlert({ kind: "workOrderNew", recipientId, channels: ["email"], createdAt: wo.createdAt, acknowledgedAt: rand() < 0.5 ? at(-age + 0.5) : null, workOrderId: wo.id });
+      if (!recipientId) continue;
+      // Drawn for every work order, awaiting approval or not, so later seeded figures do not move.
+      const acknowledgedAt = rand() < 0.5 ? at(-age + 0.5) : null;
+      if (!awaiting) addAlert({ kind: "workOrderNew", recipientId, channels: ["email"], createdAt: wo.createdAt, acknowledgedAt, workOrderId: wo.id });
     }
   }
-  const openOrders = workOrders.filter((w) => !w.archivedAt);
+  const openOrders = workOrders.filter((w) => !w.archivedAt && w.approval.state === "approved");
   // The Admin and Manager personas each have a few unacknowledged work order alerts.
   openOrders.slice(-4).forEach((wo) => addAlert({ kind: "workOrderUpdated", recipientId: PERSONA_IDS.admin, channels: ["email"], createdAt: wo.lastUpdated, acknowledgedAt: null, workOrderId: wo.id }));
   openOrders.filter((w) => sites.find((s) => s.id === w.siteId)!.division === "North").slice(-2).forEach((wo) => addAlert({ kind: "workOrderNew", recipientId: PERSONA_IDS.manager, channels: ["email"], createdAt: wo.createdAt, acknowledgedAt: null, workOrderId: wo.id }));
@@ -856,5 +889,6 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
     alerts,
     importRuns,
     auditSummaries,
+    settings: { agingDays: 7, downtimeNights: 1 },
   };
 };

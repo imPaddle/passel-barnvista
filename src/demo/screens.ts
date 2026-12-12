@@ -108,10 +108,12 @@ export const SCREENS: ScreenMeta[] = [
   },
   {
     path: "/work-orders", titleKey: "nav.workOrders", chat: "E", roles: MANAGERS,
-    todayTitles: ["Work Orders", "Add work order"],
+    todayTitles: ["Work Orders", "Work Order Grid", "Add work order"],
     scope: [
       "Completed work orders are archived automatically.",
       "Archiving: completed work orders are hidden from active lists but remain searchable and included in reports.",
+      "From the 12/11 call: the farm manager creates a work order, then review and approval, then tracking.",
+      "From the 12/11 call: the maintenance team weighs biosecurity (which sites they may move between) against the priority of the work order.",
     ],
   },
   {
@@ -122,6 +124,7 @@ export const SCREENS: ScreenMeta[] = [
       "Alert channels: email, text, and push notifications.",
       "Notification directory: each site has an assigned maintenance primary and backup who are alerted about that site's work orders.",
       "They should get alerted about new and aging workorders.",
+      "From the 12/11 call: push notifications, because the maintenance team is on the road all day, every day.",
     ],
   },
   {

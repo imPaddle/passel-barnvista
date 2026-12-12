@@ -124,6 +124,23 @@ to `h1`-`h4` globally).
   Home's "compliance" (share not past due, `complianceFor`)**: say which one a
   figure shows. The Today side of the route is the three-step walk in
   `Dashboards.today.tsx` (Admin Dashboard, My Reports, Open Tests Report).
+- **Work orders and alerts: `src/domain/workOrders.ts`** (pure functions behind
+  `/work-orders` and `/alerts`). A work order is raised (`createWorkOrder`),
+  waits for approval (`WorkOrder.approval`: awaiting / approved / sentBack;
+  `approveWorkOrder`, `sendBackWorkOrder`, `resubmitWorkOrder`) and is tracked
+  through Pending / Open / Completed (`setWorkOrderStatus`, which archives on
+  Completed and is the one function both views call). `trackerSteps()` feeds
+  the tracker; each step raises `Alert` records. **Two rules there are invented
+  and labelled as placeholders on screen:** who approves (the site's
+  maintenance primary or an admin; plan Question 28) and the biosecurity
+  movement rule behind `dayPlan()` (`SITE_TIER_BY_TYPE`, a downtime between
+  tiers; plan Question 27). `state.settings` holds the aging threshold and the
+  downtime. The two wordings of an alert (today's and the modernized email /
+  text / push) are composed in `src/screens/alerts/messages.ts`, not stored.
+  What is open on `/work-orders` (tab, work order, add form, day-view person
+  and order) lives in the URL. Work order content typed by people (issue, area,
+  asset) and option-list values (WO Type, Repair Type) stay as entered in both
+  languages.
 - **Links keep the switches.** Never write `<Link to="/training">` in a screen:
   use `const to = useScreenTo()` and `to("/training")` (`src/demo/screenTo.ts`),
   including for `navigate(to(...))`. Read the switches with `useViewState()`.
@@ -322,6 +339,14 @@ a registered reusable component - don't hand-roll a one-off inline.** In order:
 - **`BarList`** - a ranked list of thin horizontal bars for one measure across
   several groups (completion by site, average score by person). Every row
   carries its label and figure in text; pass rows already sorted.
+- **`StepTracker`** - a record's path through a few fixed steps, each with who
+  and when (a work order's Requested, Approved, Pending / Open, Completed):
+  a row at laptop width, a vertical list on a phone; steps are `done`,
+  `current`, `blocked` or `todo`. Read-only.
+- **`EmailPreview`** / **`TextPreview`** / **`PushPreview`**
+  (`components/alerts/MessagePreviews.tsx`) - how one alert looks on each
+  channel; the push is drawn on a phone lock screen. Drawings only: pass a
+  Simulated badge, and all text already translated.
 - **`TrainingPlayer`** (`components/training/`) - the simulated training video
   (D8): captions from the transcript over a poster panel, play / pause / back /
   start over, a scrubber that allows replay but blocks seeking past the furthest

@@ -89,6 +89,15 @@ export const ACTIVITY_FUNCTIONS = [
   "Maintenance",
 ] as const;
 
+/** Which Activity Function a department's people carry on the Today side (the mapping is the prototype's own). */
+export const ACTIVITY_FUNCTION_BY_DEPARTMENT: Record<string, string> = {
+  Production: "Animal Care",
+  "Feed Mill": "Mill General",
+  Transportation: "Livestock Driver",
+  Maintenance: "Maintenance",
+  Administration: "Corp Admin",
+};
+
 /** Training / document sub-categories (Today's "Sub-Category" dropdowns). */
 // TBC: real option list (sub-categories live in the database)
 export const TRAINING_SUB_CATEGORIES = [

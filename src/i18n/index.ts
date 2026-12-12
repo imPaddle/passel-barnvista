@@ -1,6 +1,7 @@
 import { useCallback } from "react";
-import { JOB_TITLE_ES, daysUntil, useSession, type Lang } from "@/domain";
+import { JOB_TITLE_ES, daysUntil, fullName, personById, siteById, useSession, type DemoState, type GroupField, type Lang } from "@/domain";
 import { useViewState } from "@/demo/viewState";
+import { PEOPLE_STRINGS } from "./peopleStrings";
 
 /**
  * English / Spanish copy for the Modernized view (D10, widened 2026-12-11):
@@ -829,6 +830,8 @@ const STRINGS = {
   "al.dir.aging.label": { en: "A work order is “aging” after", es: "Una orden está «envejecida» después de" },
   "al.dir.aging.help": { en: "{n} open work orders are aging right now. The threshold is a question for Passel.", es: "{n} órdenes abiertas están envejecidas ahora. El umbral es una pregunta para Passel." },
   "al.dir.aging.unit": { en: "days", es: "días" },
+  // Schedule, People and In-person training (Chat D) live in their own file.
+  ...PEOPLE_STRINGS,
 } satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof STRINGS;
@@ -886,11 +889,24 @@ export const jobTitleLabel = (jobTitle: string, lang: Lang): string =>
 export const categoryLabel = (category: string, lang: Lang): string =>
   lang === "es" ? CATEGORY_ES[category] ?? category : category;
 
+/** The name a group value shows under: department and job title are translated; a location is a site id, a manager a person id. */
+export const groupValueLabel = (state: DemoState, field: GroupField, value: string, lang: Lang): string => {
+  if (field === "department") return departmentLabel(value, lang);
+  if (field === "jobTitle") return jobTitleLabel(value, lang);
+  if (field === "location") return siteById(state, value)?.name ?? value;
+  const manager = personById(state, value);
+  return manager ? fullName(manager) : value;
+};
+
 const LOCALE: Record<Lang, string> = { en: "en-US", es: "es-US" };
 
 /** "Dec 16" / "16 dic". */
 export const formatDate = (date: string | number | Date, lang: Lang = "en", withYear = false): string =>
   new Intl.DateTimeFormat(LOCALE[lang], { month: "short", day: "numeric", ...(withYear ? { year: "numeric" } : {}) }).format(new Date(date));
+
+/** "Dec 2026" / "dic 2026". */
+export const formatMonth = (date: string | number | Date, lang: Lang = "en"): string =>
+  new Intl.DateTimeFormat(LOCALE[lang], { month: "short", year: "numeric" }).format(new Date(date));
 
 /** "Dec 16, 2:05 PM". */
 export const formatDateTime = (date: string | number | Date, lang: Lang = "en"): string =>

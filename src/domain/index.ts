@@ -14,6 +14,9 @@ export * from "./training";
 export * from "./trainingBuilder";
 export * from "./dashboards";
 export * from "./workOrders";
+export * from "./schedule";
+export * from "./people";
+export * from "./inPerson";
 export { buildSeed, DEMO_STATE_VERSION, PERSONA_IDS, WEAK_SITE_ID, NO_BACKUP_SITE_ID, DEFAULT_TODAY_SITE_ID } from "./seed";
 export {
   useDomain,

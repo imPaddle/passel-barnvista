@@ -10,6 +10,7 @@ import type {
   L10n,
   Lang,
   Person,
+  PersonEvent,
   PersonaKey,
   Role,
   SignOff,
@@ -20,6 +21,7 @@ import type {
   WorkOrder,
 } from "./types";
 import {
+  ACTIVITY_FUNCTION_BY_DEPARTMENT,
   ASSET_TYPES,
   COMPLETED_STATUS,
   JOB_TITLE_ES,
@@ -29,12 +31,13 @@ import {
 } from "./options";
 import { matchesAnyRule } from "./groups";
 import { contentFor } from "./trainingContent";
+import { applySpread } from "./schedule";
 
 /**
  * Bump when the shape of the state or the seed changes: browsers holding an
  * older saved state are reseeded on load (D4).
  */
-export const DEMO_STATE_VERSION = 5;
+export const DEMO_STATE_VERSION = 6;
 
 /** The four demo personas (D11). All invented. */
 export const PERSONA_IDS: Record<PersonaKey, string> = {
@@ -155,14 +158,6 @@ const DEPARTMENT_BY_TYPE: Record<string, string> = {
   "Truck Wash": "Transportation",
   Shop: "Maintenance",
   Office: "Administration",
-};
-
-const ACTIVITY_FUNCTION_BY_DEPARTMENT: Record<string, string> = {
-  Production: "Animal Care",
-  "Feed Mill": "Mill General",
-  Transportation: "Livestock Driver",
-  Maintenance: "Maintenance",
-  Administration: "Corp Admin",
 };
 
 const STAFF_BY_TYPE: Record<string, { count: [min: number, max: number]; titles: string[]; managerTitle: string }> = {
@@ -619,6 +614,7 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
     if (!matchesAnyRule(rehire, t.assignTo)) continue;
     const old = completed(rehire.id, t.id, int(420, 700), "onboarding");
     old.superseded = true;
+    old.closedReason = "rehired";
     addAssignment({ personId: rehire.id, trainingId: t.id, reason: "onboarding", assignedAt: at(-2), dueDate: at(88), progress: "notStarted" });
   }
 
@@ -634,6 +630,19 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
   if (lateSafety) Object.assign(lateSafety, { progress: "notStarted", dueDate: at(-9), assignedAt: at(-50), completedAt: null, certifiedUntil: null, attempts: [], furthestSecond: 0, readAt: null });
   const expiring = assignments.find((a) => a.personId === sowFarm2Manager.id && a.trainingId === "t-biosecurity" && !a.superseded);
   if (expiring) Object.assign(expiring, { progress: "completed", completedAt: at(-86), certifiedUntil: at(4), dueDate: at(-80), attempts: [{ date: at(-86), score: 100, passed: true }], furthestSecond: 78, readAt: at(-86) });
+
+  // Today's "Mark As Read" with a Trainer: the three most recent reads of a
+  // no-test safety item in the Manager persona's reporting line named them as
+  // Trainer and still wait for an Approve or Deny (Chat D).
+  const managersDirect = new Set(people.filter((p) => p.managerId === PERSONA_IDS.manager && p.status === "active").map((p) => p.id));
+  const inManagersLine = new Set(people.filter((p) => p.status === "active" && (managersDirect.has(p.id) || (p.managerId !== null && managersDirect.has(p.managerId)))).map((p) => p.id));
+  assignments
+    .filter((a) => inManagersLine.has(a.personId) && a.trainingId === "t-slips" && !a.superseded && a.progress === "completed" && a.readAt)
+    .sort((x, y) => (y.readAt ?? "").localeCompare(x.readAt ?? "") || x.id.localeCompare(y.id))
+    .slice(0, 3)
+    .forEach((a) => {
+      a.readTrainerId = PERSONA_IDS.manager;
+    });
 
   // ---- In-person sessions -------------------------------------------------
   const inPersonSessions: InPersonSession[] = [
@@ -860,6 +869,23 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
     { id: "imp-1", date: at(-23), counts: { added: 4, changed: 2, terminated: 0, rehired: 0, transferred: 0 }, changes: [], warnings: [] },
   ];
 
+  // ---- People history (Chat D) ---------------------------------------------
+  // The changes already in the data, as the People screen's history shows them.
+  const lastRun = importRuns[0];
+  const personEvents: PersonEvent[] = [];
+  const addEvent = (e: Omit<PersonEvent, "id">) => personEvents.push({ id: `pe${String(personEvents.length + 1).padStart(3, "0")}`, ...e });
+  for (const change of lastRun.changes) {
+    addEvent({ personId: change.personId, type: change.type === "changed" ? "changed" : change.type, at: lastRun.date, source: "paylocity", byId: null, detail: change.detail });
+  }
+  terminated.slice(1).forEach((p) =>
+    addEvent({ personId: p.id, type: "terminated", at: p.terminatedDate!, source: "paylocity", byId: null, detail: l("Deactivated. Training history is kept.", "Desactivado. Se conserva el historial de capacitación.") }),
+  );
+  people
+    .filter((p) => p.source === "manual")
+    .forEach((p) =>
+      addEvent({ personId: p.id, type: "added", at: p.startDate, source: "manual", byId: PERSONA_IDS.admin, detail: l("Added by hand: not in the Paylocity file.", "Alta manual: no está en el archivo de Paylocity.") }),
+    );
+
   // ---- Audit summaries (dashboard tile only) -------------------------------
   const auditSummaries: AuditSummary[] = [];
   for (const site of sites) {
@@ -875,7 +901,7 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
     }
   }
 
-  return {
+  const seeded: DemoState = {
     version: DEMO_STATE_VERSION,
     resetAt: resetAt.toISOString(),
     sites,
@@ -883,12 +909,17 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
     trainings,
     assignments,
     inPersonSessions,
+    personEvents,
     sops,
     signOffs,
     workOrders,
     alerts,
     importRuns,
     auditSummaries,
-    settings: { agingDays: 7, downtimeNights: 1 },
+    settings: { agingDays: 7, downtimeNights: 1, onboardingDays: 90, spreadCadence: "month" },
   };
+  // Auto-spread (Chat D): the seeded due dates already follow the monthly
+  // cadence, so the Schedule screen opens on a calendar that matches the
+  // records. Only open, not-yet-due dates move; nothing changes status.
+  return applySpread(seeded, "month", now);
 };

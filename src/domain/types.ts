@@ -71,11 +71,28 @@ export interface Person {
   terminatedDate?: IsoDate;
   /** Set when the person was rehired; training history before this is kept and labelled. */
   rehiredDate?: IsoDate;
+  /** Set on a person added by the sample import (People screen), so the run can be told apart. */
+  addedBySampleImport?: boolean;
   // --- Today-only fields, kept alongside (User Profile / Users list) ---
   username: string;
   userRole: string;
   activityFunction: string;
   billingEntity: string;
+}
+
+/** What happened to a person's record: the People screen's history (Chat D). */
+export type PersonEventType = "added" | "transferred" | "terminated" | "rehired" | "changed";
+
+export interface PersonEvent {
+  id: string;
+  personId: string;
+  type: PersonEventType;
+  at: IsoDate;
+  /** Whether the change arrived in the Paylocity file or was made by hand in BarnVista. */
+  source: PersonSource;
+  /** Who made it, for a change made by hand. */
+  byId: string | null;
+  detail: L10n;
 }
 
 export type GroupField = "department" | "location" | "manager" | "jobTitle";
@@ -192,6 +209,12 @@ export interface Assignment {
    * current skip these; history views show them, labelled.
    */
   superseded: boolean;
+  /**
+   * Why a history row was closed (Chat D): the person was terminated, moved to
+   * a group that does not need the training, or was rehired and started over.
+   * Older seeded history rows carry none.
+   */
+  closedReason?: "terminated" | "transferred" | "rehired";
   /** Furthest second of the video watched; seeking past it is blocked. */
   furthestSecond: number;
   /**
@@ -202,6 +225,11 @@ export interface Assignment {
   readAt: IsoDate | null;
   /** Today-side detail: the Trainer picked beside "Mark As Read", when one was required. */
   readTrainerId?: string | null;
+  /** Today-side detail: the trainer's Approve (true) or Deny (false) of that read; unset while it waits. */
+  readVerified?: boolean | null;
+  /** Set when the record was completed by a manager's in-person attendance check (no video, no test, no signature). */
+  completedVia?: "inPerson";
+  inPersonSessionId?: string;
   /** In-video answers by breakpoint id. Not scored. */
   inVideoAnswers: Record<string, { choiceIds: string[]; correct: boolean }>;
   attempts: Attempt[];
@@ -217,6 +245,13 @@ export interface InPersonSession {
   materials: string[];
   recordedById: string;
   attendeeIds: string[];
+  /**
+   * The training this session counts as, when there is one (Chat D): each
+   * attendee's assignment for it is completed. Without one, the session is an
+   * attendance record only.
+   */
+  trainingId?: string | null;
+  recordedAt?: IsoDate;
 }
 
 // ---------------------------------------------------------------------------
@@ -340,6 +375,8 @@ export interface ImportRun {
   /** The people behind the counts worth showing (transfer, rehire, ...). */
   changes: { personId: string; type: ImportChangeType; detail: L10n }[];
   warnings: { personId?: string; message: L10n }[];
+  /** True for the run made by "Run a sample import" on the People screen. */
+  sample?: boolean;
 }
 
 /** Dashboard tile only; the audit screens are not part of the prototype. */
@@ -363,6 +400,7 @@ export interface DemoState {
   trainings: Training[];
   assignments: Assignment[];
   inPersonSessions: InPersonSession[];
+  personEvents: PersonEvent[];
   sops: Sop[];
   signOffs: SignOff[];
   workOrders: WorkOrder[];
@@ -372,12 +410,16 @@ export interface DemoState {
   settings: DemoSettings;
 }
 
-/** Settings shown on the Alerts screen. Both values are placeholders (plan Questions 19 and 27). */
+/** Settings shown on the Alerts and Schedule screens. The first two are placeholders (plan Questions 19 and 27). */
 export interface DemoSettings {
   /** A work order still not completed this many days after it was created is "aging". */
   agingDays: number;
   /** Nights of downtime before entering a higher-health site (the invented biosecurity rule). */
   downtimeNights: number;
+  /** Onboarding: every assigned training is due within this many days of the start date (the request says 90). */
+  onboardingDays: number;
+  /** Auto-spread: at most one training per category per month, or per quarter (plan Question 12). */
+  spreadCadence: "month" | "quarter";
 }
 
 /** The four demo personas (D11). All invented. */

@@ -141,6 +141,41 @@ to `h1`-`h4` globally).
   and order) lives in the URL. Work order content typed by people (issue, area,
   asset) and option-list values (WO Type, Repair Type) stay as entered in both
   languages.
+- **Schedule: `src/domain/schedule.ts`** (pure functions behind `/schedule`).
+  The calendar is a plan computed from the records, never stored:
+  `personPlan()` places a person's open assignments and projected renewals in
+  the next twelve months so that no two trainings of one category share a
+  period (a month or a calendar quarter, `settings.spreadCadence`);
+  `groupPlan()` adds the same plan up over a group. Past due items are listed
+  apart and never rescheduled; people inside the onboarding window
+  (`inOnboarding()`, `settings.onboardingDays`) keep their onboarding deadline.
+  Dates the publisher set (`reason: "manual"`) and trainings already started
+  are placed first and keep their date. `spreadMoves()` lists the open due
+  dates that differ from the plan and `applySpread()` writes them, so My
+  training and the dashboard agree with the calendar. **The seed is already
+  spread at the monthly cadence** (`buildSeed` ends with `applySpread`). The
+  cadence is a question for Passel (plan Question 12). `todaySchedules()` is
+  the Today reading: one schedule per Activity Function and cycle.
+- **People: `src/domain/people.ts`** (pure functions behind `/people`).
+  `terminatePerson` (deactivate, keep every record, close what was open),
+  `rehirePerson` (earlier records kept as history, training starts over in a new
+  onboarding window), `transferPerson` (new group's trainings assigned; what is
+  already on record carries over; open ones the new group does not need are
+  closed; `transferPreview()` says so before it is made) and `addPerson`. A
+  closed history row is `superseded` with a `closedReason`. Every change adds a
+  `PersonEvent` (`state.personEvents`), marked as from Paylocity or by hand.
+  `runSampleImport()` applies one staged weekly file through the same
+  functions (labelled Simulated; it runs once per reset). The Today "Users"
+  pages call the same functions for the Active flag and Rehire.
+- **In-person training: `src/domain/inPerson.ts`** (pure functions behind
+  `/in-person`). `recordSession()` stores the attendance list; when the session
+  counts as a published training, each attendee's assignment for it is
+  completed (`completedVia: "inPerson"`, no attempts) or a completed record is
+  added. A manager can check only `allReports()`; an admin, anyone active.
+  **A completed assignment may therefore have no test attempt even when the
+  training has an end test:** read attempts defensively. `trainerApprovals()` is
+  the Today reading (Mark As Read with a Trainer, then one Approve / Deny per
+  attendee).
 - **Links keep the switches.** Never write `<Link to="/training">` in a screen:
   use `const to = useScreenTo()` and `to("/training")` (`src/demo/screenTo.ts`),
   including for `navigate(to(...))`. Read the switches with `useViewState()`.
@@ -170,7 +205,9 @@ to `h1`-`h4` globally).
   date and the real clock (`assignmentStatus()`), never stored. An assignment
   with `superseded: true` is history (a rehire, an earlier cycle).
 - **Language: `src/i18n/index.ts`.** `const { t, lang } = useT()`; add strings to
-  `STRINGS` in both languages. **Every Modernized screen is translated, for
+  `STRINGS` in both languages (the Schedule, People and In-person strings live
+  in `src/i18n/peopleStrings.ts` and are spread into it; `groupValueLabel()`
+  names a group value in the current language). **Every Modernized screen is translated, for
   every role: no English text baked into a Modernized component** (labels,
   helpers, badges, empty states, aria-labels). Names stay as they are (people,
   sites, SOP document titles); job titles and categories go through
@@ -333,6 +370,13 @@ a registered reusable component - don't hand-roll a one-off inline.** In order:
   Home's tab switch. Controlled via `value` + `onChange`; `size="md"` for page use.
 - **`MeterBar`** (+ `complianceTone`) - a thin meter for one percentage
   (progress, compliance by team or site), with a tone and an accessible label.
+- **`FilterMenu`** - a filter as a pill that opens a checklist (the pill fills
+  and shows a count when anything is picked). Controlled via `selected` +
+  `onChange`; pass the checklist's text through `labels`, already translated.
+  For a single on / off facet use `FilterPill`.
+- **`PersonPicker`** - pick one person from a long list: a button showing the
+  current pick that opens a searchable list (name plus a muted detail line).
+  For a short list use `Select`.
 - **`FigureTile`** - a headline figure that is also a control (large tabular
   number under an uppercase label, `pressed` + `onPress`): the dashboard's
   Assigned / Complete / Not complete. For a figure that is not a control, `StatCard`.

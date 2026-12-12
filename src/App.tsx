@@ -26,6 +26,8 @@ import { MyTrainingModern } from "./screens/training/MyTraining.modern";
 import { MyTrainingToday } from "./screens/training/MyTraining.today";
 import { TakeTrainingModern } from "./screens/training/TakeTraining.modern";
 import { TakeTrainingToday } from "./screens/training/TakeTraining.today";
+import { CreateTrainingModern } from "./screens/training/CreateTraining.modern";
+import { CreateTrainingToday } from "./screens/training/CreateTraining.today";
 import Catalog from "./pages/Catalog";
 import NotFound from "./pages/NotFound";
 import Profile from "./pages/Profile";
@@ -43,6 +45,8 @@ const queryClient = new QueryClient();
 const BUILT: Record<string, { modern: JSX.Element; today: JSX.Element }> = {
   "/training": { modern: <MyTrainingModern />, today: <MyTrainingToday /> },
   "/training/:id": { modern: <TakeTrainingModern />, today: <TakeTrainingToday /> },
+  "/training/new": { modern: <CreateTrainingModern />, today: <CreateTrainingToday /> },
+  "/training/:id/edit": { modern: <CreateTrainingModern />, today: <CreateTrainingToday /> },
 };
 
 const App = () => (

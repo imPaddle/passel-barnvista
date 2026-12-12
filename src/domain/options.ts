@@ -16,8 +16,8 @@ export const COMPLETED_STATUS = "Completed";
 /** Real: the Add work order form offers exactly these two priorities. */
 export const WORK_ORDER_PRIORITIES = ["Emergency", "Deadline"] as const;
 
-// TBC: real option list
-export const WO_TYPES = ["Repair", "Preventive Maintenance", "Inspection"] as const;
+/** Real: read from the live Site Dashboard's "Work Order $ Totals" panel (call recording, 2026-12-11). */
+export const WO_TYPES = ["Maintenance", "Part Orders", "Human Resource", "Corrective Action", "Administration"] as const;
 
 // TBC: real option list
 export const REPAIR_TYPES = [
@@ -62,24 +62,47 @@ export const SITE_TYPES = [
 ] as const;
 
 /**
- * Today-side "User Role". Only "Owner Employee" is named in the current code;
- * the other names are placeholders.
+ * Today-side role names. Real: the four names seen on the live Take Test page
+ * (call recording, 2026-12-11). Whether more exist is still to confirm.
  */
-// TBC: real option list (role names live in the database)
+export const TODAY_ROLE_NAMES = ["Supervisor", "Support", "Manager", "Employee"] as const;
+
+/** Which of today's roles each prototype role is shown as (the mapping is the prototype's own). */
+// TBC: real option list (which real role an HR / training administrator holds)
 export const TODAY_USER_ROLES = {
-  employee: "Owner Employee",
-  manager: "Owner Manager",
-  admin: "Owner Admin",
+  employee: "Employee",
+  manager: "Manager",
+  admin: "Supervisor",
 } as const;
 
-/** Today-side "Activity Function": the job-function grouping. */
-// TBC: real option list
+/**
+ * Today-side "Activity Function": the job-function grouping. The first three
+ * are real (seen on the live Take Test page, 2026-12-11); Passel has others,
+ * and the last two are placeholders until the list is confirmed.
+ */
+// TBC: real option list (the rest of the Activity Functions)
 export const ACTIVITY_FUNCTIONS = [
+  "Corp Admin",
+  "Mill General",
+  "Livestock Driver",
   "Animal Care",
-  "Feed Mill",
   "Maintenance",
-  "Transportation",
-  "Office",
+] as const;
+
+/** Training / document sub-categories (Today's "Sub-Category" dropdowns). */
+// TBC: real option list (sub-categories live in the database)
+export const TRAINING_SUB_CATEGORIES = [
+  "General",
+  "Equipment",
+  "Chemicals",
+  "Emergency",
+  "Security",
+  "Confined Space",
+  "Housekeeping",
+  "Daily Care",
+  "Handling",
+  "Barn Entry",
+  "Transport",
 ] as const;
 
 /** Today-side asset types for "Current Site Readings". */

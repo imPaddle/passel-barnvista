@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, type To } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -46,14 +46,50 @@ export const todayButtonPrimary =
   "inline-flex items-center rounded border border-primary bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
 
 /**
- * The fidelity note every Today screen carries until Passel's screenshots
- * arrive (D7). Rendered by the Today shell under each screen.
+ * The fidelity note under every Today screen (D7), rendered by the Today
+ * shell. `checked` is for the screens seen on the recording of the live
+ * application (call of 2026-12-11): Site Dashboard, Protocol / Training,
+ * Training / Testing and Take Test. Every other screen is still rebuilt from
+ * the code alone and says so.
  */
-export const TodayFootnote = () => (
+export const TodayFootnote = ({ checked = false }: { checked?: boolean }) => (
   <p className="mt-3 text-center text-xs text-muted-foreground">
-    Rebuilt from the current application's screens; layout pending a check against live screenshots.
+    {checked
+      ? "Rebuilt from the current application's screens; labels and layout checked against a recording of the live application (2026-12-11)."
+      : "Rebuilt from the current application's screens; layout pending a check against live screenshots."}
   </p>
 );
+
+/**
+ * The "Select Language" dropdown in the live application's footer: a Google
+ * page-translation widget, which is all the Spanish the current BarnVista
+ * offers. The prototype does not call the translation service; picking a
+ * language explains what happens today.
+ */
+export const TodaySelectLanguage = () => {
+  const [picked, setPicked] = useState("");
+  return (
+    <div className="mt-2 flex flex-col items-center gap-1 text-xs text-muted-foreground">
+      <label className="inline-flex items-center gap-2">
+        <span className="sr-only">Select Language</span>
+        <select value={picked} onChange={(e) => setPicked(e.target.value)} className={cn(todayInput, "h-7 text-xs")}>
+          <option value="">Select Language</option>
+          <option>Spanish</option>
+          <option>French</option>
+          <option>German</option>
+          <option>Portuguese</option>
+        </select>
+        <span>Powered by Google Translate</span>
+      </label>
+      {picked && (
+        <p role="status" className="max-w-xl text-center italic">
+          In BarnVista today this dropdown runs the whole page through Google's machine translation in the browser. There is no Spanish
+          content, no translated screens and no language preference per employee. The prototype does not call the service.
+        </p>
+      )}
+    </div>
+  );
+};
 
 /** Form controls in today's plain style. */
 export const todayInput =

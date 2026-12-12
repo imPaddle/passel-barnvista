@@ -34,7 +34,7 @@ import { contentFor } from "./trainingContent";
  * Bump when the shape of the state or the seed changes: browsers holding an
  * older saved state are reseeded on load (D4).
  */
-export const DEMO_STATE_VERSION = 3;
+export const DEMO_STATE_VERSION = 4;
 
 /** The four demo personas (D11). All invented. */
 export const PERSONA_IDS: Record<PersonaKey, string> = {
@@ -159,10 +159,10 @@ const DEPARTMENT_BY_TYPE: Record<string, string> = {
 
 const ACTIVITY_FUNCTION_BY_DEPARTMENT: Record<string, string> = {
   Production: "Animal Care",
-  "Feed Mill": "Feed Mill",
-  Transportation: "Transportation",
+  "Feed Mill": "Mill General",
+  Transportation: "Livestock Driver",
   Maintenance: "Maintenance",
-  Administration: "Office",
+  Administration: "Corp Admin",
 };
 
 const STAFF_BY_TYPE: Record<string, { count: [min: number, max: number]; titles: string[]; managerTitle: string }> = {

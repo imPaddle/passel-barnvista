@@ -35,7 +35,7 @@ const ms = (id: string, prompt: L10n, choices: ChoiceDef[], explanation?: L10n) 
 const tf = (id: string, prompt: L10n, answer: boolean, explanation?: L10n) =>
   question(id, "trueFalse", prompt, [["True", "Verdadero", answer], ["False", "Falso", !answer]], explanation);
 
-interface ContentDef {
+export interface ContentDef {
   /** One caption line per part of the video, in order. */
   lines: L10n[];
   /** In-video questions: the video pauses after the line with this index (0-based). */
@@ -54,7 +54,7 @@ export interface TrainingContent {
  * time, on the English text so both languages share one timeline) and put each
  * in-video question at the end of its line.
  */
-const build = (def: ContentDef, durationSeconds: number): TrainingContent => {
+export const buildContent = (def: ContentDef, durationSeconds: number): TrainingContent => {
   const weights = def.lines.map((line) => line.en.length + 20);
   const total = weights.reduce((n, w) => n + w, 0);
   const bounds: number[] = [0];
@@ -468,5 +468,5 @@ const DEFS: Record<string, ContentDef> = {
 /** The authored content for a seeded training (empty when there is none yet). */
 export const contentFor = (trainingId: string, durationSeconds: number): TrainingContent => {
   const def = DEFS[trainingId];
-  return def ? build(def, durationSeconds) : { transcripts: { en: [], es: [] }, breakpoints: [], testQuestions: [] };
+  return def ? buildContent(def, durationSeconds) : { transcripts: { en: [], es: [] }, breakpoints: [], testQuestions: [] };
 };

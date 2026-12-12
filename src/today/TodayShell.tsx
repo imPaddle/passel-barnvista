@@ -33,7 +33,8 @@ import {
 } from "@/domain";
 import { useScreenTo } from "@/demo/screenTo";
 import { useViewState } from "@/demo/viewState";
-import { TodayFootnote } from "./TodayUi";
+import { screenForPath } from "@/demo/screens";
+import { TodayFootnote, TodaySelectLanguage } from "./TodayUi";
 
 /** A link target for something that exists today and is outside the prototype. */
 const outside = (item: string) => `/not-in-prototype?item=${encodeURIComponent(item)}`;
@@ -109,6 +110,9 @@ const menuItem = "block w-full px-3 py-1.5 text-left hover:bg-muted focus-visibl
  * and the "Current Site:" bar. English only and light only, like the current
  * application. The vendor credit in the footer is replaced by a plain label.
  */
+/** Screens whose Today side was checked against the recording of the live application (2026-12-11). */
+const CHECKED_PATHS = ["/", "/training", "/training/:id"];
+
 export const TodayShell = ({ children }: { children: ReactNode }) => {
   const state = useDomain();
   const person = useCurrentPerson();
@@ -310,8 +314,9 @@ export const TodayShell = ({ children }: { children: ReactNode }) => {
           <footer className="px-4 pb-6">
             <div className="rounded border border-border bg-card px-4 py-3 text-center text-sm text-muted-foreground">
               Current BarnVista layout
+              <TodaySelectLanguage />
             </div>
-            <TodayFootnote />
+            <TodayFootnote checked={CHECKED_PATHS.includes(screenForPath(location.pathname)?.path ?? "")} />
           </footer>
         </main>
       </div>

@@ -142,6 +142,22 @@ export interface Training {
   status: "draft" | "published";
   createdById: string;
   publishedAt: IsoDate | null;
+  /** New assignments are due this many days after publishing (Create a training). Seeded trainings carry none. */
+  dueInDays?: number;
+  /** Review state kept while a training is being built (Create a training). Dropped on publish. */
+  builder?: TrainingBuilderState;
+}
+
+/**
+ * What the builder is still holding for the uploader to review: the suggested
+ * in-video question points and end-test questions that have been neither
+ * accepted nor dismissed. All of it is staged content, labelled Simulated.
+ */
+export interface TrainingBuilderState {
+  suggestions: Breakpoint[];
+  testSuggestions: Question[];
+  /** True while the title, description and category are still the suggested ones. */
+  detailsSuggested: boolean;
 }
 
 export type AssignmentReason = "onboarding" | "expiration" | "autoSpread" | "transfer" | "manual";

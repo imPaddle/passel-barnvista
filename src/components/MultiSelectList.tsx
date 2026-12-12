@@ -32,6 +32,9 @@ export const MultiSelectList = ({
   emptyLabel = "Nothing to choose from.",
   maxHeightClass = "max-h-44",
   showSelectAll = true,
+  countLabel,
+  selectAllLabel = "Select all",
+  clearAllLabel = "Clear all",
   className,
 }: {
   options: MultiSelectOption[];
@@ -45,6 +48,10 @@ export const MultiSelectList = ({
   maxHeightClass?: string;
   /** Show the select-all / clear-all shortcut (off for small fixed sets). */
   showSelectAll?: boolean;
+  /** Replaces the built-in English count line ("3 of 8 retailers selected"), for translated screens. */
+  countLabel?: (selected: number, total: number) => string;
+  selectAllLabel?: string;
+  clearAllLabel?: string;
   className?: string;
 }) => {
   const [query, setQuery] = useState("");
@@ -73,8 +80,14 @@ export const MultiSelectList = ({
         )}
       >
         <span className="text-muted-foreground">
-          {selected.length} of {options.length} {itemNoun}
-          {options.length === 1 ? "" : "s"} selected
+          {countLabel ? (
+            countLabel(selected.length, options.length)
+          ) : (
+            <>
+              {selected.length} of {options.length} {itemNoun}
+              {options.length === 1 ? "" : "s"} selected
+            </>
+          )}
         </span>
         {showSelectAll && (
           <button
@@ -82,7 +95,7 @@ export const MultiSelectList = ({
             onClick={() => onChange(allSelected ? [] : options.map((o) => o.id))}
             className="rounded font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
           >
-            {allSelected ? "Clear all" : "Select all"}
+            {allSelected ? clearAllLabel : selectAllLabel}
           </button>
         )}
       </div>

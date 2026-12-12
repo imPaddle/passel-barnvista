@@ -2,7 +2,7 @@
 
 This is a **clickable prototype of a modernized BarnVista for Passel Farms**,
 built on the prototype-starter shell. It is a scoping prototype for a client
-demo (2026-12-16), not the product: no real backend, sign-in, integrations or
+demo (2026-12-15, 4:30 pm Eastern), not the product: no real backend, sign-in, integrations or
 data. These instructions set the handling rules, the quality bar and the reuse
 contract; keep them current as the prototype grows.
 
@@ -105,6 +105,17 @@ to `h1`-`h4` globally).
   functions, so an attempt or a "Mark As Read" on one side shows on the other.
   `todayActivityAlerts()` is the Today reading of the same records and is what
   the bell counts.
+- **Creating a training: `src/domain/trainingBuilder.ts`** (pure functions behind
+  the one-screen builder, `/training/new` and `/training/:id/edit`). A training
+  being built is a `Training` with `status: "draft"` (saved as you go; the
+  builder resumes the person's open draft) and a `builder` field holding the
+  suggestions not yet reviewed. `withUploadedVideo()` stages the transcript,
+  suggested question points and suggested test questions (one sample, labelled
+  Simulated); `publishTraining()` publishes and creates one assignment per member
+  of the chosen groups. Lists of trainings must skip drafts
+  (`status === "published"`). The Today side of the same routes is the five-page
+  walk in `CreateTraining.today.tsx`, whose field count is computed from the
+  field definitions it renders.
 - **Links keep the switches.** Never write `<Link to="/training">` in a screen:
   use `const to = useScreenTo()` and `to("/training")` (`src/demo/screenTo.ts`),
   including for `navigate(to(...))`. Read the switches with `useViewState()`.
@@ -277,7 +288,8 @@ a registered reusable component - don't hand-roll a one-off inline.** In order:
   message + optional action). For an empty *table*, use `DataTable`'s `empty`.
 - **`MultiSelectList`** - the bordered, scrollable checkbox list for picking
   several options at once (controlled via `selected` + `onChange`, optional
-  `searchable` + select-all/clear-all).
+  `searchable` + select-all/clear-all). On a translated screen pass
+  `countLabel`, `selectAllLabel` and `clearAllLabel` (its built-in text is English).
 - **`DatePicker`** - the general free-date / date-of-birth picker (Popover +
   Calendar). **`InfoTooltip`** - the inline help tooltip. **`MermaidBlock`** -
   render a Mermaid diagram from a string.
@@ -306,6 +318,11 @@ a registered reusable component - don't hand-roll a one-off inline.** In order:
 - **`QuestionCard`** (`components/training/`) - one training question (multiple
   choice, true / false, multi-select) as large choice buttons; controlled via
   `value` + `onChange`, with per-choice `marks` for right / wrong.
+- **`QuestionEditor`** (`components/training/`) - the editor for one training
+  question (type, prompt, answers with the correct ones marked, optional
+  wrong-answer explanation), one language at a time with an English / Español
+  switch; edits a local copy and returns a tidied question on Save. Used by
+  Create a training for in-video questions and the end test.
 - **`TodayPopup`** / **`TodayStepStrip`** (`today/TodayUi.tsx`) - Today side only:
   a pop-up drawn inside the Today theme, and the D12 step strip ("Step 2 of 3: ...",
   Back / Next) for a walk through several of today's screens. Steps are driven by

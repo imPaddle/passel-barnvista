@@ -138,6 +138,10 @@ const TakeTest = ({ trainingId }: { trainingId: string }) => {
     <div className="min-w-[900px]">
       {strip}
       <TodayCard title={todayTitle(training)} icon={<GraduationCap className="h-5 w-5" aria-hidden />}>
+        {/* The line the live Take Test page carries under its title: who the test is aimed at. */}
+        <p className="mb-2 text-xs text-muted-foreground">
+          Role {person.userRole} &nbsp; AF {person.activityFunction} &nbsp; Site Types: All
+        </p>
         <p className="mb-3 text-sm">{training.description.en}</p>
 
         {failedSubmit && missing.length > 0 && (

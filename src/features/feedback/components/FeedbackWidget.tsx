@@ -38,7 +38,7 @@ export const FeedbackWidget = () => {
     <>
       <div
         data-pin-ignore
-        className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2"
+        className="fixed bottom-20 right-4 z-50 flex flex-col items-end gap-2 lg:bottom-6 lg:right-6"
       >
         {menuOpen && (
           <div className="flex flex-col gap-2 mb-1">

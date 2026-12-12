@@ -54,11 +54,10 @@ const STATUS: Record<typeof mode, { tone: StatusTone; title: string; body: strin
 };
 
 /**
- * The areas the prototype covers, in build order (plan/build-spec.md). Each is
- * shown as "Being built" until its build chat lands the screens and sets
- * `built: true`. `to` opens the route (a placeholder until then).
+ * The areas the prototype covers, in build order (plan/build-spec.md). Every
+ * area is built; `to` opens its route.
  */
-const AREAS: { icon: LucideIcon; title: string; body: string; chat: string; to?: string; built?: boolean }[] = [
+const AREAS: { icon: LucideIcon; title: string; body: string; chat: string; to?: string }[] = [
   {
     icon: GraduationCap,
     title: "My training",
@@ -146,7 +145,7 @@ const Home = () => {
           <TabsContent value="demo" className="mt-6">
             <SectionHeader>What this prototype covers</SectionHeader>
             <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {AREAS.map(({ icon: Icon, title, body, chat, to, built }, i) => {
+              {AREAS.map(({ icon: Icon, title, body, chat, to }, i) => {
                 const inner = (
                   <span className="flex h-full flex-col gap-3">
                     <span className="flex items-start justify-between gap-2">
@@ -154,7 +153,6 @@ const Home = () => {
                         <Icon className="h-5 w-5" />
                       </span>
                       <span className="flex items-center gap-2">
-                        {!built && <StatusBadge tone="muted" label="Being built" />}
                         {to && (
                           <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
                         )}

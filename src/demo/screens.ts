@@ -177,6 +177,8 @@ export interface NavEntry {
   to: string;
   labelKey: string;
   icon: "home" | "training" | "sops" | "team" | "inPerson" | "workOrders" | "people" | "schedule" | "create" | "alerts" | "dashboards" | "publish";
+  /** Sidebar section: the person's own work, their team, or set-up (admin and builder screens). */
+  group: "me" | "team" | "setup";
   /** Paths that light this entry up. */
   match: (pathname: string, search: URLSearchParams) => boolean;
 }
@@ -184,19 +186,29 @@ export interface NavEntry {
 const at = (path: string) => (pathname: string) => pathname === path || pathname.startsWith(`${path}/`);
 
 const NAV: (NavEntry & { roles: Role[]; publisherOnly?: boolean })[] = [
-  { key: "home", to: "/", labelKey: "nav.home", icon: "home", roles: ALL, match: (p, s) => p === "/" && s.get("tab") !== "team" },
-  { key: "training", to: "/training", labelKey: "nav.myTraining", icon: "training", roles: ALL, match: (p) => at("/training")(p) && !p.startsWith("/training/new") && !p.endsWith("/edit") },
-  { key: "sops", to: "/sops", labelKey: "nav.sops", icon: "sops", roles: ALL, match: (p, s) => at("/sops")(p) && s.get("action") !== "publish" },
-  { key: "publish", to: "/sops?action=publish", labelKey: "nav.publishSop", icon: "publish", roles: ALL, publisherOnly: true, match: (p, s) => p === "/sops" && s.get("action") === "publish" },
-  { key: "team", to: "/?tab=team", labelKey: "nav.myTeam", icon: "team", roles: ["manager"], match: (p, s) => p === "/" && s.get("tab") === "team" },
-  { key: "inPerson", to: "/in-person", labelKey: "nav.inPerson", icon: "inPerson", roles: MANAGERS, match: at("/in-person") },
-  { key: "workOrders", to: "/work-orders", labelKey: "nav.workOrders", icon: "workOrders", roles: MANAGERS, match: at("/work-orders") },
-  { key: "people", to: "/people", labelKey: "nav.people", icon: "people", roles: ADMINS, match: at("/people") },
-  { key: "schedule", to: "/schedule", labelKey: "nav.schedule", icon: "schedule", roles: ADMINS, match: at("/schedule") },
-  { key: "create", to: "/training/new", labelKey: "nav.createTraining", icon: "create", roles: MANAGERS, match: (p) => p.startsWith("/training/new") || (p.startsWith("/training/") && p.endsWith("/edit")) },
-  { key: "alerts", to: "/alerts", labelKey: "nav.alerts", icon: "alerts", roles: ADMINS, match: at("/alerts") },
-  { key: "dashboards", to: "/dashboards", labelKey: "nav.dashboards", icon: "dashboards", roles: MANAGERS, match: at("/dashboards") },
+  { key: "home", group: "me", to: "/", labelKey: "nav.home", icon: "home", roles: ALL, match: (p, s) => p === "/" && s.get("tab") !== "team" },
+  { key: "training", group: "me", to: "/training", labelKey: "nav.myTraining", icon: "training", roles: ALL, match: (p) => at("/training")(p) && !p.startsWith("/training/new") && !p.endsWith("/edit") },
+  { key: "sops", group: "me", to: "/sops", labelKey: "nav.sops", icon: "sops", roles: ALL, match: (p, s) => at("/sops")(p) && s.get("action") !== "publish" },
+  { key: "publish", group: "me", to: "/sops?action=publish", labelKey: "nav.publishSop", icon: "publish", roles: ALL, publisherOnly: true, match: (p, s) => p === "/sops" && s.get("action") === "publish" },
+  { key: "team", group: "team", to: "/?tab=team", labelKey: "nav.myTeam", icon: "team", roles: ["manager"], match: (p, s) => p === "/" && s.get("tab") === "team" },
+  { key: "dashboards", group: "team", to: "/dashboards", labelKey: "nav.dashboards", icon: "dashboards", roles: MANAGERS, match: at("/dashboards") },
+  { key: "workOrders", group: "team", to: "/work-orders", labelKey: "nav.workOrders", icon: "workOrders", roles: MANAGERS, match: at("/work-orders") },
+  { key: "inPerson", group: "team", to: "/in-person", labelKey: "nav.inPerson", icon: "inPerson", roles: MANAGERS, match: at("/in-person") },
+  { key: "create", group: "setup", to: "/training/new", labelKey: "nav.createTraining", icon: "create", roles: MANAGERS, match: (p) => p.startsWith("/training/new") || (p.startsWith("/training/") && p.endsWith("/edit")) },
+  { key: "schedule", group: "setup", to: "/schedule", labelKey: "nav.schedule", icon: "schedule", roles: ADMINS, match: at("/schedule") },
+  { key: "people", group: "setup", to: "/people", labelKey: "nav.people", icon: "people", roles: ADMINS, match: at("/people") },
+  { key: "alerts", group: "setup", to: "/alerts", labelKey: "nav.alerts", icon: "alerts", roles: ADMINS, match: at("/alerts") },
 ];
+
+/** The sidebar sections, in order. The first has no heading. */
+export const NAV_GROUPS: { key: NavEntry["group"]; labelKey: string | null }[] = [
+  { key: "me", labelKey: null },
+  { key: "team", labelKey: "nav.group.team" },
+  { key: "setup", labelKey: "nav.group.setup" },
+];
+
+/** Which entries get a place on the phone tab bar first; the rest sit under More. */
+export const PHONE_TAB_ORDER: string[] = ["home", "training", "workOrders", "dashboards", "sops", "publish"];
 
 /**
  * Role-based navigation (spec 4.0): employee has Home, My training, SOPs;

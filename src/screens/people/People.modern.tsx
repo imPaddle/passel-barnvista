@@ -36,7 +36,7 @@ import {
 } from "@/domain";
 import { useScreenTo } from "@/demo/screenTo";
 import { departmentLabel, formatDate, groupValueLabel, jobTitleLabel, useT, type StringKey } from "@/i18n";
-import { SimulatedBadge } from "@/screens/training/BuilderParts";
+import { ProtoLabel } from "@/components/ProtoLabel";
 import { cn } from "@/lib/utils";
 import { AddPersonDialog, PersonBadges, PersonPage } from "./PersonPage";
 
@@ -205,7 +205,7 @@ const ImportCard = ({ onOpen, onHistory }: { onOpen: (id: string) => void; onHis
       <div className="flex flex-wrap items-center gap-2">
         <FileDown className="h-4 w-4 text-brand" aria-hidden />
         <p className="font-medium text-foreground">{t("company.importTitle")}</p>
-        <SimulatedBadge />
+        <ProtoLabel kind="newService" />
         {run?.sample && <StatusBadge tone="info" label={t("pp.import.sample.badge")} />}
       </div>
       {run ? (
@@ -218,10 +218,10 @@ const ImportCard = ({ onOpen, onHistory }: { onOpen: (id: string) => void; onHis
         <p className="mt-1 text-sm text-muted-foreground">{t("company.noImport")}</p>
       )}
       <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3 sm:flex-row sm:items-center">
-        <p className="min-w-0 flex-1 text-xs text-muted-foreground">{t(done ? "pp.import.sample.done" : "pp.import.sample.help")}</p>
+        <p className="min-w-0 flex-1 text-xs text-muted-foreground">{done ? t("pp.import.sample.done") : ""}</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={onHistory}>{t("pp.import.history")}</Button>
-          <Button size="sm" onClick={runSample} disabled={done} data-testid="pp-import-sample">{t("pp.import.sample")}</Button>
+          <Button variant="outline" size="sm" onClick={runSample} disabled={done} data-testid="pp-import-sample">{t("pp.import.sample")}</Button>
         </div>
       </div>
     </Card>
@@ -234,7 +234,6 @@ const Imports = ({ onOpen }: { onOpen: (id: string) => void }) => {
   const runs = useMemo(() => [...state.importRuns].sort((a, b) => b.date.localeCompare(a.date)), [state.importRuns]);
   return (
     <div data-testid="pp-imports">
-      <p className="mb-3 max-w-3xl text-sm text-muted-foreground">{t("pp.imports.intro")}</p>
       <ul className="space-y-3">
         {runs.map((run) => (
           <li key={run.id}>
@@ -400,7 +399,6 @@ const Groups = () => {
   const rows = useMemo(() => groupSummaries(state, field), [state, field]);
   return (
     <div data-testid="pp-groups" data-field={field}>
-      <p className="mb-3 max-w-3xl text-sm text-muted-foreground">{t("pp.groups.intro")}</p>
       <SegmentedSwitch<GroupField>
         size="md"
         ariaLabel={t("sc.group.by")}

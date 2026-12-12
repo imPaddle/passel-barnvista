@@ -172,14 +172,18 @@ export const PersonPage = ({ person, onBack, onOpen }: { person: Person; onBack:
   const closedLabel = (a: Assignment) =>
     t(a.closedReason === "terminated" ? "pp.closed.terminated" : a.closedReason === "transferred" ? "pp.closed.transferred" : a.closedReason === "rehired" ? "pp.closed.rehired" : "pp.closed.earlier");
 
+  // The request: no roster changes typed into BarnVista for people in the Paylocity
+  // file. Transfer, Deactivate and Rehire are offered only for people added by hand.
+  const byHand = person.source === "manual";
+
   return (
-    <div data-testid="pp-person" data-person={person.id} data-status={person.status}>
+    <div data-testid="pp-person" data-person={person.id} data-status={person.status} data-source={person.source}>
       <BackLink onClick={onBack}>{t("pp.back")}</BackLink>
       <PageHeader
         title={fullName(person)}
         subtitle={`${jobTitleLabel(person.jobTitle, lang)} · ${site?.name ?? ""}`}
         actions={
-          <div className="flex flex-wrap gap-2">
+          byHand && <div className="flex flex-wrap gap-2">
             {active ? (
               <>
                 <Button variant="outline" onClick={() => setDialog("transfer")} data-testid="pp-transfer">
@@ -306,7 +310,6 @@ export const PersonPage = ({ person, onBack, onOpen }: { person: Person; onBack:
           {training.history.length > 0 && (
             <Card className="p-4" data-testid="pp-kept" data-count={training.history.length}>
               <p className="font-medium text-foreground">{t("pp.section.kept")}</p>
-              <p className="mb-2 text-xs text-muted-foreground">{t("pp.kept.help")}</p>
               <ul className="divide-y divide-border">
                 {training.history.map(({ assignment: a, training: tr }) => (
                   <li key={a.id} className="flex flex-col gap-1 py-2 sm:flex-row sm:items-center sm:gap-3" data-testid="pp-kept-row" data-closed={a.closedReason ?? ""}>
@@ -360,7 +363,6 @@ export const PersonPage = ({ person, onBack, onOpen }: { person: Person; onBack:
         <ul className="list-disc space-y-1 pl-5 text-sm text-foreground" data-testid="pp-terminate-summary">
           <li>{t("pp.terminate.kept", { n: kept })}</li>
           <li>{t("pp.terminate.closed", { n: open })}</li>
-          <li>{t("pp.terminate.sees")}</li>
         </ul>
       </ConfirmDialog>
       <ConfirmDialog
@@ -428,7 +430,6 @@ const TransferDialog = ({ person, open, onClose }: { person: Person; open: boole
               {preview.picksUp.length + preview.closes.length === 0 && <p className="text-sm text-muted-foreground">{t("pp.transfer.sameTraining")}</p>}
             </>
           )}
-          <p className="text-xs text-muted-foreground">{t("pp.transfer.question")}</p>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t("wo.cancel")}</Button>

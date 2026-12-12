@@ -80,11 +80,6 @@ export const BuilderSection = ({
   </Card>
 );
 
-export const SimulatedBadge = () => {
-  const { t } = useT();
-  return <StatusBadge tone="ai" label={<span className="inline-flex items-center gap-1"><Sparkles className="h-3 w-3" aria-hidden />{t("common.simulated")}</span>} />;
-};
-
 /** A question as the uploader reviews it: the prompt, its choices with the right ones ticked, and the explanation. */
 export const QuestionSummary = ({ question, lang }: { question: Question; lang: Lang }) => {
   const { t } = useT();
@@ -272,9 +267,7 @@ export const EndTestSection = ({ draft, lang, update }: { draft: Training; lang:
         <Label htmlFor="ct-test-on" className="text-sm font-medium">{t("ct.test.toggle")}</Label>
       </div>
 
-      {!test ? (
-        <p className="text-sm text-muted-foreground">{t("ct.test.off")}</p>
-      ) : (
+      {test && (
         <>
           <div className="flex flex-wrap items-center gap-3">
             <Label htmlFor="ct-passing" className="text-sm">{t("ct.test.passing")}</Label>
@@ -352,7 +345,6 @@ export const EndTestSection = ({ draft, lang, update }: { draft: Training; lang:
               </Button>
             </div>
           )}
-          {suggestions.length > 0 && <p className="text-xs text-muted-foreground">{t("ct.test.suggestedNote")}</p>}
         </>
       )}
     </div>

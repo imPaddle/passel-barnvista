@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { CheckCircle2, FileCheck2, FileUp, HelpCircle, Lock, PenLine, SearchX } from "lucide-react";
+import { CheckCircle2, FileCheck2, FileUp, Lock, PenLine, SearchX } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { EmptyState } from "@/components/EmptyState";
 import { Field } from "@/components/Field";
@@ -46,7 +46,7 @@ import {
 import { useScreenTo } from "@/demo/screenTo";
 import { departmentLabel, formatDate, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { SimulatedBadge } from "@/screens/training/BuilderParts";
+import { ProtoLabel } from "@/components/ProtoLabel";
 import { KindBadge } from "./SopParts";
 import { useSopLabels } from "./labels";
 
@@ -176,7 +176,6 @@ const Library = () => {
       </div>
       <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span className="tabular-nums" aria-live="polite" data-testid="sop-count" data-count={rows.length}>{rows.length === 1 ? t("sop.count.one") : t("sop.count", { n: rows.length })}</span>
-        {seesSignOffs && <span>{viewer.role === "manager" && !viewer.sopPublisher ? t("sop.scope.manager") : t("sop.scope.all")}</span>}
         {filtered && (
           <button type="button" onClick={() => { setKind("all"); setCategory(ALL); setQuery(""); }} className="text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40">
             {t("sop.clear")}
@@ -405,9 +404,8 @@ const PublishUpdate = () => {
           <Card className="space-y-2 p-4">
             <div className="flex flex-wrap items-center gap-2">
               <p className="font-medium text-foreground">{t("sop.pub.section.file")}</p>
-              <SimulatedBadge />
+              <ProtoLabel kind="newService" />
             </div>
-            <p className="text-xs text-muted-foreground">{t("sop.pub.file.help")}</p>
             <SegmentedSwitch<SopFileType>
               ariaLabel={t("sop.pub.file.type")}
               size="sm"
@@ -420,7 +418,7 @@ const PublishUpdate = () => {
 
           <Card className="space-y-2 p-4">
             <p className="font-medium text-foreground">{t("sop.pub.section.changed")}</p>
-            <Field label={t("sop.pub.changed.label")} htmlFor="sop-pub-summary" help={t("sop.pub.changed.help")} error={tried && problems.summary ? t("sop.pub.error.summary") : undefined}>
+            <Field label={t("sop.pub.changed.label")} htmlFor="sop-pub-summary" error={tried && problems.summary ? t("sop.pub.error.summary") : undefined}>
               <Textarea id="sop-pub-summary" rows={3} value={summary} onChange={(e) => setSummary(e.target.value)} placeholder={t("sop.pub.changed.placeholder")} data-testid="sop-pub-summary" />
             </Field>
           </Card>
@@ -467,14 +465,10 @@ const PublishUpdate = () => {
               {affected.length > 0 && (
                 <li className="flex flex-wrap items-center gap-2">
                   <span>{t("sop.pub.effect.notice")}</span>
-                  <SimulatedBadge />
+                  <ProtoLabel kind="simulated" />
                 </li>
               )}
             </ul>
-            <p className="flex items-start gap-2 text-xs text-muted-foreground">
-              <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden />
-              <span>{t("sop.pub.effect.question")}</span>
-            </p>
           </Card>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

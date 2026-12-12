@@ -4,6 +4,7 @@ import { AlertTriangle, BellRing, Contact, HelpCircle, MailX } from "lucide-reac
 import { EmailPreview, PushPreview, TextPreview } from "@/components/alerts/MessagePreviews";
 import { DataTable, type DataColumn } from "@/components/DataTable";
 import { FilterPill } from "@/components/FilterPill";
+import { ProtoLabel } from "@/components/ProtoLabel";
 import { PageHeader } from "@/components/PageHeader";
 import { SectionHeader } from "@/components/SectionHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
@@ -89,11 +90,10 @@ const Preview = ({ event, workOrderId, onPick }: { event: AlertEvent; workOrderI
   const modern = modernMessage(state, sample, lang);
   const today = todayMessage(state, sample);
   const recipient = sample.recipient ? fullName(sample.recipient) : t("al.unassigned");
-  const simulated = <StatusBadge tone="muted" label={t("common.simulated")} />;
+  const simulated = <ProtoLabel kind="simulated" />;
   const now = new Date();
   const clock = new Intl.DateTimeFormat(lang === "es" ? "es-US" : "en-US", { hour: "numeric", minute: "2-digit" }).format(now);
   const longDate = new Intl.DateTimeFormat(lang === "es" ? "es-US" : "en-US", { weekday: "long", month: "long", day: "numeric" }).format(now);
-  const segments = Math.ceil(modern.text.length / 160);
 
   return (
     <div data-testid="alert-preview" data-event={event}>
@@ -104,9 +104,6 @@ const Preview = ({ event, workOrderId, onPick }: { event: AlertEvent; workOrderI
           </FilterPill>
         ))}
       </div>
-      <p className="mb-4 max-w-3xl text-sm text-muted-foreground" data-testid="alert-about">
-        {t("al.about", { who: recipient })}
-      </p>
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Today's message for the same event */}
@@ -166,15 +163,14 @@ const Preview = ({ event, workOrderId, onPick }: { event: AlertEvent; workOrderI
             <TextPreview
               testId="alert-text"
               label={t("al.channel.text")}
-              badge={simulated}
+              badge={<ProtoLabel kind="newService" />}
               sender="BarnVista"
               text={modern.text}
-              lengthNote={segments === 1 ? t("al.text.length.one", { n: modern.text.length }) : t("al.text.length.many", { n: modern.text.length, segments })}
             />
             <PushPreview
               testId="alert-push"
               label={t("al.channel.push")}
-              badge={simulated}
+              badge={<ProtoLabel kind="decision" />}
               clock={clock}
               date={longDate}
               appName="BarnVista"
@@ -183,7 +179,7 @@ const Preview = ({ event, workOrderId, onPick }: { event: AlertEvent; workOrderI
               body={modern.pushBody}
             />
           </div>
-          <p className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
+          <p className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground" data-testid="alert-push-note">
             <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             {t("al.modern.note")}
           </p>
@@ -259,12 +255,11 @@ const Directory = () => {
 
   return (
     <div data-testid="directory">
-      <p className="mb-4 max-w-3xl text-sm text-muted-foreground">{t("al.dir.intro")}</p>
       <Card className="mb-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
         <label htmlFor="aging-days" className="min-w-0 flex-1 text-sm text-foreground">
           <span className="flex flex-wrap items-center gap-2 font-medium">
             {t("al.dir.aging.label")}
-            <StatusBadge tone="warning" label={t("wo.placeholder")} />
+            <ProtoLabel kind="decision" />
           </span>
           <span className="mt-0.5 block text-muted-foreground" data-testid="aging-count">{t("al.dir.aging.help", { n: aging })}</span>
         </label>

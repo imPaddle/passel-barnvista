@@ -5,6 +5,7 @@ import { AlertTriangle, CalendarDays, CheckCircle2, GraduationCap, Pencil, Refre
 import { DataTable, type DataColumn } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
 import { MeterBar } from "@/components/MeterBar";
+import { ProtoLabel } from "@/components/ProtoLabel";
 import { PageHeader } from "@/components/PageHeader";
 import { PersonPicker } from "@/components/PersonPicker";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
@@ -159,7 +160,10 @@ const CalendarTab = ({ params, go }: { params: URLSearchParams; go: (patch: Reco
         </div>
         <div className="min-w-0">{scope === "person" ? <PersonControl params={params} go={go} /> : <GroupControl params={params} go={go} />}</div>
         <div>
-          <p className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("sc.cadence")}</p>
+          <p className="mb-1 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            {t("sc.cadence")}
+            <ProtoLabel kind="newService" className="normal-case tracking-normal" />
+          </p>
           <SegmentedSwitch
             size="md"
             ariaLabel={t("sc.cadence")}
@@ -186,8 +190,7 @@ const CalendarTab = ({ params, go }: { params: URLSearchParams; go: (patch: Reco
             <span>
               {moves.length === 0
                 ? t(cadence === "month" ? "sc.pending.none.month" : "sc.pending.none.quarter")
-                : t(cadence === "month" ? "sc.pending.month" : "sc.pending.quarter", { n: moves.length, people: movedPeople })}{" "}
-              {t("sc.pending.note")}
+                : t(cadence === "month" ? "sc.pending.month" : "sc.pending.quarter", { n: moves.length, people: movedPeople })}
             </span>
           </p>
           <Button onClick={apply} className="shrink-0" data-testid="sc-apply">
@@ -198,7 +201,6 @@ const CalendarTab = ({ params, go }: { params: URLSearchParams; go: (patch: Reco
 
       {scope === "person" ? <PersonCalendar params={params} cadence={cadence} /> : <GroupCalendar params={params} cadence={cadence} />}
 
-      <p className="mt-4 max-w-3xl text-xs text-muted-foreground">{t("sc.note.projection")}</p>
     </div>
   );
 };
@@ -577,7 +579,6 @@ const RulesTab = () => {
         <Card className="p-4">
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("sc.rules.spread.title")}</p>
           <p className="mt-2 text-sm text-foreground" data-testid="sc-rules-cadence">{t(state.settings.spreadCadence === "month" ? "sc.rules.spread.month" : "sc.rules.spread.quarter")}</p>
-          <p className="mt-2 text-xs text-muted-foreground">{t("sc.rules.spread.help")}</p>
         </Card>
       </div>
 
@@ -599,7 +600,6 @@ const RulesTab = () => {
           </li>
         ))}
       </ul>
-      <p className="mt-3 max-w-3xl text-xs text-muted-foreground">{t("sc.rules.note")}</p>
     </div>
   );
 };
@@ -619,7 +619,6 @@ const OnboardingTab = () => {
 
   return (
     <div data-testid="sc-onboarding">
-      <p className="mb-3 max-w-3xl text-sm text-muted-foreground">{t("sc.onb.intro", { n: days })}</p>
       <ul className="grid gap-2 md:grid-cols-2">
         {rows.map((row) => {
           const percent = row.assigned ? Math.round((row.completed / row.assigned) * 100) : 0;

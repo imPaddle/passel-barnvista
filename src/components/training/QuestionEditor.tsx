@@ -165,7 +165,7 @@ export const QuestionEditor = ({
       </fieldset>
 
       {withExplanation && (
-        <Field label={t("qe.explanation")} htmlFor={`${uid}-why`} help={t("qe.explanation.help")}>
+        <Field label={t("qe.explanation")} htmlFor={`${uid}-why`}>
           <Textarea
             id={`${uid}-why`}
             rows={2}

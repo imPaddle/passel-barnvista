@@ -3,7 +3,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { type Sop, type SopVersion } from "@/domain";
 import { useT } from "@/i18n";
 import { useSopLabels } from "./labels";
-import { SimulatedBadge } from "@/screens/training/BuilderParts";
+import { ProtoLabel } from "@/components/ProtoLabel";
 
 export const KindBadge = ({ kind }: { kind: Sop["kind"] }) => {
   const labels = useSopLabels();
@@ -24,12 +24,11 @@ export const DocumentPreview = ({ sop, version, testId }: { sop: Sop; version: S
       <div className="flex flex-wrap items-center gap-2">
         <FileText className="h-4 w-4 shrink-0 text-brand" aria-hidden />
         <p className="min-w-0 flex-1 text-sm font-medium text-foreground">{t("sop.preview.title", { title: sop.title, n: version.number })}</p>
-        <SimulatedBadge />
+        <ProtoLabel kind="newService" />
       </div>
       <p className="mt-1 break-all text-xs text-muted-foreground">
         {t("sop.preview.file", { name: fileName })} · {labels.file(version.fileType)}
       </p>
-      {version.fileType !== "pdf" && <p className="text-xs text-muted-foreground">{t("sop.preview.pdf")}</p>}
       <div className="mt-3 space-y-2 rounded-md border border-dashed border-border bg-card p-3" aria-hidden>
         <div className="h-2.5 w-2/3 rounded bg-muted" />
         <div className="h-2 w-full rounded bg-muted/70" />

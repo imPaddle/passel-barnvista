@@ -17,8 +17,6 @@ import { HomeToday } from "./screens/home/Home.today";
 import { SignInModern } from "./screens/signin/SignIn.modern";
 import { SignInToday } from "./screens/signin/SignIn.today";
 import {
-  BeingBuiltModern,
-  BeingBuiltToday,
   NotInPrototypeModern,
   NotInPrototypeToday,
 } from "./screens/placeholder/BeingBuilt";
@@ -55,7 +53,7 @@ const queryClient = new QueryClient();
 
 /**
  * Screens that are built, by route path (src/demo/screens.ts). A build chat
- * adds its pair here; every other screen route shows "Being built".
+ * adds its pair here. Every screen route is built.
  */
 const BUILT: Record<string, { modern: JSX.Element; today: JSX.Element }> = {
   "/training": { modern: <MyTrainingModern />, today: <MyTrainingToday /> },
@@ -111,16 +109,15 @@ const App = () => (
                     element={<Screen modern={<NotInPrototypeModern />} today={<NotInPrototypeToday />} />}
                   />
                   {/* Every other screen route, from src/demo/screens.ts: the
-                      built pair from BUILT above, or "Being built" in both
-                      views until its build chat adds it there. */}
+                      built pair from BUILT above. */}
                   {SCREENS.filter((s) => s.path !== "/").map((s) => (
                     <Route
                       key={s.path}
                       path={s.path}
                       element={
                         <Screen
-                          modern={BUILT[s.path]?.modern ?? <BeingBuiltModern />}
-                          today={BUILT[s.path]?.today ?? <BeingBuiltToday />}
+                          modern={BUILT[s.path]?.modern ?? <NotFound />}
+                          today={BUILT[s.path]?.today ?? <NotFound />}
                         />
                       }
                     />

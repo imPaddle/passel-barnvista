@@ -213,7 +213,6 @@ const SignOffCard = ({ sop, viewer }: { sop: Sop; viewer: Person }) => {
         <CheckCircle2 className="mr-1.5 h-4 w-4" aria-hidden />
         {t("sop.sign.button", { n: version.number })}
       </Button>
-      <p className="text-xs text-muted-foreground">{t("sop.sign.note", { n: version.number })}</p>
     </Card>
   );
 };
@@ -265,7 +264,6 @@ const VersionHistory = ({ sop }: { sop: Sop }) => {
         <History className="h-4 w-4 text-brand" aria-hidden />
         {t("sop.history.title")}
       </p>
-      <p className="mb-2 text-xs text-muted-foreground">{t("sop.history.note")}</p>
       <ol className="divide-y divide-border">
         {[...sop.versions].reverse().map((version: SopVersion) => {
           const publisher = personById(state, version.publisherId);

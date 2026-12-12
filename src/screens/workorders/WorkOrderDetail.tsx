@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { Bell, CheckCircle2, CornerUpLeft, HelpCircle, Play, Route, RotateCcw, ThumbsUp } from "lucide-react";
+import { Bell, CheckCircle2, HelpCircle, Play, Route, RotateCcw, ThumbsUp } from "lucide-react";
 import { ReadOnlyField } from "@/components/Field";
 import { SectionHeader } from "@/components/SectionHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
-import { StatusBadge } from "@/components/StatusBadge";
+import { ProtoLabel } from "@/components/ProtoLabel";
 import { StepTracker, type TrackerItem } from "@/components/StepTracker";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import {
   COMPLETED_STATUS,
   alertsForWorkOrder,
@@ -24,9 +23,7 @@ import {
   isSentBack,
   maintenancePeople,
   personById,
-  resubmitWorkOrder,
   restoreWorkOrder,
-  sendBackWorkOrder,
   setWorkOrderPriority,
   setWorkOrderStatus,
   siteById,
@@ -53,12 +50,8 @@ export const WorkOrderDetail = ({ workOrder: wo, onClose, onOpenDay }: { workOrd
   const { t, lang } = useT();
   const to = useScreenTo();
 
-  const [sendingBack, setSendingBack] = useState(false);
-  const [note, setNote] = useState("");
   const [assignTo, setAssignTo] = useState("");
   useEffect(() => {
-    setSendingBack(false);
-    setNote("");
     setAssignTo("");
   }, [wo?.id]);
 
@@ -103,19 +96,6 @@ export const WorkOrderDetail = ({ workOrder: wo, onClose, onOpenDay }: { workOrd
     updateDomain((s) => approveWorkOrder(s, wo.id, viewer, assignee || null));
     toast.success(t("wo.approved.toast", { who: who(assignee) ?? "" }));
   };
-  const sendBack = () => {
-    if (note.trim().length < 3) return;
-    updateDomain((s) => sendBackWorkOrder(s, wo.id, viewer, note.trim()));
-    setSendingBack(false);
-    setNote("");
-    toast(t("wo.sentBack.toast", { who: who(wo.requestedById) ?? "" }));
-  };
-  const resubmit = () => {
-    if (note.trim().length < 3) return;
-    updateDomain((s) => resubmitWorkOrder(s, wo.id, viewer, note.trim()));
-    setNote("");
-    toast.success(t("wo.resubmitted.toast"));
-  };
   const start = () => updateDomain((s) => setWorkOrderStatus(s, wo.id, "Open", viewer));
   const complete = () => {
     const before = wo;
@@ -154,15 +134,6 @@ export const WorkOrderDetail = ({ workOrder: wo, onClose, onOpenDay }: { workOrd
             {mayApprove ? (
               <>
                 <p className="text-sm font-medium text-foreground">{t("wo.approval.yours")}</p>
-                {sendingBack ? (
-                  <div className="mt-2 space-y-2">
-                    <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("wo.approval.note.placeholder")} aria-label={t("wo.approval.note.aria")} autoFocus />
-                    <div className="flex flex-wrap gap-2">
-                      <Button variant="outline" onClick={() => setSendingBack(false)}>{t("wo.cancel")}</Button>
-                      <Button onClick={sendBack} disabled={note.trim().length < 3} data-testid="wo-sendback-confirm">{t("wo.approval.sendBack.confirm")}</Button>
-                    </div>
-                  </div>
-                ) : (
                   <div className="mt-2 flex flex-wrap items-end gap-2">
                     <label className="w-full text-xs text-muted-foreground sm:w-auto sm:min-w-56 sm:max-w-xs sm:flex-1">
                       {t("wo.approval.assign")}
@@ -178,16 +149,11 @@ export const WorkOrderDetail = ({ workOrder: wo, onClose, onOpenDay }: { workOrd
                         </SelectContent>
                       </Select>
                     </label>
-                    <Button variant="outline" onClick={() => setSendingBack(true)} data-testid="wo-sendback">
-                      <CornerUpLeft className="mr-1.5 h-4 w-4" aria-hidden />
-                      {t("wo.approval.sendBack")}
-                    </Button>
                     <Button onClick={approve} data-testid="wo-approve">
                       <ThumbsUp className="mr-1.5 h-4 w-4" aria-hidden />
                       {t("wo.approval.approve")}
                     </Button>
                   </div>
-                )}
               </>
             ) : (
               <p className="text-sm text-foreground" data-testid="wo-approval-waiting">
@@ -197,23 +163,10 @@ export const WorkOrderDetail = ({ workOrder: wo, onClose, onOpenDay }: { workOrd
             <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground" data-testid="wo-approval-question">
               <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
               <span>
-                <StatusBadge tone="muted" label={t("wo.placeholder")} className="mr-1.5" />
+                <ProtoLabel kind="decision" className="mr-1.5 align-middle" />
                 {t("wo.approval.question")}
               </span>
             </p>
-          </div>
-        )}
-
-        {sentBack && (
-          <div className="rounded-lg border border-warning/40 bg-warning/10 p-3" data-testid="wo-sentback">
-            <p className="text-sm font-medium text-foreground">{t("wo.sentBack.title", { who: who(wo.approval.byId) ?? "" })}</p>
-            <p className="mt-1 text-sm text-foreground">“{wo.approval.note}”</p>
-            {(viewer.id === wo.requestedById || viewer.role !== "employee") && (
-              <div className="mt-2 space-y-2">
-                <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("wo.sentBack.answer.placeholder")} aria-label={t("wo.sentBack.answer.aria")} />
-                <Button onClick={resubmit} disabled={note.trim().length < 3} data-testid="wo-resubmit">{t("wo.sentBack.resubmit")}</Button>
-              </div>
-            )}
           </div>
         )}
 
@@ -309,10 +262,6 @@ export const WorkOrderDetail = ({ workOrder: wo, onClose, onOpenDay }: { workOrd
               ))}
             </ul>
           )}
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            <StatusBadge tone="muted" label={t("common.simulated")} className="mr-1.5" />
-            {t("wo.detail.notifications.note")}
-          </p>
         </div>
 
         {/* ---- History ---- */}

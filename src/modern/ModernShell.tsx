@@ -30,7 +30,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { fullName, setLanguage, signOut, siteById, useCurrentPerson, useDomain, type Lang } from "@/domain";
-import { navFor, type NavEntry } from "@/demo/screens";
+import { NAV_GROUPS, PHONE_TAB_ORDER, navFor, type NavEntry } from "@/demo/screens";
 import { useScreenTo } from "@/demo/screenTo";
 import { useViewState } from "@/demo/viewState";
 import { jobTitleLabel, useT, type StringKey } from "@/i18n";
@@ -77,8 +77,11 @@ export const ModernShell = ({ children }: { children: ReactNode }) => {
   const site = siteById(state, person.siteId);
   const roleLabel = person.sopPublisher ? t("role.sopPublisher") : t(`role.${person.role}` as StringKey);
 
-  const tabs = nav.length > TAB_LIMIT ? nav.slice(0, TAB_LIMIT - 1) : nav;
-  const overflow = nav.length > TAB_LIMIT ? nav.slice(TAB_LIMIT - 1) : [];
+  // Phone: the screens used most on the road get a tab; the rest sit under More.
+  const rank = (e: NavEntry) => (PHONE_TAB_ORDER.indexOf(e.key) + 1 || 99);
+  const tabs = nav.length > TAB_LIMIT ? [...nav].sort((a, b) => rank(a) - rank(b)).slice(0, TAB_LIMIT - 1) : nav;
+  const overflow = nav.filter((e) => !tabs.includes(e));
+  const groups = NAV_GROUPS.map((g) => ({ ...g, entries: nav.filter((e) => e.group === g.key) })).filter((g) => g.entries.length > 0);
   const overflowActive = overflow.some(isActive);
 
   const handleSignOut = () => {
@@ -137,27 +140,34 @@ export const ModernShell = ({ children }: { children: ReactNode }) => {
         </Link>
 
         <nav aria-label={t("shell.mainNav")} className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2">
-          {nav.map((entry) => {
-            const Icon = ICONS[entry.icon];
-            const active = isActive(entry);
-            return (
-              <Link
-                key={entry.key}
-                to={to(entry.to)}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors motion-reduce:transition-none",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-                  active
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
-                )}
-              >
-                <Icon className={cn("h-4 w-4 shrink-0", active && "text-gold")} aria-hidden />
-                <span className="truncate">{t(entry.labelKey as StringKey)}</span>
-              </Link>
-            );
-          })}
+          {groups.map((group) => (
+            <div key={group.key} className={cn("space-y-0.5", group.labelKey && "pt-3")}>
+              {group.labelKey && (
+                <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-wider text-sidebar-foreground/60">{t(group.labelKey as StringKey)}</p>
+              )}
+              {group.entries.map((entry) => {
+                const Icon = ICONS[entry.icon];
+                const active = isActive(entry);
+                return (
+                  <Link
+                    key={entry.key}
+                    to={to(entry.to)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors motion-reduce:transition-none",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                      active
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                        : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+                    )}
+                  >
+                    <Icon className={cn("h-4 w-4 shrink-0", active && "text-gold")} aria-hidden />
+                    <span className="truncate">{t(entry.labelKey as StringKey)}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <DropdownMenu modal={false}>

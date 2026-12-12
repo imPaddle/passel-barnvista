@@ -3,6 +3,7 @@ import { AlertTriangle, HelpCircle, MapPin, ShieldCheck } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
 import { StatCard } from "@/components/StatCard";
+import { ProtoLabel } from "@/components/ProtoLabel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -150,16 +151,14 @@ export const DayView = ({ personId, order, onChange }: { personId: string | null
         <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
           <HelpCircle className="h-4 w-4 text-brand" aria-hidden />
           {t("wo.day.rule.title")}
-          <StatusBadge tone="warning" label={t("wo.placeholder")} />
+          <ProtoLabel kind="decision" />
         </p>
-        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{t(nights === 1 ? "wo.day.rule.body.one" : "wo.day.rule.body.many", { n: nights })}</p>
         <ul className="mt-2 flex flex-wrap gap-1.5 text-xs">
           <li><StatusBadge tone="muted" label={`${t("wo.day.tier", { n: 1 })}: Sow Farm, Gilt Developer`} /></li>
           <li><StatusBadge tone="muted" label={`${t("wo.day.tier", { n: 2 })}: Nursery`} /></li>
           <li><StatusBadge tone="muted" label={`${t("wo.day.tier", { n: 3 })}: Finisher`} /></li>
           <li><StatusBadge tone="muted" label={`${t("wo.day.tier.none")}: Feed Mill, Truck Wash, Shop, Office`} /></li>
         </ul>
-        <p className="mt-2 max-w-3xl text-sm text-foreground" data-testid="day-question">{t("wo.day.rule.question")}</p>
       </Card>
     </div>
   );

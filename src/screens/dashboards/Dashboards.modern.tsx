@@ -12,7 +12,6 @@ import {
   FileText,
   GraduationCap,
   Mail,
-  Target,
   UsersRound,
   Wrench,
   X,
@@ -28,6 +27,7 @@ import { SearchInput } from "@/components/SearchInput";
 import { SectionHeader } from "@/components/SectionHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
 import { useSort } from "@/components/SortHeader";
+import { ProtoLabel } from "@/components/ProtoLabel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -275,12 +275,12 @@ export const DashboardsModern = () => {
                 <DropdownMenuItem onSelect={() => simulatedExport("Excel")}>
                   <FileSpreadsheet className="mr-2 h-4 w-4" aria-hidden />
                   <span className="flex-1">{t("db.export.excel")}</span>
-                  <StatusBadge tone="muted" label={t("common.simulated")} />
+                  <ProtoLabel kind="simulated" />
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => simulatedExport("PDF")}>
                   <FileText className="mr-2 h-4 w-4" aria-hidden />
                   <span className="flex-1">{t("db.export.pdf")}</span>
-                  <StatusBadge tone="muted" label={t("common.simulated")} />
+                  <ProtoLabel kind="simulated" />
                 </DropdownMenuItem>
                 <p className="px-2 py-1.5 text-xs text-muted-foreground">{t("db.export.note", { n: number(listRows.length), list: listTitle.toLowerCase() })}</p>
               </DropdownMenuContent>
@@ -367,16 +367,6 @@ export const DashboardsModern = () => {
             </div>
           )}
 
-          {/* The bonus-rule note */}
-          <Card className="mt-4 flex items-start gap-3 border-gold/40 bg-gold-light p-4">
-            <Target className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden />
-            <div className="text-sm">
-              <p className="font-medium text-foreground">{t("db.bonus.title")}</p>
-              <p className="mt-0.5 text-foreground/80">{t("db.bonus.body")}</p>
-              <p className="mt-1 text-xs text-foreground/70">{t("db.bonus.measure")}</p>
-            </div>
-          </Card>
-
           {/* Who */}
           <section className="mt-6" aria-labelledby="db-list-title">
             <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -384,7 +374,6 @@ export const DashboardsModern = () => {
                 <h2 id="db-list-title" className="text-lg font-medium tracking-tight text-foreground" data-testid="list-title">
                   {listTitle} <span className="tabular-nums text-muted-foreground">({number(listRows.length)})</span>
                 </h2>
-                <p className="text-sm text-muted-foreground">{list === "notComplete" ? t("db.list.notComplete.hint") : list === "complete" ? t("db.list.complete.hint") : t("db.list.assigned.hint")}</p>
               </div>
               <SearchInput value={query} onChange={(v) => { setQuery(v); setShowAll(false); }} placeholder={t("db.search")} containerClassName="w-full md:w-72" />
             </div>
@@ -525,7 +514,6 @@ const CompletionByGroup = ({ state, rows, field }: { state: DemoState; rows: Das
         <GraduationCap className="h-4 w-4 text-muted-foreground" aria-hidden />
         <SectionHeader className="mb-0">{t("db.byGroup.title", { field: t(`db.filter.${field}` as StringKey).toLowerCase() })}</SectionHeader>
       </div>
-      <p className="mb-4 mt-1 text-xs text-muted-foreground">{t("db.byGroup.hint")}</p>
       {bars.length ? (
         <>
           <BarList rows={bars} />
@@ -645,7 +633,6 @@ const WorkOrders = ({ state, siteIds, to }: { state: DemoState; siteIds: Set<str
           {t("db.wo.open")}
         </Link>
       </div>
-      <p className="mb-4 mt-1 text-xs text-muted-foreground">{siteIds.size === 1 ? t("db.wo.hint.one") : t("db.wo.hint", { n: siteIds.size })}</p>
       {wo.total ? (
         <>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -706,7 +693,6 @@ const Audits = ({ state, siteIds }: { state: DemoState; siteIds: Set<string> }) 
         <ClipboardCheck className="h-4 w-4 text-muted-foreground" aria-hidden />
         <SectionHeader className="mb-0">{t("db.audit.title")}</SectionHeader>
       </div>
-      <p className="mb-4 mt-1 text-xs text-muted-foreground">{t("db.audit.hint")}</p>
       {latest ? (
         <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
           <div>
@@ -761,7 +747,7 @@ const NoticeDialog = ({ open, onOpenChange, state, viewer }: { open: boolean; on
         <DialogHeader>
           <DialogTitle className="flex flex-wrap items-center gap-2">
             {t("db.notice.title")}
-            <StatusBadge tone="muted" label={t("common.simulated")} />
+            <ProtoLabel kind="simulated" />
           </DialogTitle>
           <DialogDescription>{t("db.notice.description")}</DialogDescription>
         </DialogHeader>

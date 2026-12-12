@@ -21,6 +21,7 @@ import { RowLink } from "@/components/RowLink";
 import { SectionHeader } from "@/components/SectionHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
 import { StatCard } from "@/components/StatCard";
+import { ProtoLabel } from "@/components/ProtoLabel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -252,7 +253,6 @@ const MyTraining = ({ state, person }: { state: DemoState; person: Person }) => 
             <FileUp className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden />
             <div>
               <p className="font-medium text-foreground">{t("home.publish.title")}</p>
-              <p className="text-sm text-foreground/80">{t("home.publish.body")}</p>
             </div>
           </div>
           <Button variant="outline" className="shrink-0 self-start sm:self-center" onClick={() => navigate(to("/sops?action=publish"))}>
@@ -414,9 +414,6 @@ const Company = ({ state }: { state: DemoState }) => {
                   <span className="shrink-0 font-medium tabular-nums text-foreground">{s.percent}%</span>
                 </div>
                 <MeterBar value={s.percent} tone={complianceTone(s.percent)} label={t("company.siteMeter", { site: site.name })} className="mt-1.5" />
-                {i === 0 && s.percent < 75 && (
-                  <p className="mt-1 text-xs text-destructive">{t("company.lowest")}</p>
-                )}
               </li>
             ))}
           </ul>
@@ -425,7 +422,7 @@ const Company = ({ state }: { state: DemoState }) => {
         <Card className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <SectionHeader className="mb-0">{t("company.importTitle")}</SectionHeader>
-            <StatusBadge tone="ai" label={t("common.simulated")} />
+            <ProtoLabel kind="newService" />
           </div>
           {lastImport ? (
             <>

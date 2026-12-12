@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { CalendarCheck, CheckCircle2, ClipboardCheck, FileText, HelpCircle, Paperclip, Plus, UserPlus, X } from "lucide-react";
+import { CalendarCheck, CheckCircle2, FileText, Paperclip, Plus, UserPlus, X } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { EmptyState } from "@/components/EmptyState";
 import { Field } from "@/components/Field";
@@ -34,7 +34,7 @@ import {
 } from "@/domain";
 import { useScreenTo } from "@/demo/screenTo";
 import { categoryLabel, formatDate, jobTitleLabel, useT } from "@/i18n";
-import { SimulatedBadge } from "@/screens/training/BuilderParts";
+import { ProtoLabel } from "@/components/ProtoLabel";
 
 const NONE = "none";
 const ALL = "all";
@@ -92,10 +92,6 @@ export const InPersonModern = () => {
           </Button>
         }
       />
-      <p className="mb-4 flex max-w-3xl items-start gap-2 rounded-lg border border-border bg-muted/30 p-3 text-sm text-foreground">
-        <ClipboardCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
-        <span>{t("ip.how")}</span>
-      </p>
       {sessions.length === 0 ? (
         <EmptyState icon={<CalendarCheck className="h-8 w-8" />} title={t("ip.empty.title")} message={t("ip.empty.body")} />
       ) : (
@@ -259,7 +255,7 @@ const RecordSession = ({ people, onCancel, onSaved }: { people: Person[]; onCanc
         <div className="space-y-4">
           <Card className="space-y-3 p-4">
             <p className="font-medium text-foreground">{t("ip.section.session")}</p>
-            <Field label={t("ip.field.countsAs")} help={t("ip.field.countsAs.help")}>
+            <Field label={t("ip.field.countsAs")}>
               <Select value={trainingId} onValueChange={pickTraining}>
                 <SelectTrigger data-testid="ip-training"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -293,9 +289,8 @@ const RecordSession = ({ people, onCancel, onSaved }: { people: Person[]; onCanc
           <Card className="p-4">
             <div className="flex flex-wrap items-center gap-2">
               <p className="font-medium text-foreground">{t("ip.section.materials")}</p>
-              <SimulatedBadge />
+              <ProtoLabel kind="simulated" />
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">{t("ip.materials.help")}</p>
             {materials.length > 0 && (
               <ul className="mt-2 space-y-1" data-testid="ip-materials">
                 {materials.map((m) => (
@@ -344,10 +339,6 @@ const RecordSession = ({ people, onCancel, onSaved }: { people: Person[]; onCanc
             ) : (
               <p className="text-sm text-foreground">{t("ip.effect.attendanceOnly", { n: attendeeIds.length })}</p>
             )}
-            <p className="flex items-start gap-2 text-xs text-muted-foreground">
-              <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden />
-              <span>{t("ip.effect.note")}</span>
-            </p>
           </Card>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

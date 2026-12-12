@@ -37,7 +37,7 @@ import { applySpread } from "./schedule";
  * Bump when the shape of the state or the seed changes: browsers holding an
  * older saved state are reseeded on load (D4).
  */
-export const DEMO_STATE_VERSION = 7;
+export const DEMO_STATE_VERSION = 8;
 
 /** The four demo personas (D11). All invented. */
 export const PERSONA_IDS: Record<PersonaKey, string> = {
@@ -806,14 +806,6 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
   pendingNewestFirst.slice(0, 3).forEach((wo) => {
     wo.approval = { state: "awaiting", byId: null, at: null };
   });
-  if (pendingNewestFirst[3]) {
-    const wo = pendingNewestFirst[3];
-    const site = sites.find((s) => s.id === wo.siteId)!;
-    wo.approval = {
-      state: "sentBack", byId: site.maintenancePrimaryId, at: new Date(new Date(wo.createdAt).getTime() + 5 * HOUR).toISOString(),
-      note: "Which room and which unit? Please add the asset number before I schedule this.",
-    };
-  }
 
   // ---- Alerts -------------------------------------------------------------
   const alerts: Alert[] = [];
@@ -859,8 +851,8 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
       warnings: [{
         personId: noManager.id,
         message: l(
-          "No manager in the file for this person. Manager notices cannot be sent until the next import.",
-          "El archivo no indica un gerente para esta persona. Los avisos al gerente no se pueden enviar hasta la próxima importación.",
+          "No manager in the file.",
+          "El archivo no indica un gerente.",
         ),
       }],
     },

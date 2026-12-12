@@ -8,7 +8,7 @@ import { FilterPill } from "@/components/FilterPill";
 import { PageHeader } from "@/components/PageHeader";
 import { SearchInput } from "@/components/SearchInput";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
-import { StatusBadge } from "@/components/StatusBadge";
+import { ProtoLabel } from "@/components/ProtoLabel";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -216,9 +216,7 @@ export const WorkOrdersModern = () => {
               <FilterPill active={facet === "pastDue"} onClick={() => setFacet("pastDue")} count={counts.pastDue}>{t("wo.facet.pastDue")}</FilterPill>
               <FilterPill active={facet === "aging"} onClick={() => setFacet("aging")} count={counts.aging} title={t("wo.facet.aging.title", { n: state.settings.agingDays })}>{t("wo.facet.aging")}</FilterPill>
             </div>
-          ) : (
-            <p className="mb-3 max-w-3xl text-sm text-muted-foreground">{t("wo.archived.note")}</p>
-          )}
+          ) : null}
 
           <DataTable
             ariaLabel={t("nav.workOrders")}
@@ -444,11 +442,11 @@ const AddWorkOrder = ({ open, onClose, onCreated }: { open: boolean; onClose: ()
           <Field label={t("wo.form.deadline")} htmlFor="wo-deadline" error={tried && missing.deadline ? t("wo.form.deadline.error") : undefined}>
             <Input id="wo-deadline" type="date" value={form.deadline} min={dateInput(Date.now())} onChange={(e) => set("deadline", e.target.value)} />
           </Field>
-          <Field label={t("wo.form.photo")} help={t("wo.form.photo.help")}>
+          <Field label={t("wo.form.photo")}>
             <Button type="button" variant="outline" onClick={() => set("photo", !form.photo)} aria-pressed={form.photo} className="justify-start">
               <Camera className="mr-1.5 h-4 w-4" aria-hidden />
               {form.photo ? t("wo.form.photo.added") : t("wo.form.photo.add")}
-              <StatusBadge tone="muted" label={t("common.simulated")} className="ml-2" />
+              <ProtoLabel kind="simulated" className="ml-2" />
             </Button>
           </Field>
 

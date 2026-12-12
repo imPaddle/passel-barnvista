@@ -78,7 +78,7 @@ export const MyTrainingModern = () => {
   if (!items.length) {
     return (
       <>
-        <PageHeader title={t("nav.myTraining")} subtitle={t("mt.subtitle")} />
+        <PageHeader title={t("nav.myTraining")} />
         <EmptyState icon={<GraduationCap className="h-8 w-8" />} title={t("mt.empty.title")} message={t("mt.empty")} />
       </>
     );
@@ -132,7 +132,7 @@ export const MyTrainingModern = () => {
 
   return (
     <>
-      <PageHeader title={t("nav.myTraining")} subtitle={t("mt.subtitle")} />
+      <PageHeader title={t("nav.myTraining")} />
 
       {/* One strip rather than three tiles: it has to fit a phone in Spanish. */}
       <Card className="mb-4 grid grid-cols-3 divide-x divide-border p-0 animate-fade-in motion-reduce:animate-none">

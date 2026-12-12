@@ -287,7 +287,7 @@ export const TrainingPlayer = ({
           <Button variant="outline" size="icon" onClick={() => seek(0)} disabled={Boolean(activeBp)} aria-label={t("player.replay")} title={t("player.replay")}>
             <RotateCcw aria-hidden />
           </Button>
-          <div className="ml-auto flex items-center gap-2" title={t("player.speedNote")}>
+          <div className="ml-auto flex items-center gap-2">
             <span className="text-xs font-medium text-muted-foreground">{t("player.speed")}</span>
             <SegmentedSwitch<Speed>
               ariaLabel={t("player.speed")}

@@ -41,9 +41,15 @@ If a task seems to need an exception to any row, stop and ask.
 - Where a real option list is not known yet (it lives in the client's
   database), use a plausible placeholder and mark it in the code with
   `// TBC: real option list` so it can be swapped after the client confirms.
-- Anything simulated is labelled on screen as simulated: transcript generation,
-  suggested question points, the Paylocity import, and email / text / push
-  previews.
+- Anything that is not real carries one of three short labels, drawn with
+  `ProtoLabel` (the reasoning is in the project doc `plan/feasibility.md`):
+  **New service** (not in BarnVista today: video upload and player, transcripts,
+  suggestions, text messages, auto-spread, the Paylocity import, the document
+  viewer), **Needs a decision** (a rule Passel has not confirmed: who approves a
+  work order, the biosecurity movement rule, the aging threshold, push), and
+  **Simulated** (exists today, faked here: email, Excel / PDF export, photos,
+  materials). The push preview also says "Push needs an installed web app or
+  the native app option." No explanatory paragraph goes with a label.
 
 ## Branding
 
@@ -86,17 +92,20 @@ to `h1`-`h4` globally).
 - **Routes and roles: `src/demo/screens.ts`.** One `SCREENS` entry per route:
   the Today screens it replaces, the owning build chat, the roles that reach it,
   and the "What changed" items (quoted from the project request). `navFor()`
-  gives the role-based Modernized navigation. Add or change a screen here first.
+  gives the role-based Modernized navigation, in three sidebar sections
+  (`NAV_GROUPS`: the person's own work, Team, Set up); `PHONE_TAB_ORDER` says
+  which entries get a phone tab before the rest go under More. Add or change a
+  screen here first.
 - **`ViewLayout` + `Screen` (`src/demo/ViewLayout.tsx`).** Every screen route sits
   under `<Route element={<ViewLayout />}>` in `App.tsx` and renders
   `<Screen modern={<X />} today={<Y />} />`. `ViewLayout` writes the switches
   into the URL, shows the phone frame, sends a signed-out visitor to `/sign-in`,
   wraps the screen in `ModernShell` or `TodayShell`, and stops a role from
-  opening a Modernized screen it does not have. A build chat replaces its
-  routes' "Being built" element with its real pair; it does not add layouts.
+  opening a Modernized screen it does not have. A screen is added as a
+  pair; it does not add layouts.
 - **Built screens are listed in `BUILT` in `App.tsx`**, keyed by the route path
-  from `screens.ts`. A build chat adds its `{ modern, today }` pair there; every
-  other screen route still shows "Being built".
+  from `screens.ts`. Every screen route is built; a new one adds its
+  `{ modern, today }` pair there.
 - **Taking a training: `src/domain/training.ts`** (pure functions over one
   assignment: `watchTo`, `answerInVideo`, `addAttempt`, `markAsRead`, applied with
   `updateDomain((s) => withAssignment(s, id, fn))`) and
@@ -126,12 +135,14 @@ to `h1`-`h4` globally).
   `Dashboards.today.tsx` (Admin Dashboard, My Reports, Open Tests Report).
 - **Work orders and alerts: `src/domain/workOrders.ts`** (pure functions behind
   `/work-orders` and `/alerts`). A work order is raised (`createWorkOrder`),
-  waits for approval (`WorkOrder.approval`: awaiting / approved / sentBack;
-  `approveWorkOrder`, `sendBackWorkOrder`, `resubmitWorkOrder`) and is tracked
+  waits for approval (`WorkOrder.approval`: awaiting / approved;
+  `approveWorkOrder`. Send back / resubmit was taken off the screen in Chat H:
+  the client asked for "review and approval" only. `sendBackWorkOrder` and
+  `resubmitWorkOrder` remain in the domain file, unused) and is tracked
   through Pending / Open / Completed (`setWorkOrderStatus`, which archives on
   Completed and is the one function both views call). `trackerSteps()` feeds
   the tracker; each step raises `Alert` records. **Two rules there are invented
-  and labelled as placeholders on screen:** who approves (the site's
+  and labelled "Needs a decision" on screen:** who approves (the site's
   maintenance primary or an admin; plan Question 28) and the biosecurity
   movement rule behind `dayPlan()` (`SITE_TIER_BY_TYPE`, a downtime between
   tiers; plan Question 27). `state.settings` holds the aging threshold and the
@@ -165,8 +176,11 @@ to `h1`-`h4` globally).
   closed history row is `superseded` with a `closedReason`. Every change adds a
   `PersonEvent` (`state.personEvents`), marked as from Paylocity or by hand.
   `runSampleImport()` applies one staged weekly file through the same
-  functions (labelled Simulated; it runs once per reset). The Today "Users"
-  pages call the same functions for the Active flag and Rehire.
+  functions (labelled New service; it runs once per reset). The Today "Users"
+  pages call the same functions for the Active flag and Rehire. **On the
+  Modernized person page, Transfer, Deactivate and Rehire are offered only for
+  people added by hand** (`source === "manual"`): the request says no roster
+  changes are typed in for people in the Paylocity file.
 - **In-person training: `src/domain/inPerson.ts`** (pure functions behind
   `/in-person`). `recordSession()` stores the attendance list; when the session
   counts as a published training, each attendee's assignment for it is
@@ -268,6 +282,14 @@ fixed during the prototype; never run `npm audit fix --force`.
   partial, it is not done. When in doubt, under-claim.
 - Cross-check the spec against the code and the tracker before writing any status
   report; a checkbox or a for-approval status is a hint, not proof of completion.
+
+## Words on screen (Chat H)
+
+Shorter always wins on the Modernized side. No helper paragraphs, no
+explanatory panel open by default, one short subtitle at most under a page
+title, plain labels, one primary (filled) button per screen. A question for the
+client goes in the plan doc and the demo script, not on the screen. English and
+Spanish are cut together.
 
 ## UI conventions
 
@@ -408,7 +430,10 @@ a registered reusable component - don't hand-roll a one-off inline.** In order:
 - **`EmailPreview`** / **`TextPreview`** / **`PushPreview`**
   (`components/alerts/MessagePreviews.tsx`) - how one alert looks on each
   channel; the push is drawn on a phone lock screen. Drawings only: pass a
-  Simulated badge, and all text already translated.
+  `ProtoLabel` as the badge, and all text already translated.
+- **`ProtoLabel`** - the prototype's three honesty labels as one short pill:
+  `kind="newService"`, `"decision"` or `"simulated"` (see the fiction rule).
+  The explanation is the pill's tooltip; do not add a sentence beside it.
 - **`TrainingPlayer`** (`components/training/`) - the simulated training video
   (D8): captions from the transcript over a poster panel, play / pause / back /
   start over, a scrubber that allows replay but blocks seeking past the furthest

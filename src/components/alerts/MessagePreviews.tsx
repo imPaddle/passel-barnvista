@@ -38,11 +38,11 @@ export const EmailPreview = ({
 );
 
 /** A text message bubble, with its length against one SMS segment. */
-export const TextPreview = ({ label, badge, sender, text, lengthNote, testId }: { label: ReactNode; badge?: ReactNode; sender: string; text: string; lengthNote: string; testId?: string }) => (
+export const TextPreview = ({ label, badge, sender, text, lengthNote, testId }: { label: ReactNode; badge?: ReactNode; sender: string; text: string; lengthNote?: string; testId?: string }) => (
   <Frame icon={<MessageSquare className="h-3.5 w-3.5" aria-hidden />} label={label} badge={badge} testId={testId}>
     <p className="text-center text-xs text-muted-foreground">{sender}</p>
     <p className="mt-2 max-w-[22rem] rounded-2xl rounded-bl-sm bg-muted px-3 py-2 text-sm text-foreground" data-part="body">{text}</p>
-    <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{lengthNote}</p>
+    {lengthNote && <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">{lengthNote}</p>}
   </Frame>
 );
 

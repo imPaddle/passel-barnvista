@@ -9,6 +9,7 @@ import { Field } from "@/components/Field";
 import { FilterPill } from "@/components/FilterPill";
 import { MeterBar } from "@/components/MeterBar";
 import { MultiSelectList, type MultiSelectOption } from "@/components/MultiSelectList";
+import { ProtoLabel } from "@/components/ProtoLabel";
 import { PageHeader } from "@/components/PageHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -53,7 +54,7 @@ import {
 import { useScreenTo } from "@/demo/screenTo";
 import { categoryLabel, departmentLabel, formatClock, formatDate, jobTitleLabel, useLength, useT, type StringKey } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { BuilderSection, EndTestSection, InVideoQuestions, SimulatedBadge, type UpdateDraft } from "./BuilderParts";
+import { BuilderSection, EndTestSection, InVideoQuestions, type UpdateDraft } from "./BuilderParts";
 
 /** How long after the last change a draft is saved, in ms. */
 const SAVE_AFTER = 400;
@@ -230,7 +231,6 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
                 : t("ct.done.updated")}
           </p>
           {published.spanish > 0 && <p className="mt-1 text-sm text-muted-foreground">{t(published.spanish === 1 ? "ct.done.spanish.one" : "ct.done.spanish.many", { n: published.spanish })}</p>}
-          <p className="mt-1 text-sm text-muted-foreground">{t("ct.done.where")}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button asChild>
               <Link to={to(`/training/${published.id}`)}>
@@ -376,13 +376,13 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
         <div className="min-w-0 space-y-5">
           {/* 1. Video */}
-          <BuilderSection n={1} title={t("ct.s1.title")} hint={t("ct.s1.hint")} done={video && !busy}>
+          <BuilderSection n={1} title={t("ct.s1.title")} done={video && !busy}>
             {busy ? (
               <div className="space-y-3" role="status" aria-live="polite">
                 <p className="flex items-center gap-2 text-sm font-medium text-foreground">
                   <FileVideo className="h-4 w-4 text-brand" aria-hidden />
                   <span className="min-w-0 truncate">{fileName}</span>
-                  <SimulatedBadge />
+                  <ProtoLabel kind="newService" />
                 </p>
                 <MeterBar value={phase === "uploading" ? progress : 100} tone="brand" label={t("ct.s1.uploading")} />
                 <ol className="grid gap-1.5 text-sm sm:grid-cols-2">
@@ -427,7 +427,6 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
               >
                 <UploadCloud className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden />
                 <p className="mt-2 text-sm font-medium text-foreground">{t("ct.s1.drop")}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">{t("ct.s1.dropHelp")}</p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                   <Button onClick={() => startUpload(SAMPLE_VIDEO.fileName)}>
                     <Smartphone aria-hidden />
@@ -450,11 +449,10 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
                 </div>
               </div>
             )}
-            <p className="mt-3 text-xs text-muted-foreground">{t("ct.s1.simulatedNote")}</p>
           </BuilderSection>
 
           {/* 2. Transcripts */}
-          <BuilderSection n={2} title={t("ct.s2.title")} hint={t("ct.s2.hint")} done={video && !busy} badge={video && !busy ? <SimulatedBadge /> : undefined}>
+          <BuilderSection n={2} title={t("ct.s2.title")} done={video && !busy} badge={video && !busy ? <ProtoLabel kind="newService" /> : undefined}>
             {!video || busy ? (
               <Waiting text={t(busy ? "ct.waiting.working" : "ct.waiting.video")} busy={busy} />
             ) : (
@@ -504,15 +502,14 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
           <BuilderSection
             n={3}
             title={t("ct.s3.title")}
-            hint={t("ct.s3.hint")}
             done={draft.breakpoints.length > 0 && pendingSuggestions === 0}
-            badge={pendingSuggestions > 0 ? <SimulatedBadge /> : undefined}
+            badge={pendingSuggestions > 0 ? <ProtoLabel kind="newService" /> : undefined}
           >
             {!video || busy ? <Waiting text={t(busy ? "ct.waiting.working" : "ct.waiting.video")} busy={busy} /> : <InVideoQuestions draft={draft} lang={lang} update={update} />}
           </BuilderSection>
 
           {/* 4. End test */}
-          <BuilderSection n={4} title={t("ct.s4.title")} hint={t("ct.s4.hint")} done={Boolean(draft.endTest && draft.endTest.questions.length > 0)}>
+          <BuilderSection n={4} title={t("ct.s4.title")} done={Boolean(draft.endTest && draft.endTest.questions.length > 0)}>
             <EndTestSection draft={draft} lang={lang} update={update} />
           </BuilderSection>
 
@@ -520,11 +517,9 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
           <BuilderSection
             n={5}
             title={t("ct.s5.title")}
-            hint={t("ct.s5.hint")}
             done={!blockers.includes("title")}
-            badge={draft.builder?.detailsSuggested ? <SimulatedBadge /> : undefined}
+            badge={draft.builder?.detailsSuggested ? <ProtoLabel kind="newService" /> : undefined}
           >
-            {draft.builder?.detailsSuggested && <p className="mb-3 text-xs text-muted-foreground">{t("ct.s5.suggested")}</p>}
             <div className="grid gap-4 md:grid-cols-2">
               {(["en", "es"] as Lang[]).map((tl) => (
                 <Field
@@ -564,7 +559,7 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label={t("ct.s5.expiration")} htmlFor="ct-expiration" help={t("ct.s5.expiration.help")}>
+              <Field label={t("ct.s5.expiration")} htmlFor="ct-expiration">
                 <Select value={String(draft.expirationDays)} onValueChange={(v) => update((d) => ({ ...d, expirationDays: Number(v) }))}>
                   <SelectTrigger id="ct-expiration">
                     <SelectValue />
@@ -580,7 +575,7 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
           </BuilderSection>
 
           {/* 6. Assign */}
-          <BuilderSection n={6} title={t("ct.s6.title")} hint={t("ct.s6.hint")} done={affected.length > 0}>
+          <BuilderSection n={6} title={t("ct.s6.title")} done={affected.length > 0}>
             <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={t("ct.s6.groupBy")}>
               {GROUP_FIELDS.map((field) => (
                 <FilterPill key={field} active={groupField === field} onClick={() => setGroupField(field)} count={ruleValues(draft.assignTo, field).length || undefined}>
@@ -627,7 +622,6 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
                 </Select>
               </div>
             </div>
-            {draft.assignTo.length > 0 && <p className="mt-2 text-xs text-muted-foreground">{t("ct.s6.rule")}</p>}
           </BuilderSection>
         </div>
 
@@ -681,7 +675,6 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
                 </Button>
               )}
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">{t("ct.s7.reviewer")}</p>
           </section>
         </Card>
       </div>

@@ -28,6 +28,8 @@ import { TakeTrainingModern } from "./screens/training/TakeTraining.modern";
 import { TakeTrainingToday } from "./screens/training/TakeTraining.today";
 import { CreateTrainingModern } from "./screens/training/CreateTraining.modern";
 import { CreateTrainingToday } from "./screens/training/CreateTraining.today";
+import { DashboardsModern } from "./screens/dashboards/Dashboards.modern";
+import { DashboardsToday } from "./screens/dashboards/Dashboards.today";
 import Catalog from "./pages/Catalog";
 import NotFound from "./pages/NotFound";
 import Profile from "./pages/Profile";
@@ -47,6 +49,7 @@ const BUILT: Record<string, { modern: JSX.Element; today: JSX.Element }> = {
   "/training/:id": { modern: <TakeTrainingModern />, today: <TakeTrainingToday /> },
   "/training/new": { modern: <CreateTrainingModern />, today: <CreateTrainingToday /> },
   "/training/:id/edit": { modern: <CreateTrainingModern />, today: <CreateTrainingToday /> },
+  "/dashboards": { modern: <DashboardsModern />, today: <DashboardsToday /> },
 };
 
 const App = () => (

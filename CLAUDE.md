@@ -116,6 +116,14 @@ to `h1`-`h4` globally).
   (`status === "published"`). The Today side of the same routes is the five-page
   walk in `CreateTraining.today.tsx`, whose field count is computed from the
   field definitions it renders.
+- **Dashboards: `src/domain/dashboards.ts`** (pure functions behind
+  `/dashboards`). `dashboardPeople()` is the viewer's scope narrowed by the
+  group filters; `dashboardRows()` is one row per current assignment of a
+  published training; `summarize()` gives Assigned / Complete / Not complete.
+  **"Complete" there means finished (`progress === "completed"`), which is not
+  Home's "compliance" (share not past due, `complianceFor`)**: say which one a
+  figure shows. The Today side of the route is the three-step walk in
+  `Dashboards.today.tsx` (Admin Dashboard, My Reports, Open Tests Report).
 - **Links keep the switches.** Never write `<Link to="/training">` in a screen:
   use `const to = useScreenTo()` and `to("/training")` (`src/demo/screenTo.ts`),
   including for `navigate(to(...))`. Read the switches with `useViewState()`.
@@ -308,6 +316,12 @@ a registered reusable component - don't hand-roll a one-off inline.** In order:
   Home's tab switch. Controlled via `value` + `onChange`; `size="md"` for page use.
 - **`MeterBar`** (+ `complianceTone`) - a thin meter for one percentage
   (progress, compliance by team or site), with a tone and an accessible label.
+- **`FigureTile`** - a headline figure that is also a control (large tabular
+  number under an uppercase label, `pressed` + `onPress`): the dashboard's
+  Assigned / Complete / Not complete. For a figure that is not a control, `StatCard`.
+- **`BarList`** - a ranked list of thin horizontal bars for one measure across
+  several groups (completion by site, average score by person). Every row
+  carries its label and figure in text; pass rows already sorted.
 - **`TrainingPlayer`** (`components/training/`) - the simulated training video
   (D8): captions from the transcript over a poster panel, play / pause / back /
   start over, a scrubber that allows replay but blocks seeking past the furthest

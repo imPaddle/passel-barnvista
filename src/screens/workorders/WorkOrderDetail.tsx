@@ -1,3 +1,6 @@
+import { OptionOnly } from "@/demo/OptionOnly";
+import { useOptions } from "@/demo/useOptions";
+import { OptionLabel } from "@/components/ProtoLabel";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -50,6 +53,7 @@ export const WorkOrderDetail = ({ workOrder: wo, onClose, onOpenDay }: { workOrd
   const { t, lang } = useT();
   const to = useScreenTo();
 
+  const options = useOptions();
   const [assignTo, setAssignTo] = useState("");
   useEffect(() => {
     setAssignTo("");
@@ -64,8 +68,10 @@ export const WorkOrderDetail = ({ workOrder: wo, onClose, onOpenDay }: { workOrd
   };
   const approver = approverFor(state, wo);
   const mayApprove = canApprove(state, wo, viewer);
-  const awaiting = isAwaitingApproval(wo);
-  const sentBack = isSentBack(wo);
+  // Approval, the step tracker and the day view are outside the base quote: with
+  // the scope setting off a request is an ordinary Pending work order.
+  const awaiting = options && isAwaitingApproval(wo);
+  const sentBack = options && isSentBack(wo);
   const done = isCompleted(wo);
   const mayWork = viewer.role === "admin" || wo.assignedToId === viewer.id || wo.requestedById === viewer.id;
   const people = maintenancePeople(state);
@@ -111,7 +117,7 @@ export const WorkOrderDetail = ({ workOrder: wo, onClose, onOpenDay }: { workOrd
   };
   const reopen = () => updateDomain((s) => setWorkOrderStatus(s, wo.id, "Open", viewer, "Reopened."));
 
-  const alerts = alertsForWorkOrder(state, wo.id).slice(-6).reverse();
+  const alerts = alertsForWorkOrder(state, wo.id).filter((a) => options || a.kind !== "workOrderApproval").slice(-6).reverse();
 
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()}>
@@ -126,11 +132,14 @@ export const WorkOrderDetail = ({ workOrder: wo, onClose, onOpenDay }: { workOrd
           </DialogDescription>
         </DialogHeader>
 
-        <StepTracker steps={steps} ariaLabel={t("wo.tracker.aria")} className="rounded-lg border border-border bg-muted/30 p-3" />
+        <OptionOnly block>
+          <StepTracker steps={steps} ariaLabel={t("wo.tracker.aria")} className="rounded-lg border border-border bg-muted/30 p-3" />
+        </OptionOnly>
 
         {/* ---- What can happen next ---- */}
         {awaiting && (
-          <div className="rounded-lg border border-brand/40 bg-brand/5 p-3" data-testid="wo-approval">
+          <div className="rounded-lg border border-brand/40 bg-brand/5 p-3" data-testid="wo-approval" data-option>
+            <OptionLabel className="mb-2" />
             {mayApprove ? (
               <>
                 <p className="text-sm font-medium text-foreground">{t("wo.approval.yours")}</p>
@@ -185,10 +194,12 @@ export const WorkOrderDetail = ({ workOrder: wo, onClose, onOpenDay }: { workOrd
               </Button>
             )}
             {wo.assignedToId && (
-              <Button variant="ghost" onClick={() => onOpenDay(wo.assignedToId!)} data-testid="wo-open-day">
-                <Route className="mr-1.5 h-4 w-4" aria-hidden />
-                {t("wo.action.day", { who: personById(state, wo.assignedToId)?.firstName ?? "" })}
-              </Button>
+              <OptionOnly>
+                <Button variant="ghost" onClick={() => onOpenDay(wo.assignedToId!)} data-testid="wo-open-day">
+                  <Route className="mr-1.5 h-4 w-4" aria-hidden />
+                  {t("wo.action.day", { who: personById(state, wo.assignedToId)?.firstName ?? "" })}
+                </Button>
+              </OptionOnly>
             )}
             <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
               {t("wo.form.priority")}

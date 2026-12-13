@@ -8,7 +8,7 @@ import { useT, type StringKey } from "@/i18n";
 import { ModernShell } from "@/modern/ModernShell";
 import { TodayShell } from "@/today/TodayShell";
 import { EmbedBridge, PhoneFrame } from "./PhoneFrame";
-import { canReach, screenForPath } from "./screens";
+import { canReach, landingFor, screenForPath } from "./screens";
 import { useScreenTo } from "./screenTo";
 import { useViewState, viewSearch } from "./viewState";
 
@@ -36,7 +36,7 @@ const useNarrowViewport = () => {
  *  5. on the Modernized side, stops a role from opening a screen it does not have.
  */
 export const ViewLayout = () => {
-  const { view, device, embed, needsCanonical } = useViewState();
+  const { view, device, options, embed, needsCanonical } = useViewState();
   const location = useLocation();
   const navigate = useNavigate();
   const session = useSession();
@@ -83,6 +83,12 @@ export const ViewLayout = () => {
     );
   }
 
+  // The role Homes are outside the base quote: with the scope setting off, "/"
+  // sends each persona to their first screen (Today's Site Dashboard is untouched).
+  if (location.pathname === "/" && !options) {
+    return <Navigate to={to(landingFor(person.role, false))} replace />;
+  }
+
   const screen = screenForPath(location.pathname);
   const allowed = !screen || canReach(screen, person.role, person.sopPublisher);
 
@@ -95,10 +101,10 @@ export const ViewLayout = () => {
         <EmptyState
           icon={<ShieldAlert className="h-8 w-8" />}
           title={t("gate.title")}
-          message={t("gate.body", { name: fullName(person), role: t(`role.${person.role}` as StringKey) })}
+          message={t(options ? "gate.body" : "gate.body.short", { name: fullName(person), role: t(`role.${person.role}` as StringKey) })}
           action={
             <Button variant="outline" onClick={() => navigate(to("/"))}>
-              {t("placeholder.backHome")}
+              {t(options ? "placeholder.backHome" : "placeholder.back")}
             </Button>
           }
         />

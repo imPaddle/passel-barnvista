@@ -1,3 +1,4 @@
+import { useOptions } from "@/demo/useOptions";
 import { useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AlertTriangle, BellRing, Contact, HelpCircle, MailX } from "lucide-react";
@@ -50,7 +51,9 @@ export const AlertsModern = () => {
 
   const tab: Tab = params.get("tab") === "directory" ? "directory" : "preview";
   const requested = params.get("event");
-  const event: AlertEvent = isAlertEvent(requested) ? requested : "workOrderApproval";
+  // The approval step is outside the base quote, and so is its alert.
+  const options = useOptions();
+  const event: AlertEvent = isAlertEvent(requested) && (options || requested !== "workOrderApproval") ? requested : options ? "workOrderApproval" : "workOrderNew";
   const workOrderId = params.get("wo");
 
   const go = (patch: Record<string, string | null>) => {
@@ -86,6 +89,7 @@ export const AlertsModern = () => {
 const Preview = ({ event, workOrderId, onPick }: { event: AlertEvent; workOrderId: string | null; onPick: (e: AlertEvent) => void }) => {
   const state = useDomain();
   const { t, lang } = useT();
+  const options = useOptions();
   const sample = useMemo(() => sampleFor(state, event, workOrderId), [state, event, workOrderId]);
   const modern = modernMessage(state, sample, lang);
   const today = todayMessage(state, sample);
@@ -98,9 +102,10 @@ const Preview = ({ event, workOrderId, onPick }: { event: AlertEvent; workOrderI
   return (
     <div data-testid="alert-preview" data-event={event}>
       <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label={t("al.event")}>
-        {(PICKABLE.includes(event) ? PICKABLE : [...PICKABLE, event]).map((e) => (
+        {(PICKABLE.includes(event) ? PICKABLE : [...PICKABLE, event]).filter((e) => options || e !== "workOrderApproval").map((e) => (
           <FilterPill key={e} active={e === event} onClick={() => onPick(e)}>
             {t(`al.event.${e}` as StringKey)}
+            {e === "workOrderApproval" && ` · ${t("proto.option")}`}
           </FilterPill>
         ))}
       </div>
@@ -194,6 +199,7 @@ const Preview = ({ event, workOrderId, onPick }: { event: AlertEvent; workOrderI
 const Directory = () => {
   const state = useDomain();
   const { t } = useT();
+  const options = useOptions();
   const rows = directoryRows(state);
   const people = maintenancePeople(state);
   const gaps = rows.filter((r) => r.gap).length;
@@ -236,7 +242,7 @@ const Directory = () => {
         r.gap ? (
           <span className="inline-flex items-center gap-1.5 text-sm text-warning" data-testid={`dir-gap-${r.site.id}`}>
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
-            {t(`al.dir.gap.${r.gap}` as StringKey)}
+            {t((r.gap === "noPrimary" && !options ? "al.dir.gap.noPrimary.base" : `al.dir.gap.${r.gap}`) as StringKey)}
           </span>
         ) : (
           <StatusBadge tone="success" label={t("al.dir.ok")} />

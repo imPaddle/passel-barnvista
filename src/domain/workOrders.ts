@@ -150,6 +150,12 @@ export interface NewWorkOrderInput {
   priority: WorkOrderPriority;
   deadlineDate: string;
   specialInstructions?: string;
+  /**
+   * Base quote (no approval step; plan/delivery-backlog.md): the work order is
+   * live when added, as today, and is assigned with today's Assigned To field.
+   */
+  live?: boolean;
+  assignedToId?: string | null;
 }
 
 /**
@@ -157,7 +163,7 @@ export interface NewWorkOrderInput {
  * approval; the approver (the site's maintenance primary) is told. Used by the
  * Today "Add work order" form too, which is how both views show the same record.
  */
-export const createWorkOrder = (state: DemoState, input: NewWorkOrderInput, requester: Person, now: number = Date.now()): { state: DemoState; id: string } => {
+export const createWorkOrder = (state: DemoState, { live = false, assignedToId = null, ...input }: NewWorkOrderInput, requester: Person, now: number = Date.now()): { state: DemoState; id: string } => {
   const number = String(Math.max(20417, ...state.workOrders.map((w) => Number(w.number) || 0)) + 1);
   const id = `wo-${number}`;
   const wo: WorkOrder = {
@@ -167,15 +173,20 @@ export const createWorkOrder = (state: DemoState, input: NewWorkOrderInput, requ
     status: "Pending",
     createdAt: iso(now),
     estimatedCompletionDate: null,
-    assignedToId: null,
+    assignedToId: live ? assignedToId : null,
     lastUpdated: iso(now),
     statusHistory: [{ status: "Pending", at: iso(now), byId: requester.id, comments: "Work order created." }],
     archivedAt: null,
     fromAudit: false,
     requestedById: requester.id,
-    approval: { state: "awaiting", byId: null, at: null },
+    approval: live ? { state: "approved", byId: requester.id, at: iso(now) } : { state: "awaiting", byId: null, at: null },
   };
   const next = { ...state, workOrders: [...state.workOrders, wo] };
+  if (live) {
+    // No approval: the site's directory and the assignee hear about the new work order at once.
+    const site = siteById(state, wo.siteId);
+    return { state: { ...next, alerts: withAlerts(next, wo, "workOrderNew", [site?.maintenancePrimaryId, site?.maintenanceBackupId, wo.assignedToId], now) }, id };
+  }
   return { state: { ...next, alerts: withAlerts(next, wo, "workOrderApproval", [approverFor(state, wo)?.id], now) }, id };
 };
 

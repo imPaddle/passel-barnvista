@@ -12,7 +12,10 @@ export const WhatChangedPanel = ({
   screen,
   open,
   onOpenChange,
+  options = false,
 }: {
+  /** The scope setting: also list the items answered only with it on. */
+  options?: boolean;
   screen: ScreenMeta | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -38,6 +41,14 @@ export const WhatChangedPanel = ({
               <li key={item} className="flex gap-3 rounded-lg border border-border bg-card p-3">
                 <Quote className="mt-0.5 h-4 w-4 shrink-0 text-brand-lilac" aria-hidden />
                 <span className="text-sm text-foreground">{item}</span>
+              </li>
+            ))}
+            {options && screen.optionScope?.map((item) => (
+              <li key={item} className="flex gap-3 rounded-lg border border-border bg-card p-3">
+                <Quote className="mt-0.5 h-4 w-4 shrink-0 text-brand-lilac" aria-hidden />
+                <span className="text-sm text-foreground">
+                  {item} <span className="ml-1 rounded-full border border-border px-1.5 text-[11px] font-medium text-muted-foreground">Option</span>
+                </span>
               </li>
             ))}
           </ul>

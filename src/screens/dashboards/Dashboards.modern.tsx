@@ -1,3 +1,6 @@
+import { OptionOnly } from "@/demo/OptionOnly";
+import { useOptions } from "@/demo/useOptions";
+import { OptionLabel } from "@/components/ProtoLabel";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -109,13 +112,21 @@ export const DashboardsModern = () => {
   const to = useScreenTo();
 
   const [filters, setFilters] = useState<DashboardFilters>(NO_FILTERS);
-  const [list, setList] = useState<ListKind>("notComplete");
-  const [query, setQuery] = useState("");
+  // Switching the list by pressing a figure, and searching and sorting it, are
+  // outside the base quote: with the scope setting off the list is always
+  // "Not complete", in its own order.
+  const showOptions = useOptions();
+  const [listState, setList] = useState<ListKind>("notComplete");
+  const [queryState, setQuery] = useState("");
+  const list: ListKind = showOptions ? listState : "notComplete";
+  const query = showOptions ? queryState : "";
   const [showAll, setShowAll] = useState(false);
   const [groupField, setGroupField] = useState<GroupField>("location");
   const [scoreBy, setScoreBy] = useState<"person" | "group" | "training">("person");
   const [noticeOpen, setNoticeOpen] = useState(false);
-  const { sortKey, sortDir, toggleSort } = useSort<SortKey>("urgency");
+  const sorting = useSort<SortKey>("urgency");
+  const sortKey: SortKey = showOptions ? sorting.sortKey : "urgency";
+  const { sortDir, toggleSort } = sorting;
 
   // A different persona has different people: start that view clean.
   useEffect(() => {
@@ -255,10 +266,12 @@ export const DashboardsModern = () => {
         subtitle={scopeLine}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => setNoticeOpen(true)}>
-              <Mail className="mr-1.5 h-4 w-4" aria-hidden />
-              {t("db.notice.open")}
-            </Button>
+            <OptionOnly>
+              <Button variant="outline" onClick={() => setNoticeOpen(true)}>
+                <Mail className="mr-1.5 h-4 w-4" aria-hidden />
+                {t("db.notice.open")}
+              </Button>
+            </OptionOnly>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button data-testid="export-menu">
@@ -324,8 +337,8 @@ export const DashboardsModern = () => {
               value={number(summary.assigned)}
               helper={t("db.fig.assigned.helper", { n: number(people.length) })}
               icon={<ClipboardList className="hidden h-4 w-4 sm:block" aria-hidden />}
-              pressed={list === "assigned"}
-              onPress={() => { setList("assigned"); setShowAll(false); }}
+              pressed={showOptions ? list === "assigned" : undefined}
+              onPress={showOptions ? () => { setList("assigned"); setShowAll(false); } : undefined}
             />
             <FigureTile
               data-testid="fig-complete"
@@ -335,8 +348,8 @@ export const DashboardsModern = () => {
               helper={t("db.fig.complete.helper", { percent: summary.percent })}
               icon={<CheckCircle2 className="hidden h-4 w-4 sm:block" aria-hidden />}
               tone="success"
-              pressed={list === "complete"}
-              onPress={() => { setList("complete"); setShowAll(false); }}
+              pressed={showOptions ? list === "complete" : undefined}
+              onPress={showOptions ? () => { setList("complete"); setShowAll(false); } : undefined}
             />
             <FigureTile
               data-testid="fig-notComplete"
@@ -346,8 +359,8 @@ export const DashboardsModern = () => {
               helper={summary.peopleNotComplete === 1 ? t("db.fig.notComplete.helper.one") : t("db.fig.notComplete.helper", { n: number(summary.peopleNotComplete) })}
               icon={<AlertTriangle className="hidden h-4 w-4 sm:block" aria-hidden />}
               tone={summary.notComplete ? "destructive" : "neutral"}
-              pressed={list === "notComplete"}
-              onPress={() => { setList("notComplete"); setShowAll(false); }}
+              pressed={showOptions ? list === "notComplete" : undefined}
+              onPress={showOptions ? () => { setList("notComplete"); setShowAll(false); } : undefined}
             />
           </div>
 
@@ -375,13 +388,15 @@ export const DashboardsModern = () => {
                   {listTitle} <span className="tabular-nums text-muted-foreground">({number(listRows.length)})</span>
                 </h2>
               </div>
-              <SearchInput value={query} onChange={(v) => { setQuery(v); setShowAll(false); }} placeholder={t("db.search")} containerClassName="w-full md:w-72" />
+              <OptionOnly className="w-full md:w-auto">
+                <SearchInput value={query} onChange={(v) => { setQuery(v); setShowAll(false); }} placeholder={t("db.search")} containerClassName="min-w-0 flex-1 md:w-72 md:flex-none" />
+              </OptionOnly>
             </div>
             <DataTable
               columns={columns}
               rows={shown}
               getRowKey={(r) => r.assignment.id}
-              sort={{ sortKey, sortDir, onSort: toggleSort }}
+              sort={showOptions ? { sortKey, sortDir, onSort: toggleSort } : undefined}
               mobile="stack"
               minWidth="min-w-[860px]"
               ariaLabel={listTitle}
@@ -419,7 +434,7 @@ export const DashboardsModern = () => {
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <CompletionByGroup state={state} rows={rows} field={groupField} />
+              <OptionOnly bare><CompletionByGroup state={state} rows={rows} field={groupField} /></OptionOnly>
               <TestScores state={state} rows={rows} field={groupField} by={scoreBy} onBy={setScoreBy} />
               <WorkOrders state={state} siteIds={dashboardSiteIds(state, people, viewer)} to={to("/work-orders")} />
               <Audits state={state} siteIds={dashboardSiteIds(state, people, viewer)} />
@@ -428,7 +443,7 @@ export const DashboardsModern = () => {
         </>
       )}
 
-      <NoticeDialog open={noticeOpen} onOpenChange={setNoticeOpen} state={state} viewer={viewer} />
+      <NoticeDialog open={showOptions && noticeOpen} onOpenChange={setNoticeOpen} state={state} viewer={viewer} />
     </div>
   );
 };
@@ -513,6 +528,7 @@ const CompletionByGroup = ({ state, rows, field }: { state: DemoState; rows: Das
       <div className="flex items-center gap-2">
         <GraduationCap className="h-4 w-4 text-muted-foreground" aria-hidden />
         <SectionHeader className="mb-0">{t("db.byGroup.title", { field: t(`db.filter.${field}` as StringKey).toLowerCase() })}</SectionHeader>
+        <OptionLabel className="ml-auto" />
       </div>
       {bars.length ? (
         <>

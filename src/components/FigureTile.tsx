@@ -32,21 +32,22 @@ export const FigureTile = ({
   helper?: ReactNode;
   icon?: ReactNode;
   tone?: FigureTone;
-  pressed: boolean;
-  onPress: () => void;
+  /** Leave both out for a figure that only shows its number (drawn as a plain tile). */
+  pressed?: boolean;
+  onPress?: () => void;
   delay?: number;
   className?: string;
   "data-testid"?: string;
-}) => (
-  <button
-    type="button"
-    aria-pressed={pressed}
-    onClick={onPress}
+}) => {
+  const Tag = onPress ? "button" : "div";
+  return (
+  <Tag
+    {...(onPress ? { type: "button" as const, "aria-pressed": Boolean(pressed), onClick: onPress } : {})}
     style={{ animationDelay: `${delay}ms` }}
     className={cn(
       "flex min-w-0 flex-col rounded-lg border bg-card p-3 text-left shadow-sm transition-[border-color,box-shadow,transform] sm:p-5",
       "animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-500 motion-reduce:animate-none motion-reduce:transition-none",
-      "hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] motion-reduce:hover:translate-y-0",
+      onPress && "hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] motion-reduce:hover:translate-y-0",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
       pressed ? "border-brand ring-1 ring-brand" : "border-border",
       className,
@@ -59,5 +60,6 @@ export const FigureTile = ({
     </span>
     <span className={cn("mt-1 text-3xl font-medium tracking-tight tabular-nums sm:text-4xl", VALUE_TONE[tone])}>{value}</span>
     {helper && <span className="mt-1 text-xs text-muted-foreground">{helper}</span>}
-  </button>
-);
+  </Tag>
+  );
+};

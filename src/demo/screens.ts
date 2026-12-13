@@ -22,6 +22,8 @@ export interface ScreenMeta {
   publisherOnly?: boolean;
   /** Request items this screen answers, quoted from the project request. */
   scope: string[];
+  /** Items raised outside the request that the screen answers only with the scope setting on. */
+  optionScope?: string[];
 }
 
 const ALL: Role[] = ["employee", "manager", "admin"];
@@ -112,6 +114,8 @@ export const SCREENS: ScreenMeta[] = [
     scope: [
       "Completed work orders are archived automatically.",
       "Archiving: completed work orders are hidden from active lists but remain searchable and included in reports.",
+    ],
+    optionScope: [
       "From the 12/11 call: the farm manager creates a work order, then review and approval, then tracking.",
       "From the 12/11 call: the maintenance team weighs biosecurity (which sites they may move between) against the priority of the work order.",
     ],
@@ -179,6 +183,8 @@ export interface NavEntry {
   icon: "home" | "training" | "sops" | "team" | "inPerson" | "workOrders" | "people" | "schedule" | "create" | "alerts" | "dashboards" | "publish";
   /** Sidebar section: the person's own work, their team, or set-up (admin and builder screens). */
   group: "me" | "team" | "setup";
+  /** Outside the base quote (plan/delivery-backlog.md): hidden unless the scope setting is on. */
+  option?: boolean;
   /** Paths that light this entry up. */
   match: (pathname: string, search: URLSearchParams) => boolean;
 }
@@ -186,11 +192,11 @@ export interface NavEntry {
 const at = (path: string) => (pathname: string) => pathname === path || pathname.startsWith(`${path}/`);
 
 const NAV: (NavEntry & { roles: Role[]; publisherOnly?: boolean })[] = [
-  { key: "home", group: "me", to: "/", labelKey: "nav.home", icon: "home", roles: ALL, match: (p, s) => p === "/" && s.get("tab") !== "team" },
+  { key: "home", group: "me", option: true, to: "/", labelKey: "nav.home", icon: "home", roles: ALL, match: (p, s) => p === "/" && s.get("tab") !== "team" },
   { key: "training", group: "me", to: "/training", labelKey: "nav.myTraining", icon: "training", roles: ALL, match: (p) => at("/training")(p) && !p.startsWith("/training/new") && !p.endsWith("/edit") },
   { key: "sops", group: "me", to: "/sops", labelKey: "nav.sops", icon: "sops", roles: ALL, match: (p, s) => at("/sops")(p) && s.get("action") !== "publish" },
   { key: "publish", group: "me", to: "/sops?action=publish", labelKey: "nav.publishSop", icon: "publish", roles: ALL, publisherOnly: true, match: (p, s) => p === "/sops" && s.get("action") === "publish" },
-  { key: "team", group: "team", to: "/?tab=team", labelKey: "nav.myTeam", icon: "team", roles: ["manager"], match: (p, s) => p === "/" && s.get("tab") === "team" },
+  { key: "team", group: "team", option: true, to: "/?tab=team", labelKey: "nav.myTeam", icon: "team", roles: ["manager"], match: (p, s) => p === "/" && s.get("tab") === "team" },
   { key: "dashboards", group: "team", to: "/dashboards", labelKey: "nav.dashboards", icon: "dashboards", roles: MANAGERS, match: at("/dashboards") },
   { key: "workOrders", group: "team", to: "/work-orders", labelKey: "nav.workOrders", icon: "workOrders", roles: MANAGERS, match: at("/work-orders") },
   { key: "inPerson", group: "team", to: "/in-person", labelKey: "nav.inPerson", icon: "inPerson", roles: MANAGERS, match: at("/in-person") },
@@ -211,14 +217,23 @@ export const NAV_GROUPS: { key: NavEntry["group"]; labelKey: string | null }[] =
 export const PHONE_TAB_ORDER: string[] = ["home", "training", "workOrders", "dashboards", "sops", "publish"];
 
 /**
- * Role-based navigation (spec 4.0): employee has Home, My training, SOPs;
+ * Role-based navigation (spec 4.0; Home and My team only with the scope
+ * setting on): employee has Home, My training, SOPs;
  * manager adds My team, In-person, Work orders, Create a training and
  * Dashboards; admin adds People, Schedule and Alerts; the SOP publisher adds
  * Publish. (Managers get Create a training and Dashboards because the request
  * has managers creating trainings and seeing their own reports' numbers.)
  */
-export const navFor = (role: Role, sopPublisher: boolean): NavEntry[] =>
-  NAV.filter((n) => n.roles.includes(role) && (!n.publisherOnly || sopPublisher));
+export const navFor = (role: Role, sopPublisher: boolean, options = false): NavEntry[] =>
+  NAV.filter((n) => n.roles.includes(role) && (!n.publisherOnly || sopPublisher) && (options || !n.option));
+
+/**
+ * Where a person lands. The role Homes are outside the base quote, so with the
+ * scope setting off an employee lands on My training and a manager or an admin
+ * on Dashboards (plan/delivery-backlog.md, fourth trim).
+ */
+export const landingFor = (role: Role, options: boolean): string =>
+  options ? "/" : role === "employee" ? "/training" : "/dashboards";
 
 /** Persona labels for the Demo menu and the sign-in page. */
 export const PERSONAS: { key: PersonaKey; labelKey: string; noteKey: string }[] = [

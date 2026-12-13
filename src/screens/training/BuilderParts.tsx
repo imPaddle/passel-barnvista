@@ -1,3 +1,4 @@
+import { OptionOnly } from "@/demo/OptionOnly";
 import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Check, Clock, Languages, Lightbulb, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -334,12 +335,15 @@ export const EndTestSection = ({ draft, lang, update }: { draft: Training; lang:
           ) : (
             <div className="flex flex-wrap gap-2">
               {suggestions.length > 0 && (
-                <Button size="sm" onClick={() => update(addSuggestedTestQuestions)}>
-                  <Sparkles aria-hidden />
-                  {t("ct.test.addSuggested", { n: suggestions.length })}
-                </Button>
+                <OptionOnly>
+                  <Button size="sm" onClick={() => update(addSuggestedTestQuestions)}>
+                    <Sparkles aria-hidden />
+                    {t("ct.test.addSuggested", { n: suggestions.length })}
+                  </Button>
+                </OptionOnly>
               )}
-              <Button size="sm" variant="outline" onClick={() => setEditing(blankQuestion(nextQuestionId(draft, "t")))}>
+              {/* Starts as True / False: the quickest question to write by hand. */}
+              <Button size="sm" variant="outline" onClick={() => setEditing(blankQuestion(nextQuestionId(draft, "t"), "trueFalse"))}>
                 <Plus aria-hidden />
                 {t("ct.test.add")}
               </Button>

@@ -1,3 +1,4 @@
+import { useOptions } from "@/demo/useOptions";
 import { useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -72,7 +73,10 @@ export const ScheduleModern = () => {
   const [params] = useSearchParams();
 
   const requested = params.get("tab");
-  const tab: Tab = requested === "rules" || requested === "onboarding" ? requested : "calendar";
+  // Base quote: the rules only (who is assigned, the onboarding window, expiration,
+  // auto-spread as a rule). The calendars with Apply and the onboarding list are options.
+  const options = useOptions();
+  const tab: Tab = !options ? "rules" : requested === "rules" || requested === "onboarding" ? requested : "calendar";
 
   const go = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams();
@@ -88,18 +92,18 @@ export const ScheduleModern = () => {
   return (
     <div>
       <PageHeader title={t("nav.schedule")} subtitle={t("sc.subtitle")} />
-      <SegmentedSwitch
+      {options && <SegmentedSwitch
         size="md"
         ariaLabel={t("sc.tabs")}
         value={tab}
         onChange={(v) => go({ tab: v === "calendar" ? null : v })}
         className="mb-4 max-w-full self-start overflow-x-auto"
         options={[
-          { value: "calendar" as const, label: t("sc.tab.calendar"), icon: <CalendarDays className="h-3.5 w-3.5" aria-hidden /> },
+          { value: "calendar" as const, label: `${t("sc.tab.calendar")} · ${t("proto.option")}`, icon: <CalendarDays className="h-3.5 w-3.5" aria-hidden /> },
           { value: "rules" as const, label: t("sc.tab.rules"), icon: <GraduationCap className="h-3.5 w-3.5" aria-hidden /> },
-          { value: "onboarding" as const, label: `${t("sc.tab.onboarding")} (${onboardingCount})`, icon: <UserPlus className="h-3.5 w-3.5" aria-hidden /> },
+          { value: "onboarding" as const, label: `${t("sc.tab.onboarding")} (${onboardingCount}) · ${t("proto.option")}`, icon: <UserPlus className="h-3.5 w-3.5" aria-hidden /> },
         ]}
-      />
+      />}
       {tab === "calendar" ? <CalendarTab params={params} go={go} /> : tab === "rules" ? <RulesTab /> : <OnboardingTab />}
     </div>
   );

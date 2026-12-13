@@ -65,14 +65,14 @@ export const ModernShell = ({ children }: { children: ReactNode }) => {
   const state = useDomain();
   const person = useCurrentPerson();
   const { t, lang } = useT();
-  const { embed } = useViewState();
+  const { embed, options } = useViewState();
   const location = useLocation();
   const navigate = useNavigate();
   const to = useScreenTo();
   const [moreOpen, setMoreOpen] = useState(false);
 
   const params = new URLSearchParams(location.search);
-  const nav = navFor(person.role, person.sopPublisher);
+  const nav = navFor(person.role, person.sopPublisher, options);
   const isActive = (entry: NavEntry) => entry.match(location.pathname, params);
   const site = siteById(state, person.siteId);
   const roleLabel = person.sopPublisher ? t("role.sopPublisher") : t(`role.${person.role}` as StringKey);
@@ -163,6 +163,11 @@ export const ModernShell = ({ children }: { children: ReactNode }) => {
                   >
                     <Icon className={cn("h-4 w-4 shrink-0", active && "text-gold")} aria-hidden />
                     <span className="truncate">{t(entry.labelKey as StringKey)}</span>
+                    {entry.option && (
+                      <span className="ml-auto shrink-0 rounded-full border border-sidebar-foreground/30 px-1.5 text-[10px] font-medium uppercase tracking-wide text-sidebar-foreground/70">
+                        {t("proto.option")}
+                      </span>
+                    )}
                   </Link>
                 );
               })}

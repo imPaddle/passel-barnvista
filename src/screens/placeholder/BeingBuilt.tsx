@@ -1,3 +1,4 @@
+import { useOptions } from "@/demo/useOptions";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { MapPinOff } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
@@ -12,6 +13,7 @@ export const NotInPrototypeModern = () => {
   const navigate = useNavigate();
   const to = useScreenTo();
   const { t } = useT();
+  const options = useOptions();
   return (
     <EmptyState
       icon={<MapPinOff className="h-8 w-8" />}
@@ -19,7 +21,7 @@ export const NotInPrototypeModern = () => {
       message={t("notInPrototype.body", { item: params.get("item") ?? "This screen" })}
       action={
         <Button variant="outline" onClick={() => navigate(to("/"))}>
-          {t("placeholder.backHome")}
+          {t(options ? "placeholder.backHome" : "placeholder.back")}
         </Button>
       }
     />

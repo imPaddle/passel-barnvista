@@ -1,3 +1,5 @@
+import { useOptions } from "@/demo/useOptions";
+import { OptionLabel } from "@/components/ProtoLabel";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -40,6 +42,7 @@ import {
 } from "@/domain";
 import { useScreenTo } from "@/demo/screenTo";
 import { formatDate, useT, type StringKey } from "@/i18n";
+import { maintenancePeople } from "@/domain";
 import { DayView } from "./DayView";
 import { WorkOrderBadges } from "./WorkOrderParts";
 import { WorkOrderDetail } from "./WorkOrderDetail";
@@ -68,13 +71,16 @@ export const WorkOrdersModern = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
 
+  // Outside the base quote: approval (chip, ordering, "Send for approval") and Plan my day.
+  const options = useOptions();
   const requestedTab = params.get("tab");
-  const tab: Tab = requestedTab === "archived" || requestedTab === "day" ? requestedTab : "active";
+  const tab: Tab = requestedTab === "archived" || (requestedTab === "day" && options) ? requestedTab : "active";
   const openId = params.get("wo");
   const adding = params.get("add") === "1";
 
   const [query, setQuery] = useState("");
-  const [facet, setFacet] = useState<Facet>("all");
+  const [facetState, setFacet] = useState<Facet>("all");
+  const facet: Facet = facetState === "approval" && !options ? "all" : facetState;
   const [showAll, setShowAll] = useState(false);
 
   /** Navigate within the screen, keeping the other parameters. */
@@ -118,8 +124,8 @@ export const WorkOrdersModern = () => {
         : facet === "aging" ? active.filter((w) => isAging(state, w))
         : active;
     // Requests waiting for approval first, then the most urgent.
-    return [...base].sort((a, b) => Number(isAwaitingApproval(b)) - Number(isAwaitingApproval(a)) || byUrgency(a, b));
-  }, [state, orders, active, archived, tab, facet, query, searching]);
+    return [...base].sort((a, b) => (options ? Number(isAwaitingApproval(b)) - Number(isAwaitingApproval(a)) : 0) || byUrgency(a, b));
+  }, [state, orders, active, archived, tab, facet, query, searching, options]);
 
   const shown = showAll ? rows : rows.slice(0, PAGE);
   const person = (id: string | null) => {
@@ -169,7 +175,7 @@ export const WorkOrdersModern = () => {
   const tabOptions = [
     { value: "active" as const, label: `${t("wo.tab.active")} (${active.length})`, icon: <ClipboardList className="h-3.5 w-3.5" aria-hidden /> },
     { value: "archived" as const, label: `${t("wo.tab.archived")} (${archived.length})`, icon: <Archive className="h-3.5 w-3.5" aria-hidden /> },
-    { value: "day" as const, label: t("wo.tab.day"), icon: <Route className="h-3.5 w-3.5" aria-hidden /> },
+    ...(options ? [{ value: "day" as const, label: `${t("wo.tab.day")} · ${t("proto.option")}`, icon: <Route className="h-3.5 w-3.5" aria-hidden /> }] : []),
   ];
 
   const open = openId ? state.workOrders.find((w) => w.id === openId) : undefined;
@@ -211,7 +217,7 @@ export const WorkOrdersModern = () => {
           ) : tab === "active" ? (
             <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label={t("wo.facets")}>
               <FilterPill active={facet === "all"} onClick={() => setFacet("all")} count={active.length}>{t("wo.facet.all")}</FilterPill>
-              <FilterPill active={facet === "approval"} onClick={() => setFacet("approval")} count={counts.approval}>{t("wo.facet.approval")}</FilterPill>
+              {options && <FilterPill active={facet === "approval"} onClick={() => setFacet("approval")} count={counts.approval}>{t("wo.facet.approval")} · {t("proto.option")}</FilterPill>}
               <FilterPill active={facet === "emergency"} onClick={() => setFacet("emergency")} count={counts.emergency}>{t("wo.facet.emergency")}</FilterPill>
               <FilterPill active={facet === "pastDue"} onClick={() => setFacet("pastDue")} count={counts.pastDue}>{t("wo.facet.pastDue")}</FilterPill>
               <FilterPill active={facet === "aging"} onClick={() => setFacet("aging")} count={counts.aging} title={t("wo.facet.aging.title", { n: state.settings.agingDays })}>{t("wo.facet.aging")}</FilterPill>
@@ -316,6 +322,7 @@ const AddWorkOrder = ({ open, onClose, onCreated }: { open: boolean; onClose: ()
     deadline: dateInput(Date.now() + 14 * DAY),
     specialInstructions: "",
     photo: false,
+    assignedToId: "",
   });
   const [form, setForm] = useState(blank);
   const [tried, setTried] = useState(false);
@@ -339,6 +346,10 @@ const AddWorkOrder = ({ open, onClose, onCreated }: { open: boolean; onClose: ()
     deadline: !form.deadline,
   };
   const approver = site ? approverFor(state, { siteId: site.id } as WorkOrder) : undefined;
+  // Base quote: no approval. The work order is live when added and carries today's Assigned To field.
+  const options = useOptions();
+  const people = useMemo(() => maintenancePeople(state), [state]);
+  const assignee = form.assignedToId || site?.maintenancePrimaryId || site?.maintenanceBackupId || people[0]?.id || "";
 
   const submit = () => {
     setTried(true);
@@ -358,13 +369,14 @@ const AddWorkOrder = ({ open, onClose, onCreated }: { open: boolean; onClose: ()
           priority: form.priority,
           deadlineDate: new Date(`${form.deadline}T17:00:00`).toISOString(),
           specialInstructions: form.specialInstructions.trim() || undefined,
+          ...(options ? {} : { live: true, assignedToId: assignee || null }),
         },
         viewer,
       );
       id = result.id;
       return result.state;
     });
-    toast.success(t("wo.created.toast", { who: approver ? fullName(approver) : "" }));
+    toast.success(options ? t("wo.created.toast", { who: approver ? fullName(approver) : "" }) : t("wo.added.toast"));
     onCreated(id);
   };
 
@@ -373,7 +385,7 @@ const AddWorkOrder = ({ open, onClose, onCreated }: { open: boolean; onClose: ()
       <DialogContent className="max-h-[92dvh] max-w-2xl overflow-y-auto" data-testid="wo-add-dialog">
         <DialogHeader>
           <DialogTitle>{t("wo.add")}</DialogTitle>
-          <DialogDescription>{t("wo.form.intro")}</DialogDescription>
+          <DialogDescription className={options ? undefined : "sr-only"}>{options ? t("wo.form.intro") : t("wo.add")}</DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -450,12 +462,28 @@ const AddWorkOrder = ({ open, onClose, onCreated }: { open: boolean; onClose: ()
             </Button>
           </Field>
 
+          {!options && (
+            <Field label={t("wo.col.assigned")} htmlFor="wo-assigned" wide className="sm:col-span-2">
+              <Select value={assignee} onValueChange={(v) => set("assignedToId", v)}>
+                <SelectTrigger id="wo-assigned" data-testid="wo-assigned"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {people.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {fullName(p)}
+                      {p.id === site?.maintenancePrimaryId ? ` · ${t("wo.approval.primary")}` : p.id === site?.maintenanceBackupId ? ` · ${t("wo.approval.backup")}` : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          )}
+
           <Field label={t("wo.form.instructions")} htmlFor="wo-notes" wide className="sm:col-span-2">
             <Textarea id="wo-notes" rows={2} value={form.specialInstructions} onChange={(e) => set("specialInstructions", e.target.value)} />
           </Field>
         </div>
 
-        <div className="rounded-lg border border-dashed border-border bg-muted/40 p-3 text-sm" data-testid="wo-form-next">
+        {options && <div className="rounded-lg border border-dashed border-border bg-muted/40 p-3 text-sm" data-testid="wo-form-next" data-option>
           <p className="flex items-center gap-1.5 font-medium text-foreground">
             <Wrench className="h-4 w-4 text-brand" aria-hidden />
             {t("wo.form.next.title")}
@@ -464,11 +492,12 @@ const AddWorkOrder = ({ open, onClose, onCreated }: { open: boolean; onClose: ()
             {t("wo.form.next.body", { who: approver ? fullName(approver) : t("wo.unassigned"), site: site?.name ?? "", date: form.deadline ? formatDate(new Date(`${form.deadline}T12:00:00`), lang) : "" })}{" "}
             {viewer.role === "admin" && <Link to={to("/alerts?event=workOrderApproval")} className="text-link underline-offset-2 hover:underline">{t("wo.form.next.preview")}</Link>}
           </p>
-        </div>
+          <OptionLabel className="mt-2" />
+        </div>}
 
         <DialogFooter className="gap-2 sm:gap-2">
           <Button variant="outline" onClick={onClose}>{t("wo.cancel")}</Button>
-          <Button onClick={submit} data-testid="wo-submit">{t("wo.form.submit")}</Button>
+          <Button onClick={submit} data-testid="wo-submit">{options ? t("wo.form.submit") : t("wo.add")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

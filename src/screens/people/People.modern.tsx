@@ -1,3 +1,5 @@
+import { OptionOnly } from "@/demo/OptionOnly";
+import { OptionLabel } from "@/components/ProtoLabel";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -100,7 +102,8 @@ export const PeopleModern = () => {
         }
       />
 
-      <ImportCard onOpen={(id) => go({ person: id })} onHistory={() => go({ tab: "imports" })} />
+      {/* The last-import card is outside the base quote; the Imports tab carries the sample import. */}
+      <OptionOnly bare><ImportCard onOpen={(id) => go({ person: id })} onHistory={() => go({ tab: "imports" })} /></OptionOnly>
 
       <SegmentedSwitch
         size="md"
@@ -207,6 +210,7 @@ const ImportCard = ({ onOpen, onHistory }: { onOpen: (id: string) => void; onHis
         <p className="font-medium text-foreground">{t("company.importTitle")}</p>
         <ProtoLabel kind="newService" />
         {run?.sample && <StatusBadge tone="info" label={t("pp.import.sample.badge")} />}
+        <OptionLabel className="ml-auto" />
       </div>
       {run ? (
         <>
@@ -232,8 +236,17 @@ const Imports = ({ onOpen }: { onOpen: (id: string) => void }) => {
   const state = useDomain();
   const { t, lang } = useT();
   const runs = useMemo(() => [...state.importRuns].sort((a, b) => b.date.localeCompare(a.date)), [state.importRuns]);
+  const done = sampleImportDone(state);
+  const runSample = () => {
+    updateDomain((s) => runSampleImport(s));
+    toast.success(t("pp.import.sample.toast"));
+  };
   return (
     <div data-testid="pp-imports">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <ProtoLabel kind="newService" />
+        <Button variant="outline" size="sm" onClick={runSample} disabled={done} className="ml-auto" data-testid="pp-imports-sample">{t("pp.import.sample")}</Button>
+      </div>
       <ul className="space-y-3">
         {runs.map((run) => (
           <li key={run.id}>
@@ -412,9 +425,11 @@ const Groups = () => {
           <li key={row.value} className="rounded-lg border border-border bg-card p-3 shadow-sm" data-testid="pp-group" data-value={row.value} data-people={row.people}>
             <div className="flex items-baseline justify-between gap-2">
               <p className="font-medium text-foreground">{groupValueLabel(state, field, row.value, lang)}</p>
-              <Link to={to(`/schedule?scope=group${field === "department" ? "" : `&field=${field}`}&value=${encodeURIComponent(row.value)}`)} className="shrink-0 text-xs text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40">
-                {t("pp.groups.calendar")}
-              </Link>
+              <OptionOnly className="shrink-0">
+                <Link to={to(`/schedule?scope=group${field === "department" ? "" : `&field=${field}`}&value=${encodeURIComponent(row.value)}`)} className="shrink-0 text-xs text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40">
+                  {t("pp.groups.calendar")}
+                </Link>
+              </OptionOnly>
             </div>
             <p className="text-xs tabular-nums text-muted-foreground">{t("team.peopleCount", { n: row.people })}</p>
             {row.trainings.length > 0 ? (

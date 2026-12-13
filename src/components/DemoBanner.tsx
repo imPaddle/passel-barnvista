@@ -24,6 +24,7 @@ import { PaletteToggle } from "./PaletteToggle";
 import { SegmentedSwitch } from "./SegmentedSwitch";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -61,7 +62,9 @@ const barButton =
  *  - Laptop / Phone: full width, or the same URL in a 390 px frame (hidden on a
  *    real phone, where the screen is already phone-sized).
  *  - EN / ES: language, Modernized only.
- *  - Demo menu: switch persona, Reset demo data, feedback and internal links.
+ *  - Demo menu: switch persona, "Show options outside the base quote" (off by
+ *    default; kept in the URL as `options=on|off`), Reset demo data, feedback
+ *    and internal links.
  *  - What changed: the request items the current Modernized screen answers.
  *
  * Every page renders below it (h-12), so layouts offset their content by `pt-12`.
@@ -74,7 +77,7 @@ export const DemoBanner = () => {
   const navigate = useNavigate();
   const state = useDomain();
   const session = useSession();
-  const { view, device, setView, setDevice } = useViewState();
+  const { view, device, options, setView, setDevice, setOptions } = useViewState();
   const [confirmReset, setConfirmReset] = useState(false);
   const [whatChanged, setWhatChanged] = useState(false);
 
@@ -220,12 +223,27 @@ export const DemoBanner = () => {
                   )}
                 </div>
               )}
+              {showInternalNav && (
               <div className="sm:hidden">
                 <DropdownMenuItem onSelect={() => setTheme(dark ? "light" : "dark")} className="gap-2">
                   {dark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
                   {dark ? "Light theme" : "Dark theme"}
                 </DropdownMenuItem>
               </div>
+              )}
+
+              {onScreen && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuCheckboxItem
+                    checked={options}
+                    onCheckedChange={(next) => setOptions(next === true)}
+                    onSelect={(event) => event.preventDefault()}
+                  >
+                    Show options outside the base quote
+                  </DropdownMenuCheckboxItem>
+                </>
+              )}
 
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setConfirmReset(true)} className="gap-2">
@@ -260,14 +278,14 @@ export const DemoBanner = () => {
               <PaletteToggle />
             </span>
           )}
-          <button
+          {showInternalNav && <button
             type="button"
             onClick={() => setTheme(dark ? "light" : "dark")}
             className={cn(barButton, "hidden sm:flex")}
             aria-label={dark ? "Switch to the light theme" : "Switch to the dark theme"}
           >
             {dark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
-          </button>
+          </button>}
           {user && (
             <Link to="/profile" aria-label="Feedback tracker profile" className={barButton}>
               <User className="h-4 w-4" aria-hidden />
@@ -276,7 +294,7 @@ export const DemoBanner = () => {
         </div>
       </div>
 
-      <WhatChangedPanel screen={screen} open={whatChanged} onOpenChange={setWhatChanged} />
+      <WhatChangedPanel screen={screen} open={whatChanged} onOpenChange={setWhatChanged} options={options} />
       <ConfirmDialog
         open={confirmReset}
         onOpenChange={setConfirmReset}

@@ -1,3 +1,5 @@
+import { OptionOnly } from "@/demo/OptionOnly";
+import { useOptions } from "@/demo/useOptions";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -362,6 +364,7 @@ const SessionDetail = ({ session, people, onBack }: { session: InPersonSession; 
   const state = useDomain();
   const { t, lang } = useT();
   const [adding, setAdding] = useState(false);
+  const options = useOptions();
   const [more, setMore] = useState<string[]>([]);
 
   useEffect(() => {
@@ -390,10 +393,12 @@ const SessionDetail = ({ session, people, onBack }: { session: InPersonSession; 
         subtitle={`${formatDate(session.date, lang, true)} · ${categoryLabel(session.category, lang)}${by ? ` · ${t("pp.sessions.by", { who: fullName(by) })}` : ""}`}
         actions={
           !adding && missed.length > 0 ? (
-            <Button variant="outline" onClick={() => setAdding(true)} data-testid="ip-add-attendees">
-              <UserPlus className="mr-1.5 h-4 w-4" aria-hidden />
-              {t("ip.addAttendees")}
-            </Button>
+            <OptionOnly>
+              <Button variant="outline" onClick={() => setAdding(true)} data-testid="ip-add-attendees">
+                <UserPlus className="mr-1.5 h-4 w-4" aria-hidden />
+                {t("ip.addAttendees")}
+              </Button>
+            </OptionOnly>
           ) : undefined
         }
       />
@@ -422,7 +427,7 @@ const SessionDetail = ({ session, people, onBack }: { session: InPersonSession; 
         </div>
 
         <div className="space-y-4">
-          {adding && (
+          {adding && options && (
             <Card className="p-4" data-testid="ip-add-panel">
               <p className="mb-3 font-medium text-foreground">{t("ip.addAttendees")}</p>
               <AttendeePicker people={missed} selected={more} onChange={setMore} />

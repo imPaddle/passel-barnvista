@@ -8,7 +8,7 @@ import { useViewState, viewSearch } from "./viewState";
  * the path is kept alongside the switches: `to("/?tab=team")`.
  */
 export const useScreenTo = () => {
-  const { view, device } = useViewState();
+  const { view, device, options } = useViewState();
   return useCallback(
     (path: string): To => {
       const [pathname, query] = path.split("?");
@@ -16,6 +16,8 @@ export const useScreenTo = () => {
       if (query) new URLSearchParams(query).forEach((value, key) => params.set(key, value));
       return { pathname, search: `?${params.toString()}` };
     },
-    [view, device],
+    // `options` is read by viewSearch itself; listed so links refresh when it flips.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [view, device, options],
   );
 };

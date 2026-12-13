@@ -1,3 +1,5 @@
+import { OptionOnly } from "@/demo/OptionOnly";
+import { OptionLabel } from "@/components/ProtoLabel";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -89,7 +91,7 @@ export const SopPageModern = () => {
       <div className={seesSignOffs ? "grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]" : "max-w-2xl space-y-4"}>
         <div className="space-y-4">
           <SignOffCard sop={sop} viewer={viewer} />
-          <MySignOffs sop={sop} viewer={viewer} />
+          <OptionOnly bare><MySignOffs sop={sop} viewer={viewer} /></OptionOnly>
           <VersionHistory sop={sop} />
         </div>
         {seesSignOffs && <WhoSigned sop={sop} viewer={viewer} />}
@@ -128,7 +130,7 @@ const SignOffCard = ({ sop, viewer }: { sop: Sop; viewer: Person }) => {
           <p className="mt-0.5 text-sm text-muted-foreground">{sop.audience.length === 0 ? t("sop.reference.nobody") : t("sop.reference.notYou")}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowing((v) => !v)} aria-expanded={showing} data-testid="sop-open-doc">
             <FileText className="mr-1.5 h-4 w-4" aria-hidden />
-            {showing ? t("sop.preview.close") : t("sop.sign.open", { n: version.number, file: labels.file(version.fileType) })}
+            {showing ? t("sop.preview.close") : t("sop.sign.open", { n: version.number, file: labels.openFile(version.fileType) })}
           </Button>
           {showing && <div className="mt-3"><DocumentPreview sop={sop} version={version} testId="sop-preview" /></div>}
         </div>
@@ -158,7 +160,7 @@ const SignOffCard = ({ sop, viewer }: { sop: Sop; viewer: Person }) => {
         {changed}
         <Button variant="outline" size="sm" onClick={() => setShowing((v) => !v)} aria-expanded={showing} data-testid="sop-open-doc">
           <FileText className="mr-1.5 h-4 w-4" aria-hidden />
-          {showing ? t("sop.preview.close") : t("sop.sign.open", { n: version.number, file: labels.file(version.fileType) })}
+          {showing ? t("sop.preview.close") : t("sop.sign.open", { n: version.number, file: labels.openFile(version.fileType) })}
         </Button>
         {showing && <DocumentPreview sop={sop} version={version} testId="sop-preview" />}
       </Card>
@@ -199,7 +201,7 @@ const SignOffCard = ({ sop, viewer }: { sop: Sop; viewer: Person }) => {
           data-testid="sop-open-doc"
         >
           <FileText className="mr-1.5 h-4 w-4" aria-hidden />
-          {showing ? t("sop.preview.close") : t("sop.sign.open", { n: version.number, file: labels.file(version.fileType) })}
+          {showing ? t("sop.preview.close") : t("sop.sign.open", { n: version.number, file: labels.openFile(version.fileType) })}
         </Button>
         {opened && <StatusBadge tone="success" label={t("sop.sign.opened")} />}
       </div>
@@ -227,7 +229,7 @@ const MySignOffs = ({ sop, viewer }: { sop: Sop; viewer: Person }) => {
   const current = currentVersion(sop).number;
   return (
     <Card className="p-4" data-testid="sop-mine">
-      <p className="mb-2 font-medium text-foreground">{t("sop.mine.title")}</p>
+      <p className="mb-2 flex items-center gap-2 font-medium text-foreground">{t("sop.mine.title")}<OptionLabel className="ml-auto" /></p>
       <ul className="divide-y divide-border">
         {rows.map(({ version, signOff }) => (
           <li key={version.number} className="flex items-center justify-between gap-3 py-2 text-sm" data-testid="sop-mine-row" data-version={version.number} data-signed={signOff ? "yes" : "no"}>

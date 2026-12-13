@@ -1,3 +1,4 @@
+import { OptionOnly } from "@/demo/OptionOnly";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { CalendarClock, Check, CheckCircle2, CircleHelp, ClipboardCheck, Clock, Eye, FileQuestion, RotateCcw, ShieldCheck, XCircle } from "lucide-react";
@@ -248,7 +249,7 @@ const TakeTraining = ({ trainingId }: { trainingId: string }) => {
                 {t("test.watchAgain")}
               </Button>
             </div>
-            <AttemptList attempts={record.attempts} />
+            {record.attempts.length > 0 && <OptionOnly block className="mt-5"><AttemptList attempts={record.attempts} /></OptionOnly>}
           </Card>
         )}
 
@@ -341,7 +342,7 @@ const TakeTraining = ({ trainingId }: { trainingId: string }) => {
                 {t("test.watchAgain")}
               </Button>
             </div>
-            <AttemptList attempts={record.attempts} />
+            {record.attempts.length > 0 && <OptionOnly block className="mt-5"><AttemptList attempts={record.attempts} /></OptionOnly>}
           </Card>
         )}
       </div>

@@ -252,6 +252,61 @@ to `h1`-`h4` globally).
   Switching persona in the Demo menu also sets the language to that person's
   preference.
 
+## Base quote and options (Chat I)
+
+**By default the prototype shows only what the initial project quote covers.**
+What the quote covers, and what is marked Later, is the project doc
+`plan/delivery-backlog.md`. Nothing was deleted: everything outside the quote is
+still in the code and comes back with one setting.
+
+- **The setting:** Demo menu > "Show options outside the base quote". Off by
+  default; kept in the URL as `options=on|off` (so the phone frame follows it)
+  and remembered. Read it with `useOptions()` (`src/demo/useOptions.ts`); never
+  read the URL parameter in a screen.
+- **Gating an item:** wrap it in `<OptionOnly>` (`src/demo/OptionOnly.tsx`):
+  nothing renders with the setting off, and with it on the item carries the
+  short **Option** pill (`OptionLabel`, the fourth `ProtoLabel` kind). `block`
+  puts the pill above a section; `bare` leaves the pill to the section's own
+  heading. For a tab or a chip, add ` · Option` to its label instead. No
+  sentence goes with the pill.
+- **A new feature that is not in the backlog's initial project is an option:**
+  gate it, do not ship it visible by default.
+- **Every flow must work end to end with the setting off.** Where a cut item
+  carried a step, the base flow has its own path:
+  - *Sign-in* is a simulated magic link for everyone (enter email, "check your
+    inbox", open the link in the drawn email). The Demo menu's persona switch is
+    the presenter's shortcut.
+  - *Home* (all three role views) and *My team* are options. With the setting
+    off `/` redirects on the Modernized side (`landingFor` in
+    `src/demo/screens.ts`): an employee to My training, a manager or an admin to
+    Dashboards. Today's Site Dashboard is untouched.
+  - *Create a training:* suggested in-video question points stay; the end test
+    is written by hand ("Add a question" opens on True / False). Options: "Add
+    3 suggested questions", Preview as an employee, Replace video, the
+    step-by-step processing status.
+  - *Work orders:* no approval. `createWorkOrder(..., { live: true,
+    assignedToId })` makes the work order live when added, with today's
+    Assigned To field on the form; a request left awaiting approval (the seed
+    has three) reads as an ordinary Pending work order. Options: Approve, the
+    step tracker, Plan my day with the biosecurity flags, the "Approval needed"
+    alert.
+  - *Dashboards:* the list is always "Not complete" in its own order. Options:
+    pressing a figure to switch the list, search and sort, the monthly notice
+    preview, the completion-by-group chart.
+  - *Schedule:* the Training rules only (who is assigned, the onboarding window,
+    certification period, auto-spread stated as a rule). Options: both
+    calendars with Apply, the Onboarding tab.
+  - *People:* the Imports tab carries "Run a sample import"; Transfer,
+    Deactivate and Rehire are offered for everyone. Options: the last-import
+    card, the change history on a person, calendar links, and the by-hand
+    restriction for people in the Paylocity file.
+  - *In-person:* adding attendees to a saved session is an option.
+  - *SOPs:* a document opens as its PDF copy (Simulated). Options: the in-page
+    Word / PowerPoint view (New service), "Your sign-offs" by version.
+  - *Take a training:* the list of earlier test attempts is an option.
+- **Theme:** light only on deployed builds (`forcedTheme` in `App.tsx`); the
+  toggle shows on the dev server. Push stays, labelled "Needs a decision".
+
 ## Commands
 
 `npm install`, `npm run dev` (http://localhost:8080), `npm run build`,
@@ -419,7 +474,9 @@ a registered reusable component - don't hand-roll a one-off inline.** In order:
   For a short list use `Select`.
 - **`FigureTile`** - a headline figure that is also a control (large tabular
   number under an uppercase label, `pressed` + `onPress`): the dashboard's
-  Assigned / Complete / Not complete. For a figure that is not a control, `StatCard`.
+  Assigned / Complete / Not complete. Leave `onPress` out and it is drawn as a
+  plain tile of the same size (the base quote has no list switching). For a
+  small KPI tile, `StatCard`.
 - **`BarList`** - a ranked list of thin horizontal bars for one measure across
   several groups (completion by site, average score by person). Every row
   carries its label and figure in text; pass rows already sorted.
@@ -431,8 +488,12 @@ a registered reusable component - don't hand-roll a one-off inline.** In order:
   (`components/alerts/MessagePreviews.tsx`) - how one alert looks on each
   channel; the push is drawn on a phone lock screen. Drawings only: pass a
   `ProtoLabel` as the badge, and all text already translated.
-- **`ProtoLabel`** - the prototype's three honesty labels as one short pill:
-  `kind="newService"`, `"decision"` or `"simulated"` (see the fiction rule).
+- **`OptionOnly`** (`src/demo/OptionOnly.tsx`) + **`useOptions`** - the gate for
+  anything outside the base quote (see "Base quote and options"): hidden with
+  the scope setting off, shown with the "Option" pill with it on.
+- **`ProtoLabel`** - the prototype's honesty labels as one short pill:
+  `kind="newService"`, `"decision"` or `"simulated"` (see the fiction rule),
+  plus `"option"` (`OptionLabel`) for an item outside the base quote.
   The explanation is the pill's tooltip; do not add a sentence beside it.
 - **`TrainingPlayer`** (`components/training/`) - the simulated training video
   (D8): captions from the transcript over a poster panel, play / pause / back /

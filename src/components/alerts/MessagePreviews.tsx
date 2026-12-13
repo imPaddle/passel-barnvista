@@ -22,9 +22,11 @@ const Frame = ({ icon, label, badge, children, className, testId }: { icon: Reac
 
 /** A short email: from, to, subject, a few lines and one button. */
 export const EmailPreview = ({
-  label, badge, from, toLabel, to, subject, lines, action, testId,
+  label, badge, from, toLabel, to, subject, lines, action, onAction, testId,
 }: {
-  label: ReactNode; badge?: ReactNode; from: string; toLabel: string; to: string; subject: string; lines: string[]; action?: string; testId?: string;
+  label: ReactNode; badge?: ReactNode; from: string; toLabel: string; to: string; subject: string; lines: string[]; action?: string;
+  /** Makes the email's button a real one (the simulated sign-in link). */
+  onAction?: () => void; testId?: string;
 }) => (
   <Frame icon={<Mail className="h-3.5 w-3.5" aria-hidden />} label={label} badge={badge} testId={testId}>
     <p className="text-xs text-muted-foreground">{from}</p>
@@ -33,7 +35,18 @@ export const EmailPreview = ({
     <div className="mt-2 space-y-1 text-sm text-foreground" data-part="body">
       {lines.map((line) => <p key={line}>{line}</p>)}
     </div>
-    {action && <span className="mt-3 inline-flex rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-brand-foreground">{action}</span>}
+    {action && onAction ? (
+      <button
+        type="button"
+        onClick={onAction}
+        data-part="action"
+        className="mt-3 inline-flex rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 active:scale-[0.99] motion-reduce:transition-none"
+      >
+        {action}
+      </button>
+    ) : action ? (
+      <span className="mt-3 inline-flex rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-brand-foreground">{action}</span>
+    ) : null}
   </Frame>
 );
 

@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "./lib/auth";
 import { isSupabaseConfigured } from "./lib/supabase";
+import { showInternalNav } from "./lib/internalNav";
 import { GatedLayout } from "./components/GatedLayout";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { FeedbackRoutes, FeedbackPreview } from "./features/feedback";
@@ -72,7 +73,9 @@ const BUILT: Record<string, { modern: JSX.Element; today: JSX.Element }> = {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+    {/* Light only on deployed builds (the dark theme is outside the base quote);
+        the dev server keeps the toggle. */}
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} forcedTheme={showInternalNav ? undefined : "light"}>
       <TooltipProvider>
         <Toaster />
         <Sonner />

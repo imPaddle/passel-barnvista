@@ -1,3 +1,5 @@
+import { useOptions } from "@/demo/useOptions";
+import { OptionLabel } from "@/components/ProtoLabel";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -174,7 +176,10 @@ export const PersonPage = ({ person, onBack, onOpen }: { person: Person; onBack:
 
   // The request: no roster changes typed into BarnVista for people in the Paylocity
   // file. Transfer, Deactivate and Rehire are offered only for people added by hand.
-  const byHand = person.source === "manual";
+  // That restriction, the change history and the calendar link are outside the
+  // base quote: with the scope setting off the three actions are offered for everyone.
+  const options = useOptions();
+  const byHand = !options || person.source === "manual";
 
   return (
     <div data-testid="pp-person" data-person={person.id} data-status={person.status} data-source={person.source}>
@@ -237,13 +242,19 @@ export const PersonPage = ({ person, onBack, onOpen }: { person: Person; onBack:
               <ReadOnlyField label={t("pp.field.start")} value={formatDate(person.startDate, lang, true)} />
               <ReadOnlyField label={t("pp.field.hire")} value={formatDate(person.hireDate, lang, true)} />
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">{t(person.source === "paylocity" ? "pp.note.paylocity" : "pp.note.manual")}</p>
+            {(options || person.source !== "paylocity") && (
+              <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                {t(person.source === "paylocity" ? "pp.note.paylocity" : "pp.note.manual")}
+                {person.source === "paylocity" && <OptionLabel />}
+              </p>
+            )}
           </Card>
 
-          <Card className="p-4" data-testid="pp-history">
+          {options && <Card className="p-4" data-testid="pp-history" data-option>
             <p className="mb-2 flex items-center gap-2 font-medium text-foreground">
               <History className="h-4 w-4 text-brand" aria-hidden />
               {t("pp.section.history")}
+              <OptionLabel className="ml-auto" />
             </p>
             {events.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("pp.history.none", { date: formatDate(person.hireDate, lang, true) })}</p>
@@ -264,7 +275,7 @@ export const PersonPage = ({ person, onBack, onOpen }: { person: Person; onBack:
                 })}
               </ol>
             )}
-          </Card>
+          </Card>}
         </div>
 
         <div className="space-y-4">
@@ -272,10 +283,10 @@ export const PersonPage = ({ person, onBack, onOpen }: { person: Person; onBack:
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <p className="font-medium text-foreground">{t("pp.section.training")}</p>
               <span className="text-xs tabular-nums text-muted-foreground">{t("pp.training.count", { n: training.current.length, open })}</span>
-              {active && (
+              {active && options && (
                 <Link to={to(`/schedule?person=${person.id}`)} className="ml-auto inline-flex items-center gap-1 text-xs text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40">
                   <CalendarDays className="h-3.5 w-3.5" aria-hidden />
-                  {t("pp.training.calendar")}
+                  {t("pp.training.calendar")} · {t("proto.option")}
                 </Link>
               )}
             </div>

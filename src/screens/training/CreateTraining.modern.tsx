@@ -1,3 +1,5 @@
+import { OptionOnly } from "@/demo/OptionOnly";
+import { useOptions } from "@/demo/useOptions";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, CalendarClock, Check, CheckCircle2, Circle, Eye, FileQuestion, FileVideo, Loader2, Pencil, RotateCcw, Send, Smartphone, Trash2, UploadCloud, Users } from "lucide-react";
@@ -101,6 +103,7 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
   const [dragging, setDragging] = useState(false);
   const [transcriptLang, setTranscriptLang] = useState<Lang>(lang);
   const [groupField, setGroupField] = useState<GroupField>("department");
+  const options = useOptions();
   const [previewing, setPreviewing] = useState(false);
   const [previewLang, setPreviewLang] = useState<Lang>(lang);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -385,7 +388,8 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
                   <ProtoLabel kind="newService" />
                 </p>
                 <MeterBar value={phase === "uploading" ? progress : 100} tone="brand" label={t("ct.s1.uploading")} />
-                <ol className="grid gap-1.5 text-sm sm:grid-cols-2">
+                {/* The step-by-step processing status is outside the base quote: one bar otherwise. */}
+                {options && <ol className="grid gap-1.5 text-sm sm:grid-cols-2" data-option>
                   {PIPELINE.map((step) => {
                     const at = PIPELINE.indexOf(step);
                     const now = PIPELINE.indexOf(phase);
@@ -396,7 +400,7 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
                       </li>
                     );
                   })}
-                </ol>
+                </ol>}
               </div>
             ) : video ? (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -407,10 +411,12 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
                   <p className="truncate text-sm font-medium text-foreground">{draft.video.fileName}</p>
                   <p className="text-sm text-muted-foreground">{t("ct.s1.ready", { length: length(draft.video.durationSeconds) })}</p>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => startUpload(SAMPLE_VIDEO.fileName)}>
-                  <RotateCcw aria-hidden />
-                  {t("ct.s1.replace")}
-                </Button>
+                <OptionOnly>
+                  <Button variant="outline" size="sm" onClick={() => startUpload(SAMPLE_VIDEO.fileName)}>
+                    <RotateCcw aria-hidden />
+                    {t("ct.s1.replace")}
+                  </Button>
+                </OptionOnly>
               </div>
             ) : (
               <div
@@ -630,7 +636,7 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
           <section aria-labelledby="ct-section-7">
             <div className="mb-3 flex items-center gap-3">
               <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold tabular-nums text-brand-foreground">7</span>
-              <h2 id="ct-section-7" className="text-base font-medium tracking-tight text-foreground">{t("ct.s7.title")}</h2>
+              <h2 id="ct-section-7" className="text-base font-medium tracking-tight text-foreground">{t(options ? "ct.s7.title" : "ct.s7.publish")}</h2>
             </div>
             <ul className="space-y-2 text-sm">
               {checklist.map((item) => (
@@ -660,10 +666,12 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
               </ul>
             )}
             <div className="mt-4 grid gap-2">
-              <Button variant="outline" disabled={!video || busy} onClick={() => { setPreviewLang(lang); setPreviewing(true); }}>
-                <Eye aria-hidden />
-                {t("ct.s7.preview")}
-              </Button>
+              <OptionOnly className="[&>button]:flex-1">
+                <Button variant="outline" disabled={!video || busy} onClick={() => { setPreviewLang(lang); setPreviewing(true); }}>
+                  <Eye aria-hidden />
+                  {t("ct.s7.preview")}
+                </Button>
+              </OptionOnly>
               <Button disabled={busy} onClick={publish}>
                 <Send aria-hidden />
                 {t(isDraft ? "ct.s7.publish" : "ct.s7.saveChanges")}

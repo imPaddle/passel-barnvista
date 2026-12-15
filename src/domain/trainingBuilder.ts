@@ -1,4 +1,4 @@
-import type { Assignment, Breakpoint, DemoState, GroupRule, L10n, Lang, Person, Question, QuestionType, Training } from "./types";
+import type { Assignment, DemoState, GroupRule, L10n, Lang, Person, Question, QuestionType, Training } from "./types";
 import { membersOf } from "./groups";
 import { buildContent, type ContentDef } from "./trainingContent";
 
@@ -8,9 +8,8 @@ import { buildContent, type ContentDef } from "./trainingContent";
  * `status: "draft"`; publishing flips the status and creates one assignment
  * for every member of the chosen groups.
  *
- * Nothing here transcribes, translates or reads a video. The transcript, the
- * suggested question points and the suggested test questions are one staged
- * sample, used for whatever file is chosen, and labelled Simulated on screen
+ * Nothing here transcribes, translates or reads a video. The transcript and
+ * the suggested test questions are one staged sample, used for whatever file is chosen, and labelled Simulated on screen
  * (D9). The sample is generic safety content written for the prototype.
  */
 
@@ -124,39 +123,8 @@ const sampleDef = (prefix: string): ContentDef => ({
     l("When you finish, turn the machine off, squeeze the trigger to release the pressure, and then disconnect the hose.", "Al terminar, apague la máquina, apriete el gatillo para liberar la presión y luego desconecte la manguera."),
     l("If the spray breaks your skin, tell your manager and get medical care right away, even if the cut looks small.", "Si el chorro le rompe la piel, avise a su gerente y busque atención médica de inmediato, aunque la herida parezca pequeña."),
   ],
-  pauses: [
-    {
-      afterLine: 1,
-      question: sampleQuestion(`${prefix}-v1`, "multiSelect",
-        l("Which protective equipment do you wear when pressure washing? Select all that apply.", "¿Qué equipo de protección usa al lavar a presión? Seleccione todos los que correspondan."),
-        [
-          ["Eye protection", "Protección para los ojos", true],
-          ["Waterproof gloves", "Guantes impermeables", true],
-          ["Non-slip boots", "Botas antideslizantes", true],
-          ["Open-toed shoes", "Calzado abierto"],
-        ],
-        l("Eye protection, waterproof gloves and non-slip boots are needed every time, even for a quick rinse.", "La protección para los ojos, los guantes impermeables y las botas antideslizantes se usan siempre, incluso para un enjuague rápido.")),
-    },
-    {
-      afterLine: 3,
-      question: sampleQuestion(`${prefix}-v2`, "trueFalse",
-        l("It is fine to rinse an electrical panel if you keep the wand moving.", "Se puede enjuagar un tablero eléctrico si mantiene la lanza en movimiento."),
-        TRUE_FALSE(false),
-        l("Keep the spray away from panels, outlets, heaters and fan motors at all times.", "Mantenga el chorro lejos de tableros, tomacorrientes, calentadores y motores de ventiladores en todo momento.")),
-    },
-    {
-      afterLine: 5,
-      question: sampleQuestion(`${prefix}-v3`, "multipleChoice",
-        l("What do you do right after turning the machine off?", "¿Qué hace justo después de apagar la máquina?"),
-        [
-          ["Disconnect the hose immediately", "Desconectar la manguera de inmediato"],
-          ["Squeeze the trigger to release the pressure", "Apretar el gatillo para liberar la presión", true],
-          ["Coil the hose and leave", "Enrollar la manguera e irse"],
-          ["Remove the nozzle", "Quitar la boquilla"],
-        ],
-        l("The hose stays under pressure after the machine is off. Release it at the trigger before you disconnect anything.", "La manguera sigue con presión después de apagar la máquina. Libérela con el gatillo antes de desconectar cualquier cosa.")),
-    },
-  ],
+  // No pauses: the builder does not offer questions during the video.
+  pauses: [],
   test: [
     sampleQuestion(`${prefix}-t1`, "multipleChoice",
       l("Why should you never point the wand at a person?", "¿Por qué nunca debe apuntar la lanza hacia una persona?"),
@@ -213,9 +181,10 @@ export const blankDraft = (id: string, createdById: string): Training => ({
 export const hasVideo = (t: Training): boolean => Boolean(t.video.fileName) && t.video.durationSeconds > 0;
 
 /**
- * What "uploading" a video adds to a draft: both transcripts, the suggested
- * question points, suggested test questions and, when the details are still
- * empty, a suggested title, description and category. All staged.
+ * What "uploading" a video adds to a draft: both transcripts, suggested test
+ * questions and, when the details are still empty, a suggested title,
+ * description and category. All staged. A training built here has no
+ * questions during the video.
  */
 export const withUploadedVideo = (t: Training, fileName: string, durationSeconds: number = SAMPLE_VIDEO.durationSeconds): Training => {
   const content = buildContent(sampleDef(t.id), durationSeconds);
@@ -228,65 +197,12 @@ export const withUploadedVideo = (t: Training, fileName: string, durationSeconds
     ...(untitled
       ? { title: SAMPLE_DETAILS.title, description: SAMPLE_DETAILS.description, category: SAMPLE_DETAILS.category, subCategory: SAMPLE_DETAILS.subCategory }
       : {}),
-    builder: { suggestions: content.breakpoints, testSuggestions: content.testQuestions, detailsSuggested: untitled },
+    builder: { suggestions: [], testSuggestions: content.testQuestions, detailsSuggested: untitled },
   };
-};
-
-const sortByTime = (list: Breakpoint[]) => [...list].sort((a, b) => a.time - b.time);
-
-/** Times a question can sit at: the end of each caption line except the last (the player pauses between lines). */
-export const breakpointSlots = (t: Training): number[] => t.transcripts.en.slice(0, -1).map((s) => s.end);
-
-const takenTimes = (t: Training, exceptId?: string): Set<number> =>
-  new Set([...t.breakpoints, ...(t.builder?.suggestions ?? [])].filter((b) => b.id !== exceptId).map((b) => b.time));
-
-/** The first slot with no question on it, or null when every slot is in use. */
-export const freeSlot = (t: Training): number | null => {
-  const taken = takenTimes(t);
-  return breakpointSlots(t).find((time) => !taken.has(time)) ?? null;
-};
-
-/** The slot a question would move to, one step earlier (-1) or later (+1), skipping slots in use. */
-export const slotToMoveTo = (t: Training, breakpointId: string, direction: -1 | 1): number | null => {
-  const bp = [...t.breakpoints, ...(t.builder?.suggestions ?? [])].find((b) => b.id === breakpointId);
-  if (!bp) return null;
-  const taken = takenTimes(t, breakpointId);
-  const slots = breakpointSlots(t).filter((time) => !taken.has(time) && (direction < 0 ? time < bp.time : time > bp.time));
-  return slots.length ? (direction < 0 ? slots[slots.length - 1] : slots[0]) : null;
 };
 
 const mapBuilder = (t: Training, fn: (b: NonNullable<Training["builder"]>) => NonNullable<Training["builder"]>): Training =>
   t.builder ? { ...t, builder: fn(t.builder) } : t;
-
-export const acceptSuggestion = (t: Training, breakpointId: string): Training => {
-  const bp = t.builder?.suggestions.find((b) => b.id === breakpointId);
-  if (!bp) return t;
-  return mapBuilder({ ...t, breakpoints: sortByTime([...t.breakpoints, bp]) }, (b) => ({ ...b, suggestions: b.suggestions.filter((s) => s.id !== breakpointId) }));
-};
-
-/** Remove a question point, whether it was still a suggestion or already accepted. */
-export const removeBreakpoint = (t: Training, breakpointId: string): Training =>
-  mapBuilder({ ...t, breakpoints: t.breakpoints.filter((b) => b.id !== breakpointId) }, (b) => ({ ...b, suggestions: b.suggestions.filter((s) => s.id !== breakpointId) }));
-
-const mapBreakpoint = (t: Training, breakpointId: string, fn: (b: Breakpoint) => Breakpoint): Training =>
-  mapBuilder({ ...t, breakpoints: sortByTime(t.breakpoints.map((b) => (b.id === breakpointId ? fn(b) : b))) }, (b) => ({
-    ...b,
-    suggestions: sortByTime(b.suggestions.map((s) => (s.id === breakpointId ? fn(s) : s))),
-  }));
-
-export const moveBreakpoint = (t: Training, breakpointId: string, direction: -1 | 1): Training => {
-  const time = slotToMoveTo(t, breakpointId, direction);
-  return time === null ? t : mapBreakpoint(t, breakpointId, (b) => ({ ...b, time }));
-};
-
-export const setBreakpointQuestion = (t: Training, breakpointId: string, question: Question): Training =>
-  mapBreakpoint(t, breakpointId, (b) => ({ ...b, question }));
-
-/** Add a question the uploader wrote, at a free slot. */
-export const addBreakpoint = (t: Training, question: Question): Training => {
-  const time = freeSlot(t);
-  return time === null ? t : { ...t, breakpoints: sortByTime([...t.breakpoints, { id: `bp-${question.id}`, time, question }]) };
-};
 
 /** A fresh question id that is unique inside the training. */
 export const nextQuestionId = (t: Training, kind: "v" | "t"): string => {
@@ -306,9 +222,6 @@ export const setTranscriptLine = (t: Training, lang: Lang, index: number, text: 
   ...t,
   transcripts: { ...t.transcripts, [lang]: t.transcripts[lang].map((s, i) => (i === index ? { ...s, text } : s)) },
 });
-
-/** The caption line that ends at a time (what the viewer has just heard when the video pauses there). */
-export const lineBefore = (t: Training, time: number, lang: Lang): string => t.transcripts[lang].find((s) => s.end === time)?.text ?? "";
 
 export const setEndTest = (t: Training, on: boolean): Training =>
   on ? (t.endTest ? t : { ...t, endTest: { passingPercent: 80, questions: [] } }) : { ...t, endTest: null };

@@ -1,28 +1,18 @@
 import { OptionOnly } from "@/demo/OptionOnly";
 import { useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Check, Clock, Languages, Lightbulb, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
-import { StatusBadge } from "@/components/StatusBadge";
+import { Check, Languages, Lightbulb, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { QuestionEditor } from "@/components/training/QuestionEditor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
-  acceptSuggestion,
-  addBreakpoint,
   addSuggestedTestQuestions,
   blankQuestion,
-  freeSlot,
-  lineBefore,
-  moveBreakpoint,
   needsTranslation,
   nextQuestionId,
   PASSING_OPTIONS,
-  removeBreakpoint,
   removeTestQuestion,
-  setBreakpointQuestion,
   setEndTest,
-  slotToMoveTo,
   upsertTestQuestion,
-  type Breakpoint,
   type Lang,
   type Question,
   type Training,
@@ -30,13 +20,12 @@ import {
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { formatClock, useT, type StringKey } from "@/i18n";
+import { useT, type StringKey } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 /**
  * Pieces of the Create a training screen (spec 4.2): the numbered section
- * card, the read-only summary of a question, the in-video question points on
- * their timeline, and the end test. Each takes the draft and an `update`
+ * card, the read-only summary of a question, and the end test. Each takes the draft and an `update`
  * function; nothing here saves on its own.
  */
 
@@ -119,140 +108,7 @@ export const QuestionSummary = ({ question, lang }: { question: Question; lang: 
 };
 
 // ---------------------------------------------------------------------------
-// 3. In-video questions
-// ---------------------------------------------------------------------------
-
-type Point = Breakpoint & { suggested: boolean };
-
-export const InVideoQuestions = ({ draft, lang, update }: { draft: Training; lang: Lang; update: UpdateDraft }) => {
-  const { t } = useT();
-  const [editing, setEditing] = useState<string | null>(null);
-  /** A question being written from scratch; it joins the video on Save. */
-  const [adding, setAdding] = useState<Question | null>(null);
-
-  const duration = draft.video.durationSeconds;
-  const points: Point[] = [
-    ...draft.breakpoints.map((b) => ({ ...b, suggested: false })),
-    ...(draft.builder?.suggestions ?? []).map((b) => ({ ...b, suggested: true })),
-  ].sort((a, b) => a.time - b.time);
-  const canAdd = freeSlot(draft) !== null;
-
-  return (
-    <div className="space-y-4">
-      {/* The timeline: where the video will pause. The list below says the same in words. */}
-      <div aria-hidden className="px-1">
-        <div className="relative h-2 rounded-full bg-muted">
-          {points.map((p) => (
-            <span
-              key={p.id}
-              style={{ left: `${(p.time / duration) * 100}%` }}
-              className={cn(
-                "absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background",
-                p.suggested ? "bg-gold" : "bg-brand",
-              )}
-            />
-          ))}
-        </div>
-        <div className="mt-1.5 flex justify-between text-xs tabular-nums text-muted-foreground">
-          <span>0:00</span>
-          <span className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-brand" />{t("ct.iv.legend.accepted")}</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-gold" />{t("ct.iv.legend.suggested")}</span>
-          </span>
-          <span>{formatClock(duration)}</span>
-        </div>
-      </div>
-
-      {points.length === 0 && !adding && <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted-foreground">{t("ct.iv.none")}</p>}
-
-      <ul className="space-y-3">
-        {points.map((p) => {
-          const earlier = slotToMoveTo(draft, p.id, -1);
-          const later = slotToMoveTo(draft, p.id, 1);
-          return (
-            <li key={p.id} data-testid="ct-point" className={cn("rounded-lg border p-3 sm:p-4", p.suggested ? "border-dashed border-gold/70 bg-gold/5" : "border-border bg-card")}>
-              <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums text-foreground">
-                  <Clock className="h-4 w-4 text-muted-foreground" aria-hidden />
-                  {t("ct.iv.pauseAt", { time: formatClock(p.time) })}
-                </span>
-                {p.suggested ? <StatusBadge tone="ai" label={t("ct.iv.suggested")} /> : <StatusBadge tone="success" label={t("ct.iv.accepted")} />}
-              </div>
-              <p className="mb-3 border-l-2 border-border pl-2.5 text-xs italic text-muted-foreground">
-                {t("ct.iv.after")} “{lineBefore(draft, p.time, lang)}”
-              </p>
-
-              {editing === p.id ? (
-                <QuestionEditor
-                  question={p.question}
-                  lang={lang}
-                  withExplanation
-                  onCancel={() => setEditing(null)}
-                  onSave={(q) => {
-                    update((d) => setBreakpointQuestion(d, p.id, q));
-                    setEditing(null);
-                  }}
-                />
-              ) : (
-                <>
-                  <QuestionSummary question={p.question} lang={lang} />
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {p.suggested && (
-                      <Button size="sm" onClick={() => update((d) => acceptSuggestion(d, p.id))}>
-                        <Check aria-hidden />
-                        {t("ct.iv.accept")}
-                      </Button>
-                    )}
-                    <Button size="sm" variant="outline" onClick={() => setEditing(p.id)}>
-                      <Pencil aria-hidden />
-                      {t("ct.edit")}
-                    </Button>
-                    <Button size="sm" variant="outline" disabled={earlier === null} onClick={() => update((d) => moveBreakpoint(d, p.id, -1))} aria-label={t("ct.iv.earlier.label", { time: formatClock(p.time) })}>
-                      <ArrowUp aria-hidden />
-                      {t("ct.iv.earlier")}
-                    </Button>
-                    <Button size="sm" variant="outline" disabled={later === null} onClick={() => update((d) => moveBreakpoint(d, p.id, 1))} aria-label={t("ct.iv.later.label", { time: formatClock(p.time) })}>
-                      <ArrowDown aria-hidden />
-                      {t("ct.iv.later")}
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => update((d) => removeBreakpoint(d, p.id))}>
-                      {p.suggested ? <X aria-hidden /> : <Trash2 aria-hidden />}
-                      {t(p.suggested ? "ct.iv.dismiss" : "ct.remove")}
-                    </Button>
-                  </div>
-                </>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-
-      {adding ? (
-        <QuestionEditor
-          question={adding}
-          lang={lang}
-          withExplanation
-          onCancel={() => setAdding(null)}
-          onSave={(q) => {
-            update((d) => addBreakpoint(d, q));
-            setAdding(null);
-          }}
-        />
-      ) : (
-        <div>
-          <Button variant="outline" size="sm" disabled={!canAdd} onClick={() => setAdding(blankQuestion(nextQuestionId(draft, "v")))}>
-            <Plus aria-hidden />
-            {t("ct.iv.add")}
-          </Button>
-          {!canAdd && <p className="mt-1.5 text-xs text-muted-foreground">{t("ct.iv.full")}</p>}
-        </div>
-      )}
-    </div>
-  );
-};
-
-// ---------------------------------------------------------------------------
-// 4. End test
+// 3. End test
 // ---------------------------------------------------------------------------
 
 export const EndTestSection = ({ draft, lang, update }: { draft: Training; lang: Lang; update: UpdateDraft }) => {

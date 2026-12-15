@@ -47,8 +47,8 @@ export const SCREENS: ScreenMeta[] = [
     scope: [
       "Creating one must be simple enough that a manager can record on an iPhone and publish in a few minutes.",
       "Upload, question setup, and test setup happen on one screen.",
-      "Uploading a video automatically generates English and Spanish transcripts and suggests break points for in-video questions.",
-      "The uploader is the only required reviewer. They review and adjust the suggestions, then publish.",
+      "Uploading a video automatically generates English and Spanish transcripts.",
+      "The uploader is the only required reviewer.",
       "Question types: multiple choice, true/false, and multi-select.",
     ],
   },

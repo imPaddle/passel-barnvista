@@ -167,10 +167,11 @@ export interface Training {
 
 /**
  * What the builder is still holding for the uploader to review: the suggested
- * in-video question points and end-test questions that have been neither
- * accepted nor dismissed. All of it is staged content, labelled Simulated.
+ * end-test questions that have been neither added nor dismissed. All of it is
+ * staged content, labelled on screen.
  */
 export interface TrainingBuilderState {
+  /** No longer filled: the builder has no questions during the video. Kept so saved drafts keep their shape. */
   suggestions: Breakpoint[];
   testSuggestions: Question[];
   /** True while the title, description and category are still the suggested ones. */

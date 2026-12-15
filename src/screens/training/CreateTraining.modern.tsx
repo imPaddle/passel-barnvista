@@ -56,26 +56,32 @@ import {
 import { useScreenTo } from "@/demo/screenTo";
 import { categoryLabel, departmentLabel, formatClock, formatDate, jobTitleLabel, useLength, useT, type StringKey } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { BuilderSection, EndTestSection, InVideoQuestions, type UpdateDraft } from "./BuilderParts";
+import { BuilderSection, EndTestSection, type UpdateDraft } from "./BuilderParts";
 
 /** How long after the last change a draft is saved, in ms. */
 const SAVE_AFTER = 400;
 
-type Phase = "idle" | "uploading" | "transcribing" | "translating" | "suggesting" | "ready";
-const PIPELINE: Phase[] = ["uploading", "transcribing", "translating", "suggesting"];
+type Phase = "idle" | "uploading" | "transcribing" | "translating" | "ready";
+const PIPELINE: Phase[] = ["uploading", "transcribing", "translating"];
 /** How long each staged step after the upload takes, in ms. */
 const STEP_MS = 750;
 
 /**
  * Create a training, Modernized (spec 4.2, the headline). One screen for what
  * is five admin screens today: add a video, review the generated English and
- * Spanish transcripts, accept or adjust the suggested in-video questions, set
- * up an optional end test, name it, pick who gets it, preview and publish.
+ * Spanish transcripts, set up an optional end test, name it, pick who gets it
+ * and publish. Six numbered sections: Video, Transcripts, End test, Details,
+ * Assign, Publish.
+ *
+ * The builder has no questions during the video (removed 2026-12-15): a
+ * training published from here plays straight through, and an open draft that
+ * still holds some has them dropped when it is opened. A published training
+ * opened for editing keeps the ones it has; the player is unchanged.
  *
  * The draft is saved as you go: coming back to this screen picks it up again.
- * Upload, transcription, translation and the suggestions are staged and
- * labelled Simulated (D9); publishing really does assign the training, so it
- * shows up in My training for everyone in the chosen groups.
+ * Upload, transcription and translation are staged and labelled (D9);
+ * publishing really does assign the training, so it shows up in My training
+ * for everyone in the chosen groups.
  */
 export const CreateTrainingModern = () => {
   const { id } = useParams();
@@ -94,8 +100,8 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
 
   const [draft, setDraft] = useState<Training | null>(() => {
     const now = getDomain();
-    if (editId) return now.trainings.find((x) => x.id === editId) ?? null;
-    return openDraftFor(now, person.id) ?? blankDraft(newDraftId(), person.id);
+    const found = editId ? now.trainings.find((x) => x.id === editId) ?? null : openDraftFor(now, person.id) ?? blankDraft(newDraftId(), person.id);
+    return found && withoutInVideoQuestions(found);
   });
   const [phase, setPhase] = useState<Phase>(() => (draft && hasVideo(draft) ? "ready" : "idle"));
   const [progress, setProgress] = useState(0);
@@ -140,18 +146,18 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
 
   const update: UpdateDraft = (fn) => setDraft((d) => (d ? fn(d) : d));
 
-  // ---- The staged upload: progress, then transcript, translation, suggestions ----
+  // ---- The staged upload: progress, then transcript and translation ----
   useEffect(() => {
     if (phase === "uploading") {
       const timer = window.setInterval(() => setProgress((p) => Math.min(100, p + 9)), 110);
       return () => window.clearInterval(timer);
     }
-    if (phase === "transcribing" || phase === "translating" || phase === "suggesting") {
+    if (phase === "transcribing" || phase === "translating") {
       const timer = window.setTimeout(() => {
-        if (phase === "suggesting") {
+        if (phase === "translating") {
           update((d) => withUploadedVideo(d, fileName || SAMPLE_VIDEO.fileName));
           setPhase("ready");
-        } else setPhase(phase === "transcribing" ? "translating" : "suggesting");
+        } else setPhase("translating");
       }, STEP_MS);
       return () => window.clearTimeout(timer);
     }
@@ -181,7 +187,6 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
   const video = hasVideo(draft);
   const busy = phase !== "idle" && phase !== "ready";
   const blockers = publishBlockers(state, draft);
-  const pendingSuggestions = draft.builder?.suggestions.length ?? 0;
   const dueDate = dueDateFor(draft);
   const spanish = affected.filter((p) => p.language === "es").length;
 
@@ -331,12 +336,8 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
     { key: "video", label: video ? t("ct.check.video", { length: length(draft.video.durationSeconds) }) : t("ct.check.video.missing"), ok: video },
     { key: "transcripts", label: t(video ? "ct.check.transcripts" : "ct.check.transcripts.missing"), ok: video },
     {
-      key: "questions", optional: true, ok: draft.breakpoints.length > 0,
-      label: draft.breakpoints.length === 0 ? t("ct.check.questions.none") : draft.breakpoints.length === 1 ? t("ct.check.questions.one") : t("ct.check.questions.many", { n: draft.breakpoints.length }),
-    },
-    {
       key: "test", optional: true, ok: Boolean(draft.endTest && draft.endTest.questions.length > 0),
-      label: draft.endTest ? t("ct.check.test", { n: draft.endTest.questions.length, passing: draft.endTest.passingPercent }) : t("ct.check.test.none"),
+      label: draft.endTest ? t(draft.endTest.questions.length === 1 ? "ct.check.test.one" : "ct.check.test", { n: draft.endTest.questions.length, passing: draft.endTest.passingPercent }) : t("ct.check.test.none"),
     },
     { key: "title", label: t(blockers.includes("title") ? "ct.check.title.missing" : "ct.check.title"), ok: !blockers.includes("title") },
     {
@@ -504,24 +505,14 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
             )}
           </BuilderSection>
 
-          {/* 3. In-video questions */}
-          <BuilderSection
-            n={3}
-            title={t("ct.s3.title")}
-            done={draft.breakpoints.length > 0 && pendingSuggestions === 0}
-            badge={pendingSuggestions > 0 ? <ProtoLabel kind="newService" /> : undefined}
-          >
-            {!video || busy ? <Waiting text={t(busy ? "ct.waiting.working" : "ct.waiting.video")} busy={busy} /> : <InVideoQuestions draft={draft} lang={lang} update={update} />}
-          </BuilderSection>
-
-          {/* 4. End test */}
-          <BuilderSection n={4} title={t("ct.s4.title")} done={Boolean(draft.endTest && draft.endTest.questions.length > 0)}>
+          {/* 3. End test */}
+          <BuilderSection n={3} title={t("ct.s4.title")} done={Boolean(draft.endTest && draft.endTest.questions.length > 0)}>
             <EndTestSection draft={draft} lang={lang} update={update} />
           </BuilderSection>
 
-          {/* 5. Details */}
+          {/* 4. Details */}
           <BuilderSection
-            n={5}
+            n={4}
             title={t("ct.s5.title")}
             done={!blockers.includes("title")}
             badge={draft.builder?.detailsSuggested ? <ProtoLabel kind="newService" /> : undefined}
@@ -580,8 +571,8 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
             </div>
           </BuilderSection>
 
-          {/* 6. Assign */}
-          <BuilderSection n={6} title={t("ct.s6.title")} done={affected.length > 0}>
+          {/* 5. Assign */}
+          <BuilderSection n={5} title={t("ct.s6.title")} done={affected.length > 0}>
             <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={t("ct.s6.groupBy")}>
               {GROUP_FIELDS.map((field) => (
                 <FilterPill key={field} active={groupField === field} onClick={() => setGroupField(field)} count={ruleValues(draft.assignTo, field).length || undefined}>
@@ -631,12 +622,12 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
           </BuilderSection>
         </div>
 
-        {/* 7. Preview and publish: a rail beside the sections on a laptop, the last section on a phone */}
+        {/* 6. Publish (with Preview as an option): a rail beside the sections on a laptop, the last section on a phone */}
         <Card className="p-4 sm:p-5 lg:sticky lg:top-20">
-          <section aria-labelledby="ct-section-7">
+          <section aria-labelledby="ct-section-6">
             <div className="mb-3 flex items-center gap-3">
-              <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold tabular-nums text-brand-foreground">7</span>
-              <h2 id="ct-section-7" className="text-base font-medium tracking-tight text-foreground">{t(options ? "ct.s7.title" : "ct.s7.publish")}</h2>
+              <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold tabular-nums text-brand-foreground">6</span>
+              <h2 id="ct-section-6" className="text-base font-medium tracking-tight text-foreground">{t(options ? "ct.s7.title" : "ct.s7.publish")}</h2>
             </div>
             <ul className="space-y-2 text-sm">
               {checklist.map((item) => (
@@ -654,9 +645,6 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
                 <CalendarClock className="h-4 w-4 text-muted-foreground" aria-hidden />
                 {t("ct.s7.due", { date: formatDate(dueDate, lang) })}
               </p>
-            )}
-            {pendingSuggestions > 0 && (
-              <p className="mt-3 text-xs text-muted-foreground">{t(pendingSuggestions === 1 ? "ct.s7.pending.one" : "ct.s7.pending.many", { n: pendingSuggestions })}</p>
             )}
             {publishTried && blockers.length > 0 && (
               <ul role="alert" className="mt-3 space-y-1 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -701,6 +689,18 @@ const Builder = ({ editId, onStartOver }: { editId?: string; onStartOver: () => 
       />
     </>
   );
+};
+
+/**
+ * The builder no longer has questions during the video. A draft that still
+ * holds some (accepted, or suggested and not yet reviewed) loses them when it
+ * is opened; a published training is left exactly as it is.
+ */
+const withoutInVideoQuestions = (t: Training): Training => {
+  if (t.status !== "draft") return t;
+  const suggested = t.builder?.suggestions.length ?? 0;
+  if (t.breakpoints.length === 0 && suggested === 0) return t;
+  return { ...t, breakpoints: [], builder: t.builder ? { ...t.builder, suggestions: [] } : t.builder };
 };
 
 const GROUP_FIELDS: GroupField[] = ["department", "location", "manager", "jobTitle"];

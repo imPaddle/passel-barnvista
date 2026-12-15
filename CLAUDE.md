@@ -118,9 +118,12 @@ to `h1`-`h4` globally).
   the one-screen builder, `/training/new` and `/training/:id/edit`). A training
   being built is a `Training` with `status: "draft"` (saved as you go; the
   builder resumes the person's open draft) and a `builder` field holding the
-  suggestions not yet reviewed. `withUploadedVideo()` stages the transcript,
-  suggested question points and suggested test questions (one sample, labelled
-  Simulated); `publishTraining()` publishes and creates one assignment per member
+  suggested test questions not yet added. `withUploadedVideo()` stages the
+  transcript and suggested test questions (one sample, labelled);
+  **the builder has no questions during the video** (removed 2026-12-15: six
+  sections, Video, Transcripts, End test, Details, Assign, Publish; a draft
+  that still holds some has them dropped when it is opened; a published
+  training keeps its own and the player is unchanged). `publishTraining()` publishes and creates one assignment per member
   of the chosen groups. Lists of trainings must skip drafts
   (`status === "published"`). The Today side of the same routes is the five-page
   walk in `CreateTraining.today.tsx`, whose field count is computed from the
@@ -280,7 +283,7 @@ still in the code and comes back with one setting.
     off `/` redirects on the Modernized side (`landingFor` in
     `src/demo/screens.ts`): an employee to My training, a manager or an admin to
     Dashboards. Today's Site Dashboard is untouched.
-  - *Create a training:* suggested in-video question points stay; the end test
+  - *Create a training:* no questions during the video in either mode; the end test
     is written by hand ("Add a question" opens on True / False). Options: "Add
     3 suggested questions", Preview as an employee, Replace video, the
     step-by-step processing status.

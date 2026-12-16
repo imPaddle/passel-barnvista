@@ -1,6 +1,6 @@
 import type { Assignment, AssignmentStatus, DemoState, GroupField, Person, Training } from "./types";
 import { groupValue } from "./groups";
-import { allReports, assignmentStatus, countWorkOrders, daysUntil, isCompleted, visiblePeople, type WorkOrderCounts } from "./selectors";
+import { allReports, assignmentStatus, auditMonthlyAverage, countWorkOrders, daysUntil, isCompleted, visiblePeople, type WorkOrderCounts } from "./selectors";
 
 /**
  * Dashboards and reports (plan/build-spec.md, section 4.6). Pure functions
@@ -205,19 +205,9 @@ export const workOrderSummary = (state: DemoState, siteIds: Set<string>, now: nu
   };
 };
 
-/** Average audit score per month for the given sites, oldest month first. */
-export const auditTrend = (state: DemoState, siteIds: Set<string>): { month: string; score: number }[] => {
-  const months = new Map<string, number[]>();
-  for (const a of state.auditSummaries) {
-    if (!siteIds.has(a.siteId)) continue;
-    const list = months.get(a.month);
-    if (list) list.push(a.score);
-    else months.set(a.month, [a.score]);
-  }
-  return [...months.entries()]
-    .map(([month, scores]) => ({ month, score: Math.round(scores.reduce((n, s) => n + s, 0) / scores.length) }))
-    .sort((a, b) => a.month.localeCompare(b.month));
-};
+/** Average audit score per month for the given sites, oldest month first (read from the audit results). */
+export const auditTrend = (state: DemoState, siteIds: Set<string>): { month: string; score: number }[] =>
+  auditMonthlyAverage(state.auditResults.filter((r) => siteIds.has(r.siteId)));
 
 // ---- Monthly manager notice ----------------------------------------------------------
 

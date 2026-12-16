@@ -150,6 +150,24 @@ export const SCREENS: ScreenMeta[] = [
     ],
   },
   {
+    path: "/audits", titleKey: "nav.audits", chat: "J", roles: ADMINS,
+    todayTitles: ["Audit", "Complete Audit"],
+    scope: [
+      "Audits: these stay in BarnVista, with scoring recorded over time.",
+      "Metrics: training compliance, test scores by individual and group, work order outstanding and completion, and audit results.",
+      "From the 12/11 call: import audit forms and edit the questions as we see fit.",
+      "From the 12/11 call: phones may not be allowed in the sow farms, so auditors fill in paper and key the numbers in afterwards.",
+    ],
+  },
+  {
+    path: "/rewards", titleKey: "nav.rewards", chat: "J", roles: MANAGERS,
+    todayTitles: ["Rewards (nothing today)"],
+    scope: [
+      "From the 12/15 demo: points for completed trainings, with reward levels set by an admin.",
+      "From the 12/11 call: for 2027 the safety side plans to tie bonuses to completing issued trainings.",
+    ],
+  },
+  {
     path: "/dashboards", titleKey: "nav.dashboards", chat: "G", roles: MANAGERS,
     todayTitles: ["Admin Dashboard", "My Reports", "Open Tests Report"],
     scope: [
@@ -180,7 +198,7 @@ export interface NavEntry {
   key: string;
   to: string;
   labelKey: string;
-  icon: "home" | "training" | "sops" | "team" | "inPerson" | "workOrders" | "people" | "schedule" | "create" | "alerts" | "dashboards" | "publish";
+  icon: "home" | "training" | "sops" | "team" | "inPerson" | "workOrders" | "people" | "schedule" | "create" | "alerts" | "dashboards" | "publish" | "audits" | "rewards";
   /** Sidebar section: the person's own work, their team, or set-up (admin and builder screens). */
   group: "me" | "team" | "setup";
   /** Outside the base quote (plan/delivery-backlog.md): hidden unless the scope setting is on. */
@@ -200,10 +218,13 @@ const NAV: (NavEntry & { roles: Role[]; publisherOnly?: boolean })[] = [
   { key: "dashboards", group: "team", to: "/dashboards", labelKey: "nav.dashboards", icon: "dashboards", roles: MANAGERS, match: at("/dashboards") },
   { key: "workOrders", group: "team", to: "/work-orders", labelKey: "nav.workOrders", icon: "workOrders", roles: MANAGERS, match: at("/work-orders") },
   { key: "inPerson", group: "team", to: "/in-person", labelKey: "nav.inPerson", icon: "inPerson", roles: MANAGERS, match: at("/in-person") },
+  { key: "audits", group: "team", to: "/audits", labelKey: "nav.audits", icon: "audits", roles: ADMINS, match: at("/audits") },
+  { key: "rewardsTeam", group: "team", to: "/rewards", labelKey: "nav.rewards", icon: "rewards", roles: ["manager"], match: at("/rewards") },
   { key: "create", group: "setup", to: "/training/new", labelKey: "nav.createTraining", icon: "create", roles: MANAGERS, match: (p) => p.startsWith("/training/new") || (p.startsWith("/training/") && p.endsWith("/edit")) },
   { key: "schedule", group: "setup", to: "/schedule", labelKey: "nav.schedule", icon: "schedule", roles: ADMINS, match: at("/schedule") },
   { key: "people", group: "setup", to: "/people", labelKey: "nav.people", icon: "people", roles: ADMINS, match: at("/people") },
   { key: "alerts", group: "setup", to: "/alerts", labelKey: "nav.alerts", icon: "alerts", roles: ADMINS, match: at("/alerts") },
+  { key: "rewards", group: "setup", to: "/rewards", labelKey: "nav.rewards", icon: "rewards", roles: ADMINS, match: at("/rewards") },
 ];
 
 /** The sidebar sections, in order. The first has no heading. */
@@ -220,7 +241,8 @@ export const PHONE_TAB_ORDER: string[] = ["home", "training", "workOrders", "das
  * Role-based navigation (spec 4.0; Home and My team only with the scope
  * setting on): employee has Home, My training, SOPs;
  * manager adds My team, In-person, Work orders, Create a training and
- * Dashboards; admin adds People, Schedule and Alerts; the SOP publisher adds
+ * Dashboards (and, since Chat J, their team's Rewards); admin adds Audits,
+ * People, Schedule, Alerts and the Rewards setup; the SOP publisher adds
  * Publish. (Managers get Create a training and Dashboards because the request
  * has managers creating trainings and seeing their own reports' numbers.)
  */

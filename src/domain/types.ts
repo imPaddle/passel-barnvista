@@ -121,6 +121,8 @@ export interface Question {
   correctChoiceIds: string[];
   /** Shown after a wrong answer, when present. */
   explanation?: L10n;
+  /** Written by the builder from the transcript and not yet edited by the author (labelled on screen). */
+  suggested?: boolean;
 }
 
 export interface TranscriptSegment {
@@ -386,12 +388,81 @@ export interface ImportRun {
   sample?: boolean;
 }
 
-/** Dashboard tile only; the audit screens are not part of the prototype. */
-export interface AuditSummary {
+/**
+ * Audits (Chat J). Field names follow today's Audit list and Complete Audit
+ * pages: Title, Frequency, Sub Category, Int/Ext, target dates, "Not
+ * Evaluated", "Auto Fail". Every audit, site result and score is invented.
+ */
+export type AuditAnswer = "pass" | "fail" | "notEvaluated";
+
+/** One line of an audit form (today: a "Standard"). */
+export interface AuditItem {
+  id: string;
+  text: L10n;
+  /** Today's "Auto Fail": failing this item fails the audit whatever the score. */
+  autoFail: boolean;
+}
+
+export interface AuditForm {
+  id: string;
+  title: L10n;
+  description: L10n;
+  category: string;
+  subCategory: string;
+  frequency: string;
+  intExt: string;
+  active: boolean;
+  items: AuditItem[];
+}
+
+/** One audit at one site, with today's two target dates. */
+export interface AuditTarget {
+  id: string;
+  formId: string;
   siteId: string;
-  /** "YYYY-MM" */
-  month: string;
-  score: number;
+  nextTargetDate: IsoDate;
+  lastTargetDate: IsoDate | null;
+}
+
+export interface AuditResultAnswer {
+  answer: AuditAnswer;
+  notes?: string;
+  /** The work order raised from this failed item, when one was. */
+  workOrderId?: string;
+}
+
+export interface AuditResult {
+  id: string;
+  formId: string;
+  siteId: string;
+  /** Today's "Taken Date": when the audit was done, which may be before it was keyed in. */
+  takenDate: IsoDate;
+  enteredAt: IsoDate;
+  enteredById: string;
+  /** Keyed in afterwards from a paper form. */
+  fromPaper: boolean;
+  answers: Record<string, AuditResultAnswer>;
+  /** Items passed, and items evaluated ("Score: n/n"). */
+  points: number;
+  possible: number;
+  autoFailed: boolean;
+}
+
+/** A reward level: reached at a points total within the calendar year. */
+export interface RewardLevel {
+  id: string;
+  name: L10n;
+  points: number;
+}
+
+/** Rewards setup (Chat J). What a level pays out is an HR and payroll decision. */
+export interface RewardSettings {
+  pointsPerTraining: number;
+  firstTimeBonus: number;
+  earlyBonus: number;
+  /** "Early" is at least this many days before the due date. */
+  earlyDays: number;
+  levels: RewardLevel[];
 }
 
 // ---------------------------------------------------------------------------
@@ -413,7 +484,9 @@ export interface DemoState {
   workOrders: WorkOrder[];
   alerts: Alert[];
   importRuns: ImportRun[];
-  auditSummaries: AuditSummary[];
+  auditForms: AuditForm[];
+  auditTargets: AuditTarget[];
+  auditResults: AuditResult[];
   settings: DemoSettings;
 }
 
@@ -427,6 +500,7 @@ export interface DemoSettings {
   onboardingDays: number;
   /** Auto-spread: at most one training per category per month, or per quarter (plan Question 12). */
   spreadCadence: "month" | "quarter";
+  rewards: RewardSettings;
 }
 
 /** The four demo personas (D11). All invented. */

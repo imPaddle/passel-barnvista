@@ -156,6 +156,8 @@ export interface NewWorkOrderInput {
    */
   live?: boolean;
   assignedToId?: string | null;
+  /** Raised from a failed audit item (today's "Audit WO"). */
+  fromAudit?: boolean;
 }
 
 /**
@@ -163,7 +165,7 @@ export interface NewWorkOrderInput {
  * approval; the approver (the site's maintenance primary) is told. Used by the
  * Today "Add work order" form too, which is how both views show the same record.
  */
-export const createWorkOrder = (state: DemoState, { live = false, assignedToId = null, ...input }: NewWorkOrderInput, requester: Person, now: number = Date.now()): { state: DemoState; id: string } => {
+export const createWorkOrder = (state: DemoState, { live = false, assignedToId = null, fromAudit = false, ...input }: NewWorkOrderInput, requester: Person, now: number = Date.now()): { state: DemoState; id: string } => {
   const number = String(Math.max(20417, ...state.workOrders.map((w) => Number(w.number) || 0)) + 1);
   const id = `wo-${number}`;
   const wo: WorkOrder = {
@@ -177,7 +179,7 @@ export const createWorkOrder = (state: DemoState, { live = false, assignedToId =
     lastUpdated: iso(now),
     statusHistory: [{ status: "Pending", at: iso(now), byId: requester.id, comments: "Work order created." }],
     archivedAt: null,
-    fromAudit: false,
+    fromAudit,
     requestedById: requester.id,
     approval: live ? { state: "approved", byId: requester.id, at: iso(now) } : { state: "awaiting", byId: null, at: null },
   };
@@ -435,12 +437,17 @@ export const siteAuditRows = (state: DemoState, siteId: string, now: number = Da
   const site = siteById(state, siteId);
   if (!site) return [];
   const responsible = state.people.find((p) => p.siteId === siteId && p.role === "manager" && p.status === "active")?.id ?? null;
-  const NAMES = ["Monthly Facility Audit", "Biosecurity Audit", "Safety Walkthrough"]; // TBC: real audit names
-  const rows = site.locations.flatMap((l) =>
-    l.areas.flatMap((a, i) => [
-      ...(a.auditsDueToday ? [{ key: `${l.name}-${a.name}-due`, deadline: iso(now), description: `${NAMES[i % NAMES.length]} - ${a.name}`, responsibleId: responsible, pastDue: false }] : []),
-      ...(a.auditsPastDue ? [{ key: `${l.name}-${a.name}-past`, deadline: iso(now - (3 + i) * DAY), description: `${NAMES[(i + 1) % NAMES.length]} - ${a.name}`, responsibleId: responsible, pastDue: true }] : []),
-    ]),
-  );
-  return rows.sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const midnight = new Date(now);
+  midnight.setHours(0, 0, 0, 0);
+  // The audits of this site whose target date is past or within the week (the Audits area's own records).
+  return state.auditTargets
+    .filter((t) => t.siteId === siteId && new Date(t.nextTargetDate).getTime() < midnight.getTime() + 8 * DAY)
+    .map((t) => ({
+      key: t.id,
+      deadline: t.nextTargetDate,
+      description: state.auditForms.find((f) => f.id === t.formId)?.title.en ?? "",
+      responsibleId: responsible,
+      pastDue: new Date(t.nextTargetDate).getTime() < midnight.getTime(),
+    }))
+    .sort((a, b) => a.deadline.localeCompare(b.deadline));
 };

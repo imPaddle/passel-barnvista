@@ -1,12 +1,13 @@
-import { OptionOnly } from "@/demo/OptionOnly";
-import { useState, type ReactNode } from "react";
-import { Check, Languages, Lightbulb, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Check, Languages, Lightbulb, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { ProtoLabel } from "@/components/ProtoLabel";
 import { QuestionEditor } from "@/components/training/QuestionEditor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
   addSuggestedTestQuestions,
   blankQuestion,
+  hasVideo,
   needsTranslation,
   nextQuestionId,
   PASSING_OPTIONS,
@@ -30,6 +31,9 @@ import { cn } from "@/lib/utils";
  */
 
 export type UpdateDraft = (fn: (draft: Training) => Training) => void;
+
+/** How long the staged "Writing questions" step takes, in ms. */
+const WRITE_MS = 1100;
 
 /** One numbered section of the builder. The number turns into a tick once the section has what it needs. */
 export const BuilderSection = ({
@@ -115,12 +119,26 @@ export const EndTestSection = ({ draft, lang, update }: { draft: Training; lang:
   const { t } = useT();
   const [editing, setEditing] = useState<Question | null>(null);
   const test = draft.endTest;
-  const suggestions = draft.builder?.testSuggestions ?? [];
+  // Switching the end test on writes a few questions from the transcript (staged; Chat J).
+  const [writing, setWriting] = useState(false);
+  const timer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const toggle = (on: boolean) => {
+    window.clearTimeout(timer.current);
+    update((d) => setEndTest(d, on));
+    setWriting(on && hasVideo(draft));
+    if (on && hasVideo(draft)) {
+      timer.current = window.setTimeout(() => {
+        update((d) => (d.endTest && d.endTest.questions.length === 0 ? addSuggestedTestQuestions(d) : d));
+        setWriting(false);
+      }, WRITE_MS);
+    }
+  };
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <Switch id="ct-test-on" checked={Boolean(test)} onCheckedChange={(on) => update((d) => setEndTest(d, on))} />
+        <Switch id="ct-test-on" checked={Boolean(test)} onCheckedChange={toggle} />
         <Label htmlFor="ct-test-on" className="text-sm font-medium">{t("ct.test.toggle")}</Label>
       </div>
 
@@ -141,7 +159,14 @@ export const EndTestSection = ({ draft, lang, update }: { draft: Training; lang:
             <span className="text-sm text-muted-foreground">{t("ct.test.passingHelp")}</span>
           </div>
 
-          {test.questions.length === 0 && !editing && (
+          {writing && (
+            <p role="status" className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-ai/50 bg-ai/5 px-3 py-4 text-sm text-foreground" data-testid="ct-test-writing">
+              <Loader2 className="h-4 w-4 animate-spin text-ai motion-reduce:animate-none" aria-hidden />
+              {t("ct.test.writing")}
+              <ProtoLabel kind="newService" />
+            </p>
+          )}
+          {test.questions.length === 0 && !editing && !writing && (
             <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted-foreground">{t("ct.test.none")}</p>
           )}
 
@@ -160,7 +185,15 @@ export const EndTestSection = ({ draft, lang, update }: { draft: Training; lang:
                   />
                 ) : (
                   <>
-                    <p className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("q.number", { n: i + 1, total: test.questions.length })}</p>
+                    <p className="mb-1 flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                      {t("q.number", { n: i + 1, total: test.questions.length })}
+                      {q.suggested && (
+                        <span className="inline-flex flex-wrap gap-1.5 normal-case tracking-normal" data-testid="ct-test-suggested">
+                          <ProtoLabel kind="simulated" />
+                          <ProtoLabel kind="newService" />
+                        </span>
+                      )}
+                    </p>
                     <QuestionSummary question={q} lang={lang} />
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Button size="sm" variant="outline" onClick={() => setEditing(q)}>
@@ -190,14 +223,6 @@ export const EndTestSection = ({ draft, lang, update }: { draft: Training; lang:
             />
           ) : (
             <div className="flex flex-wrap gap-2">
-              {suggestions.length > 0 && (
-                <OptionOnly>
-                  <Button size="sm" onClick={() => update(addSuggestedTestQuestions)}>
-                    <Sparkles aria-hidden />
-                    {t("ct.test.addSuggested", { n: suggestions.length })}
-                  </Button>
-                </OptionOnly>
-              )}
               {/* Starts as True / False: the quickest question to write by hand. */}
               <Button size="sm" variant="outline" onClick={() => setEditing(blankQuestion(nextQuestionId(draft, "t"), "trueFalse"))}>
                 <Plus aria-hidden />

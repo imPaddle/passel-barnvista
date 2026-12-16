@@ -42,6 +42,10 @@ import { InPersonToday } from "./screens/inperson/InPerson.today";
 import { SopsModern } from "./screens/sops/Sops.modern";
 import { SopPageModern } from "./screens/sops/SopPage";
 import { SopsToday } from "./screens/sops/Sops.today";
+import { AuditsModern } from "./screens/audits/Audits.modern";
+import { AuditsToday } from "./screens/audits/Audits.today";
+import { RewardsModern } from "./screens/rewards/Rewards.modern";
+import { RewardsToday } from "./screens/rewards/Rewards.today";
 import Catalog from "./pages/Catalog";
 import NotFound from "./pages/NotFound";
 import Profile from "./pages/Profile";
@@ -69,6 +73,8 @@ const BUILT: Record<string, { modern: JSX.Element; today: JSX.Element }> = {
   "/in-person": { modern: <InPersonModern />, today: <InPersonToday /> },
   "/sops": { modern: <SopsModern />, today: <SopsToday /> },
   "/sops/:id": { modern: <SopPageModern />, today: <SopsToday /> },
+  "/audits": { modern: <AuditsModern />, today: <AuditsToday /> },
+  "/rewards": { modern: <RewardsModern />, today: <RewardsToday /> },
 };
 
 const App = () => (

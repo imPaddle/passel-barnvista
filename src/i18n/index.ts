@@ -3,6 +3,7 @@ import { JOB_TITLE_ES, daysUntil, fullName, personById, siteById, useSession, ty
 import { useViewState } from "@/demo/viewState";
 import { PEOPLE_STRINGS } from "./peopleStrings";
 import { SOP_STRINGS } from "./sopStrings";
+import { AUDIT_STRINGS } from "./auditStrings";
 
 /**
  * English / Spanish copy for the Modernized view (D10, widened 2026-12-11):
@@ -527,7 +528,6 @@ const STRINGS = {
   "db.audit.latest": { en: "Average score, {month}", es: "Puntaje promedio, {month}" },
   "db.audit.trend": { en: "Average audit score by month", es: "Puntaje promedio de auditorías por mes" },
   "db.audit.empty": { en: "No audit results for the sites in this view.", es: "No hay resultados de auditorías para los sitios de esta vista." },
-  "db.audit.note": { en: "Audit screens are not in this prototype.", es: "Las pantallas de auditoría no están en este prototipo." },
   "db.notice.open": { en: "Monthly notice", es: "Aviso mensual" },
   "db.notice.title": { en: "Monthly manager notice", es: "Aviso mensual para gerentes" },
   "db.notice.description": { en: "Sent to each manager on the first of the month.", es: "Se envía a cada gerente el primer día del mes." },
@@ -798,6 +798,8 @@ const STRINGS = {
   ...PEOPLE_STRINGS,
   // SOPs and sign-off (Chat F) live in their own file.
   ...SOP_STRINGS,
+  // Audits and Rewards (Chat J)
+  ...AUDIT_STRINGS,
 } satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof STRINGS;

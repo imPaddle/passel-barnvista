@@ -1,4 +1,4 @@
-import type { Assignment, AssignmentStatus, DemoState, Person, Site, Sop, Training, WorkOrder } from "./types";
+import type { Assignment, AssignmentStatus, AuditResult, DemoState, Person, Site, Sop, Training, WorkOrder } from "./types";
 import { COMPLETED_STATUS } from "./options";
 import { matchesAnyRule } from "./groups";
 
@@ -187,10 +187,36 @@ export const workOrderAlertCount = (state: DemoState, personId: string): number 
 
 // ---- Audits ---------------------------------------------------------------------
 
+/** A result's score as a percent of the items evaluated. */
+export const auditPercent = (r: Pick<AuditResult, "points" | "possible">): number =>
+  r.possible ? Math.round((r.points / r.possible) * 100) : 0;
+
+const monthKey = (date: string): string => {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+
+/** Average audit score per month ("YYYY-MM"), oldest first, from the audit results themselves. */
+export const auditMonthlyAverage = (results: AuditResult[], months = 6, now: number = Date.now()): { month: string; score: number }[] => {
+  const byMonth = new Map<string, number[]>();
+  for (const r of results) {
+    const key = monthKey(r.takenDate);
+    const list = byMonth.get(key);
+    if (list) list.push(auditPercent(r));
+    else byMonth.set(key, [auditPercent(r)]);
+  }
+  const today = new Date(now);
+  const keys = Array.from({ length: months }, (_, i) => monthKey(new Date(today.getFullYear(), today.getMonth() - (months - 1 - i), 1).toISOString()));
+  return keys
+    .filter((k) => byMonth.has(k))
+    .map((month) => {
+      const scores = byMonth.get(month)!;
+      return { month, score: Math.round(scores.reduce((n, x) => n + x, 0) / scores.length) };
+    });
+};
+
 /** Average audit score across sites for the latest month in the data. */
 export const latestAuditAverage = (state: DemoState): { month: string; score: number } | null => {
-  if (!state.auditSummaries.length) return null;
-  const month = state.auditSummaries.reduce((m, a) => (a.month > m ? a.month : m), "");
-  const rows = state.auditSummaries.filter((a) => a.month === month);
-  return { month, score: Math.round(rows.reduce((n, a) => n + a.score, 0) / rows.length) };
+  const trend = auditMonthlyAverage(state.auditResults);
+  return trend.length ? trend[trend.length - 1] : null;
 };

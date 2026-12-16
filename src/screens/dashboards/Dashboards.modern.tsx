@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   ChevronDown,
   ClipboardCheck,
@@ -692,11 +693,13 @@ const WorkOrders = ({ state, siteIds, to }: { state: DemoState; siteIds: Set<str
 };
 
 // ---------------------------------------------------------------------------
-// Audit results (tile only: audits are outside the prototype)
+// Audit results (read from the Audits area's records; an admin can open it from here)
 // ---------------------------------------------------------------------------
 
 const Audits = ({ state, siteIds }: { state: DemoState; siteIds: Set<string> }) => {
   const { t, lang } = useT();
+  const to = useScreenTo();
+  const viewer = useCurrentPerson();
   const trend = auditTrend(state, siteIds);
   const latest = trend[trend.length - 1];
   const monthName = (month: string) => {
@@ -708,6 +711,16 @@ const Audits = ({ state, siteIds }: { state: DemoState; siteIds: Set<string> }) 
       <div className="flex items-center gap-2">
         <ClipboardCheck className="h-4 w-4 text-muted-foreground" aria-hidden />
         <SectionHeader className="mb-0">{t("db.audit.title")}</SectionHeader>
+        {viewer.role === "admin" && (
+          <Link
+            to={to("/audits?tab=results")}
+            data-testid="audits-link"
+            className="ml-auto inline-flex items-center gap-1 rounded text-sm font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+          >
+            {t("db.audit.open")}
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        )}
       </div>
       {latest ? (
         <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
@@ -730,7 +743,6 @@ const Audits = ({ state, siteIds }: { state: DemoState; siteIds: Set<string> }) 
       ) : (
         <p className="py-6 text-center text-sm text-muted-foreground">{t("db.audit.empty")}</p>
       )}
-      <p className="mt-4 text-xs text-muted-foreground">{t("db.audit.note")}</p>
     </Card>
   );
 };

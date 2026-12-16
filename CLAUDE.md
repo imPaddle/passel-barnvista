@@ -2,7 +2,7 @@
 
 This is a **clickable prototype of a modernized BarnVista for Passel Farms**,
 built on the prototype-starter shell. It is a scoping prototype for a client
-demo (2026-12-15, 4:30 pm Eastern), not the product: no real backend, sign-in, integrations or
+demo (held 2026-12-15), not the product: no real backend, sign-in, integrations or
 data. These instructions set the handling rules, the quality bar and the reuse
 contract; keep them current as the prototype grows.
 
@@ -210,6 +210,35 @@ to `h1`-`h4` globally).
   form on `?action=publish`, `SopPage.tsx` sign-off page, history and report,
   `Sops.today.tsx` the three-step walk). The document itself is a labelled
   stand-in (`DocumentPreview`): no file is stored.
+- **Audits: `src/domain/audits.ts`** (pure functions behind `/audits`, built in
+  Chat J after the 2026-12-15 demo; admins only for now). An `AuditForm`
+  (today: an Audit with its Standards) is done at a site against an
+  `AuditTarget` (Next / Last Target Date); each time it is done an
+  `AuditResult` is stored with its score ("Score: n/n": items passed over
+  items evaluated; "Not evaluated" counts in neither). `completeAudit()` saves
+  the result and moves the target dates on by the form's frequency, and is the
+  one function both views call. `raiseAuditWorkOrder()` makes a live work
+  order (WO Type "Corrective Action", `fromAudit`) from a failed item.
+  **"From paper" is the same form as a grid with a Taken Date
+  (`fromPaper: true`), labelled "Needs a decision"**: whether phones are
+  allowed in the sow farms is plan Question 29. Form items are edited in
+  place (`addAuditItem`, `setAuditItemText` one language at a time,
+  `moveAuditItem`, `setAuditItemAutoFail`, `removeAuditItem`). Results over
+  time: `auditScoreTrend`, `auditScoreBySite`, `repeatFails`. **The dashboard's
+  audit tile and Today's Site Dashboard panel read these records**
+  (`auditMonthlyAverage`, `siteAuditRows`). The seed is `src/domain/auditSeed.ts`
+  (its own random sequence; real field names and option values, invented
+  audits, items and scores). The answer model is Pass / Fail / Not evaluated on
+  both sides; today's Dropdown / Radio / Text answer types are not rebuilt.
+- **Rewards: `src/domain/rewards.ts`** (behind `/rewards` and the card on My
+  training, Chat J). **Points are never stored:** `pointsFor()` works them out
+  from the completion records of the calendar year (per completed training,
+  plus a bonus for passing the end test at the first attempt and one for
+  finishing `earlyDays` before the due date), so a change to
+  `settings.rewards` applies to everyone at once and points start again on
+  January 1. The admin edits the setup; a manager sees the same route without
+  it, for their reports. The setup carries "Needs a decision" (what a level
+  pays out is an HR and payroll rule).
 - **Links keep the switches.** Never write `<Link to="/training">` in a screen:
   use `const to = useScreenTo()` and `to("/training")` (`src/demo/screenTo.ts`),
   including for `navigate(to(...))`. Read the switches with `useViewState()`.
@@ -273,7 +302,10 @@ still in the code and comes back with one setting.
   heading. For a tab or a chip, add ` · Option` to its label instead. No
   sentence goes with the pill.
 - **A new feature that is not in the backlog's initial project is an option:**
-  gate it, do not ship it visible by default.
+  gate it, do not ship it visible by default. **Three exceptions, asked for by
+  Nate after the 2026-12-15 demo and shown by default:** Audits, the written
+  end-test questions, and Rewards. They enter the initial project; the
+  re-pricing is the backlog chat's (`plan/chat-j-handoff.md`).
 - **Every flow must work end to end with the setting off.** Where a cut item
   carried a step, the base flow has its own path:
   - *Sign-in* is a simulated magic link for everyone (enter email, "check your
@@ -283,10 +315,12 @@ still in the code and comes back with one setting.
     off `/` redirects on the Modernized side (`landingFor` in
     `src/demo/screens.ts`): an employee to My training, a manager or an admin to
     Dashboards. Today's Site Dashboard is untouched.
-  - *Create a training:* no questions during the video in either mode; the end test
-    is written by hand ("Add a question" opens on True / False). Options: "Add
-    3 suggested questions", Preview as an employee, Replace video, the
-    step-by-step processing status.
+  - *Create a training:* no questions during the video in either mode. Switching
+    the end test on writes three questions from the transcript (Chat J:
+    `addSuggestedTestQuestions`, each marked `suggested` and labelled Simulated
+    and New service until the author edits it); the author can edit, remove or
+    add ("Add a question" opens on True / False). Options: Preview as an
+    employee, Replace video, the step-by-step processing status.
   - *Work orders:* no approval. `createWorkOrder(..., { live: true,
     assignedToId })` makes the work order live when added, with today's
     Assigned To field on the form; a request left awaiting approval (the seed

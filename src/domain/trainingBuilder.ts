@@ -189,7 +189,7 @@ export const hasVideo = (t: Training): boolean => Boolean(t.video.fileName) && t
 export const withUploadedVideo = (t: Training, fileName: string, durationSeconds: number = SAMPLE_VIDEO.durationSeconds): Training => {
   const content = buildContent(sampleDef(t.id), durationSeconds);
   const untitled = !t.title.en.trim() && !t.title.es.trim();
-  return {
+  const next: Training = {
     ...t,
     video: { ...t.video, fileName, durationSeconds },
     transcripts: content.transcripts,
@@ -199,6 +199,8 @@ export const withUploadedVideo = (t: Training, fileName: string, durationSeconds
       : {}),
     builder: { suggestions: [], testSuggestions: content.testQuestions, detailsSuggested: untitled },
   };
+  // The end test was switched on before there was a video: its questions are written now.
+  return next.endTest && next.endTest.questions.length === 0 ? addSuggestedTestQuestions(next) : next;
 };
 
 const mapBuilder = (t: Training, fn: (b: NonNullable<Training["builder"]>) => NonNullable<Training["builder"]>): Training =>
@@ -226,16 +228,31 @@ export const setTranscriptLine = (t: Training, lang: Lang, index: number, text: 
 export const setEndTest = (t: Training, on: boolean): Training =>
   on ? (t.endTest ? t : { ...t, endTest: { passingPercent: 80, questions: [] } }) : { ...t, endTest: null };
 
-/** Add the suggested test questions that are not in the test yet. */
+/**
+ * The questions the builder writes from the transcript when the end test is
+ * switched on (staged: one sample, the same for any video; labelled Simulated
+ * and New service on screen). A draft holds them from the upload; a published
+ * training opened for editing gets the same sample.
+ */
+export const suggestedTestQuestions = (t: Training): Question[] => {
+  if (!hasVideo(t)) return [];
+  const held = t.builder?.testSuggestions ?? [];
+  return held.length ? held : buildContent(sampleDef(t.id), t.video.durationSeconds).testQuestions;
+};
+
+/** Put the written questions into the end test, each marked `suggested` until the author edits it. */
 export const addSuggestedTestQuestions = (t: Training): Training => {
-  const suggestions = t.builder?.testSuggestions ?? [];
+  const suggestions = suggestedTestQuestions(t);
   if (!suggestions.length) return t;
   const test = t.endTest ?? { passingPercent: 80, questions: [] };
   const have = new Set(test.questions.map((q) => q.id));
-  return mapBuilder({ ...t, endTest: { ...test, questions: [...test.questions, ...suggestions.filter((q) => !have.has(q.id))] } }, (b) => ({ ...b, testSuggestions: [] }));
+  const added = suggestions.filter((q) => !have.has(q.id)).map((q) => ({ ...q, suggested: true }));
+  return mapBuilder({ ...t, endTest: { ...test, questions: [...test.questions, ...added] } }, (b) => ({ ...b, testSuggestions: [] }));
 };
 
-export const upsertTestQuestion = (t: Training, question: Question): Training => {
+/** Add or replace a question. One the author has saved is theirs: it loses the `suggested` mark. */
+export const upsertTestQuestion = (t: Training, edited: Question): Training => {
+  const { suggested: _suggested, ...question } = edited;
   const test = t.endTest ?? { passingPercent: 80, questions: [] };
   const exists = test.questions.some((q) => q.id === question.id);
   return { ...t, endTest: { ...test, questions: exists ? test.questions.map((q) => (q.id === question.id ? question : q)) : [...test.questions, question] } };

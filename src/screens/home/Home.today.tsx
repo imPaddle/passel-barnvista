@@ -165,7 +165,7 @@ export const HomeToday = () => {
                     <td className={todayTd}>{w.status}</td>
                     <td className={todayTd}>{w.estimatedCompletionDate ? formatDateToday(w.estimatedCompletionDate) : ""}</td>
                     <td className={todayTd}>{formatDateToday(w.deadlineDate)}</td>
-                    <td className={todayTd}><Link to={to(outside("Audits"))} className={todayLink}>View Audit</Link></td>
+                    <td className={todayTd}><Link to={to("/audits")} className={todayLink}>View Audit</Link></td>
                   </tr>
                 ))}
               </tbody>
@@ -213,13 +213,13 @@ export const HomeToday = () => {
                     <td className={cn(todayTd, a.pastDue && tint.pastDue)}>{formatDateToday(a.deadline)}</td>
                     <td className={todayTd}>{a.description}</td>
                     <td className={todayTd}>{personById(state, a.responsibleId) ? fullName(personById(state, a.responsibleId)!) : ""}</td>
-                    <td className={todayTd}><Link to={to(outside("Audits"))} className={todayLink}>Take Audit</Link></td>
+                    <td className={todayTd}><Link to={to(`/audits?step=complete&audit=${a.key}`)} className={todayLink}>Take Audit</Link></td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <div className="mt-3"><Link to={to(outside("Audits"))} className={todayLink}>View All Audits</Link></div>
-            <p className="mt-2 text-xs text-muted-foreground">Audit names are invented; the audit screens are outside the prototype.</p>
+            <div className="mt-3"><Link to={to("/audits")} className={todayLink}>View All Audits</Link></div>
+            <p className="mt-2 text-xs text-muted-foreground">Audit names are invented.</p>
           </TodayCard>
         </div>
       </div>

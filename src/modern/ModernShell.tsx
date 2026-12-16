@@ -17,6 +17,8 @@ import {
   Video,
   Wrench,
   type LucideIcon,
+  ListChecks,
+  Trophy,
 } from "lucide-react";
 import { AppLogo } from "@/components/AppLogo";
 import {
@@ -48,6 +50,8 @@ const ICONS: Record<NavEntry["icon"], LucideIcon> = {
   create: Video,
   alerts: Bell,
   dashboards: BarChart3,
+  audits: ListChecks,
+  rewards: Trophy,
 };
 
 /** How many entries the phone tab bar shows before the rest move under "More". */

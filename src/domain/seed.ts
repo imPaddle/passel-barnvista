@@ -1,7 +1,6 @@
 import type {
   Alert,
   Assignment,
-  AuditSummary,
   DemoState,
   GroupRule,
   ImportRun,
@@ -32,12 +31,13 @@ import {
 import { matchesAnyRule } from "./groups";
 import { contentFor } from "./trainingContent";
 import { applySpread } from "./schedule";
+import { DEFAULT_REWARDS, buildAudits } from "./auditSeed";
 
 /**
  * Bump when the shape of the state or the seed changes: browsers holding an
  * older saved state are reseeded on load (D4).
  */
-export const DEMO_STATE_VERSION = 8;
+export const DEMO_STATE_VERSION = 9;
 
 /** The four demo personas (D11). All invented. */
 export const PERSONA_IDS: Record<PersonaKey, string> = {
@@ -878,20 +878,8 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
       addEvent({ personId: p.id, type: "added", at: p.startDate, source: "manual", byId: PERSONA_IDS.admin, detail: l("Added by hand: not in the Paylocity file.", "Alta manual: no está en el archivo de Paylocity.") }),
     );
 
-  // ---- Audit summaries (dashboard tile only) -------------------------------
-  const auditSummaries: AuditSummary[] = [];
-  for (const site of sites) {
-    if (site.siteType === "Office") continue;
-    for (let m = 5; m >= 0; m--) {
-      const d = new Date(resetAt.getFullYear(), resetAt.getMonth() - m, 1);
-      const base = site.id === WEAK_SITE_ID ? 74 : 88;
-      auditSummaries.push({
-        siteId: site.id,
-        month: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
-        score: Math.min(100, base + int(-4, 9)),
-      });
-    }
-  }
+  // ---- Audits (Chat J): forms, a target per site, and six months of results ----
+  const audits = buildAudits(sites, people, WEAK_SITE_ID, now);
 
   const seeded: DemoState = {
     version: DEMO_STATE_VERSION,
@@ -907,8 +895,8 @@ export const buildSeed = (resetAt: Date = new Date()): DemoState => {
     workOrders,
     alerts,
     importRuns,
-    auditSummaries,
-    settings: { agingDays: 7, downtimeNights: 1, onboardingDays: 90, spreadCadence: "month" },
+    ...audits,
+    settings: { agingDays: 7, downtimeNights: 1, onboardingDays: 90, spreadCadence: "month", rewards: DEFAULT_REWARDS },
   };
   // Auto-spread (Chat D): the seeded due dates already follow the monthly
   // cadence, so the Schedule screen opens on a calendar that matches the

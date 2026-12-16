@@ -18,6 +18,9 @@ export * from "./schedule";
 export * from "./people";
 export * from "./inPerson";
 export * from "./sops";
+export * from "./audits";
+export * from "./rewards";
+export { DEMO_AUDIT_TARGET_ID } from "./auditSeed";
 export { buildSeed, DEMO_STATE_VERSION, PERSONA_IDS, WEAK_SITE_ID, NO_BACKUP_SITE_ID, DEFAULT_TODAY_SITE_ID } from "./seed";
 export {
   useDomain,

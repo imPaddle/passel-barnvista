@@ -29,6 +29,8 @@ export const MODULES: FeedbackModule[] = [
   { key: "work-orders-alerts", name: "Work orders & alerts", week: "E", order: 5, routePrefixes: ["/work-orders", "/alerts"] },
   { key: "sops", name: "SOPs", week: "F", order: 6, routePrefixes: ["/sops"] },
   { key: "dashboards", name: "Dashboards", week: "G", order: 7, routePrefixes: ["/dashboards"] },
+  { key: "audits", name: "Audits", week: "J", order: 8, routePrefixes: ["/audits"] },
+  { key: "rewards", name: "Rewards", week: "J", order: 9, routePrefixes: ["/rewards"] },
 ];
 
 export const MODULE_BY_KEY: Record<string, FeedbackModule> = Object.fromEntries(

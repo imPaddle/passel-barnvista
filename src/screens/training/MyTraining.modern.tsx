@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, Clock, GraduationCap, ListChecks, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowRight, Award, CalendarClock, CheckCircle2, Clock, GraduationCap, ListChecks, ShieldCheck, Trophy } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { MeterBar } from "@/components/MeterBar";
 import { PageHeader } from "@/components/PageHeader";
@@ -13,6 +13,8 @@ import {
   assignmentStatus,
   assignmentsFor,
   lastAttempt,
+  rewardLevels,
+  rewardStanding,
   trainingById,
   useCurrentPerson,
   useDomain,
@@ -41,6 +43,59 @@ const actionKey = (a: Assignment, training: Training): StringKey => {
 };
 
 type Item = { assignment: Assignment; training: Training; status: AssignmentStatus };
+
+/**
+ * Rewards on My training (Chat J): the person's points for the calendar year,
+ * how far they are from the next reward, and the rewards already earned. The
+ * points come from the completion records (`rewardStanding`), so finishing a
+ * training moves the bar at once. The setup is the admin's Rewards screen.
+ */
+const RewardsCard = () => {
+  const state = useDomain();
+  const person = useCurrentPerson();
+  const { t, lang } = useT();
+  const standing = rewardStanding(state, person.id);
+  const hasLevels = rewardLevels(state.settings.rewards).length > 0;
+  const number = (n: number) => n.toLocaleString(lang === "es" ? "es-US" : "en-US");
+  return (
+    <Card className="mb-4 border-gold/40 p-5 animate-fade-in motion-reduce:animate-none" data-testid="rewards-card">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-3 sm:w-56 sm:shrink-0">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-gold">
+            <Trophy className="h-6 w-6" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <SectionHeader className="mb-0">{t("rw.card.title")}</SectionHeader>
+            <p className="flex items-baseline gap-1.5">
+              <span className="text-3xl font-medium tracking-tight tabular-nums text-foreground" data-testid="rewards-points">{number(standing.points)}</span>
+              <span className="text-xs text-muted-foreground">{t("rw.card.points", { year: new Date().getFullYear() })}</span>
+            </p>
+          </div>
+        </div>
+        <div className="min-w-0 flex-1">
+          {standing.next ? (
+            <>
+              <p className="text-sm font-medium text-foreground" data-testid="rewards-next">{t("rw.card.toNext", { n: number(standing.toNext), reward: standing.next.name[lang] })}</p>
+              <MeterBar value={standing.progress} tone="gold" label={t("rw.card.progress", { reward: standing.next.name[lang], percent: standing.progress })} className="mt-2" />
+            </>
+          ) : (
+            <p className="text-sm font-medium text-foreground" data-testid="rewards-next">{t(hasLevels ? "rw.card.top" : "rw.card.noLevels")}</p>
+          )}
+          {standing.earned.length > 0 && (
+            <ul className="mt-3 flex flex-wrap items-center gap-1.5" aria-label={t("rw.card.earned")} data-testid="rewards-earned">
+              {standing.earned.map((level) => (
+                <li key={level.id} className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-2.5 py-1 text-xs font-medium text-foreground">
+                  <Award className="h-3.5 w-3.5 text-gold" aria-hidden />
+                  {level.name[lang]}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+};
 
 /**
  * My training, Modernized (spec 4.1): one list of everything assigned to the
@@ -150,6 +205,8 @@ export const MyTrainingModern = () => {
           </div>
         ))}
       </Card>
+
+      <RewardsCard />
 
       {resume && (
         <Card className="mb-4 flex flex-col gap-4 border-brand/30 p-5 animate-fade-in motion-reduce:animate-none sm:flex-row sm:items-center">

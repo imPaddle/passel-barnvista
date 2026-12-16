@@ -148,3 +148,16 @@ export const JOB_TITLE_ES: Record<string, string> = {
   "Relief Driver": "Conductor(a) suplente",
   "Contract Bookkeeper": "Contador(a) por contrato",
 };
+
+/** Audits. "Monthly" was seen on the live Audit list (2026-12-11); the rest are placeholders. */
+// TBC: real option list (audit frequencies live in the database)
+export const AUDIT_FREQUENCIES = ["Weekly", "Monthly", "Quarterly", "Annual"] as const;
+/** Days between target dates for each frequency (the prototype's own reading). */
+export const AUDIT_FREQUENCY_DAYS: Record<string, number> = { Weekly: 7, Monthly: 30, Quarterly: 91, Annual: 365 };
+
+/** Real: the three values of today's Int/Ext Filter. */
+export const AUDIT_INT_EXT = ["Internal", "External", "Internal/External"] as const;
+
+/** Chris named protocol, safety and biosecurity audits on the 12/11 call; the stored category names are not known. */
+// TBC: real option list (audit categories)
+export const AUDIT_CATEGORIES = ["Protocol", "Safety", "Biosecurity"] as const;

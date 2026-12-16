@@ -71,7 +71,7 @@ const SIDE_MENU: MenuEntry[] = [
     ],
   },
   { label: "Testing", icon: GraduationCap, to: "/training?step=testing" },
-  { label: "Audits", icon: CheckSquare, to: outside("Audits") },
+  { label: "Audits", icon: CheckSquare, to: "/audits" },
   { label: "Reports", icon: Receipt, to: "/dashboards?step=reports", managerUp: true },
   { label: "Utility", icon: Wrench, to: outside("Utility"), adminOnly: true },
 ];
@@ -111,7 +111,7 @@ const menuItem = "block w-full px-3 py-1.5 text-left hover:bg-muted focus-visibl
  * application. The vendor credit in the footer is replaced by a plain label.
  */
 /** Screens whose Today side was checked against the recording of the live application (2026-12-11). */
-const CHECKED_PATHS = ["/", "/training", "/training/:id"];
+const CHECKED_PATHS = ["/", "/training", "/training/:id", "/audits"];
 
 export const TodayShell = ({ children }: { children: ReactNode }) => {
   const state = useDomain();
